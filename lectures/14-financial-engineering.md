@@ -904,7 +904,9 @@ $$
 
 **Option combinations**
 
-* Spreads, straddles, strangles
+* **Spreads** - A strategy involving the purchase of one call/put and the sale of another with a different strike price or expiration date to limit both potential gains and losses.
+* **Straddles** - Buying a call and a put with the same strike price and expiration date, usually at-the-money (ATM). Profit occurs if the stock moves significantly in either direction.
+* **Strangles** - Buying a call and a put with different, typically out-of-the-money (OTM) strike prices but the same expiration date. It is cheaper than a straddle but requires a larger price move to become profitable.
 * Useful when the thesis is about **volatility** or **range**, not just direction
 
 The instrument should match the thesis. Using a linear instrument for a convex view is poor engineering. Using options when a forward suffices wastes premium.
@@ -917,7 +919,7 @@ The instrument should match the thesis. Using a linear instrument for a convex v
 
 Consider a futures contract on 100 units of an asset at futures price $F_0 = 100$.
 
-Suppose the required initial margin is only $\$1{,}000$ (about 1% of the $\$10{,}000$ notional).
+Suppose the required initial margin is only $\$1{,}000$ (about 10% of the $\$10{,}000$ notional).
 
 If the futures price rises to $103$, the gain is
 $$
