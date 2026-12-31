@@ -1,0 +1,860 @@
+\chapter{Option Pricing}\label{ch:pricing}
+
+The previous chapter showed what the absence of arbitrage alone can say about option prices. This chapter adds a model for the share price, so that the exact price can be computed. We begin with one step of the binomial model, extend it to many steps, and obtain the Black--Scholes formula in the limit.
+
+\section{Replication in the one-step binomial model}\label{sec:ch13-replication}
+
+In \cref{sec:ch2-options} we priced a call option by \emph{replication}. We constructed a portfolio of shares and bonds that matches the payoff of the option in every state, and then we invoked the absence of arbitrage. We now recall this argument for an arbitrary derivative.
+
+There is one period, from $t=0$ to $t=T$, and there are two assets. The share has the current price $S_0$. Its future price is $S_0u$ in the up state and $S_0d$ in the down state, with $0<d<u$. The bond grows from $1$ to $\ee^{rT}$. (With simple interest, as in \cref{ch:market}, it grows from $1$ to $1+R_f$.) A derivative pays $f_u$ in the up state and $f_d$ in the down state.
+
+We look for a replicating portfolio $(x,y)$ that holds $x$ shares and invests $y$ dollars in bonds. It must match the derivative in both states:
+\begin{equation}\label{eq:ch13-system}
+  \begin{cases}
+    x\,S_0u+y\,\ee^{rT}=f_u,\\
+    x\,S_0d+y\,\ee^{rT}=f_d.
+  \end{cases}
+\end{equation}
+These are two equations for two unknowns. The solution is unique, since $u\ne d$.
+
+\begin{proposition}[Price by replication]\label{prop:ch13-replication}
+The replicating portfolio is
+\begin{equation}\label{eq:ch13-xy}
+  x=\frac{f_u-f_d}{S_0(u-d)},
+  \qquad
+  y=\ee^{-rT}\,\frac{u\,f_d-d\,f_u}{u-d},
+\end{equation}
+and the price of the derivative at time $0$ is the cost of this portfolio:
+\begin{equation}\label{eq:ch13-cost}
+  f=x\,S_0+y .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Subtracting the second equation in~\eqref{eq:ch13-system} from the first gives $x\,S_0(u-d)=f_u-f_d$, which determines $x$. Substituting $x$ into the first equation gives
+\[
+  y=\ee^{-rT}\bigl(f_u-x\,S_0u\bigr)
+   =\ee^{-rT}\biggl(f_u-\frac{u\,(f_u-f_d)}{u-d}\biggr)
+   =\ee^{-rT}\,\frac{u\,f_d-d\,f_u}{u-d}.
+\]
+The portfolio has the same payoff as the derivative in both states. By the law of one price, \cref{prop:lop}, it also has the same price today.
+\end{proof}
+
+The quantity $x$ is the \term[hedge ratio]{hedge ratio} of the option, that is, the number of shares needed to replicate it. Later in this chapter we shall call it the \emph{delta} of the option.
+
+This was the method of \cref{ch:market}. It works perfectly. But in a tree with many steps, it becomes unwieldy to solve simultaneous equations at every node. We need a more elegant approach.
+
+\section{Risk-neutral pricing}\label{sec:ch13-riskneutral}
+
+\subsection{The key insight}
+
+Let us rearrange the replication price algebraically. Substituting $x$ and $y$ into \cref{eq:ch13-cost} and collecting the terms with $f_u$ and $f_d$, we obtain
+\begin{align}
+  f&=\frac{f_u-f_d}{u-d}+\ee^{-rT}\,\frac{u\,f_d-d\,f_u}{u-d}\notag\\
+   &=\ee^{-rT}\biggl[\frac{\ee^{rT}-d}{u-d}\,f_u+\frac{u-\ee^{rT}}{u-d}\,f_d\biggr].\label{eq:ch13-rearranged}
+\end{align}
+The two weights in the brackets add up to one, so we can give them a name.
+
+\begin{theorem}[Risk-neutral pricing in one step]\label{thm:ch13-one-step}
+Let
+\begin{equation}\label{eq:ch13-q}
+  q=\frac{\ee^{rT}-d}{u-d}.
+\end{equation}
+Then the price of the derivative is
+\begin{equation}\label{eq:ch13-one-step}
+  f=\ee^{-rT}\bigl[q\,f_u+(1-q)\,f_d\bigr].
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+This is \cref{eq:ch13-rearranged}, because $1-q=(u-\ee^{rT})/(u-d)$.
+\end{proof}
+
+The price is a \emph{discounted expectation}. But under what probability?
+
+\subsection{The risk-neutral probability}
+
+\begin{definition}[Risk-neutral probability]\label{def:ch13-riskneutral}
+The number $q$ in \cref{eq:ch13-q} is called the \term{risk-neutral probability} of the up state, or equivalently its \term{martingale probability}. The probability measure that assigns $q$ to the up state and $1-q$ to the down state is called the \term{risk-neutral measure} and is denoted by~$\Q$.
+\end{definition}
+
+\begin{proposition}[Properties of the risk-neutral probability]\label{prop:ch13-q}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The number $q$ is a valid probability with $0<q<1$ if and only if $d<\ee^{rT}<u$.
+  \item Under $\Q$, the expected return on the share equals the risk-free rate:
+  \begin{equation}\label{eq:ch13-martingale}
+    \E^{\Q}[S_T]=q\,S_0u+(1-q)\,S_0d=S_0\,\ee^{rT}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+From \cref{eq:ch13-q} we see that $q>0$ requires $\ee^{rT}>d$, and that $q<1$ requires $\ee^{rT}<u$. This proves~(i). For~(ii) we compute
+\[
+  q\,u+(1-q)\,d=\frac{(\ee^{rT}-d)\,u+(u-\ee^{rT})\,d}{u-d}=\frac{\ee^{rT}(u-d)}{u-d}=\ee^{rT}
+\]
+and multiply by $S_0$.
+\end{proof}
+
+The condition $d<\ee^{rT}<u$ is precisely the no-arbitrage condition of \cref{thm:ch2-condition}. If there is no arbitrage, $q$ is therefore a well-defined probability.
+
+\subsection{Interpretation}
+
+Under the risk-neutral measure~$\Q$, every asset earns the risk-free rate in expectation. The discounted share price is a \term{martingale}, which means that its current value equals its expected future value:
+\begin{equation}\label{eq:ch13-discounted}
+  S_0=\ee^{-rT}\,\E^{\Q}[S_T].
+\end{equation}
+No investor demands a risk premium in this world, hence the name \enquote{risk-neutral}.
+
+The real-world probability $p$, which determines how likely the share price is to go up, \emph{does not appear anywhere} in the pricing formula. This is remarkable. Two investors who disagree completely about the probability that the share price rises will nevertheless agree on the price of the option, because this price is determined by \emph{replication} and not by expectations about the future.
+
+\begin{keyidea}
+The risk-neutral probability $q$ is not a belief about the world. It is a mathematical device extracted from the no-arbitrage condition.
+\end{keyidea}
+
+\subsection{The pricing recipe}
+
+To price any derivative in a one-step binomial model, we need only two steps.
+\begin{enumerate}[label=\arabic*.]
+  \item We compute the risk-neutral probability $q=(\ee^{rT}-d)/(u-d)$.
+  \item We compute the price $f=\ee^{-rT}\bigl[q\,f_u+(1-q)\,f_d\bigr]$.
+\end{enumerate}
+There is no need to solve simultaneous equations. The recipe scales beautifully to trees with many steps.
+
+\begin{example}[A call in one step]\label{ex:ch13-one-step}
+Let $S_0=100$, $u=1.2$, $d=0.8$, $r=10\%$ and $T=1$. We price a European call with the strike $K=100$. The risk-neutral probability is
+\[
+  q=\frac{\ee^{0.10}-0.8}{1.2-0.8}=\frac{1.10517-0.8}{0.4}=\frac{0.30517}{0.4}=0.7629 .
+\]
+The payoffs are $f_u=\max(120-100,\,0)=20$ and $f_d=\max(80-100,\,0)=0$. The price of the call is
+\[
+  c=\ee^{-0.10}\bigl[0.7629\times20+0.2371\times0\bigr]=0.9048\times15.26=13.81 .
+\]
+In \cref{ex:ch2-replication}, replication gave the slightly different price of $13.64$ for the same option, because the interest rate of 10\% was a simple rate there. The logic is the same. The computation is simpler.
+\end{example}
+
+\subsection{Why not use the real probabilities?}
+
+A natural question is why we do not take the expected payoff under the real probability $p$ and discount it. Consider the same example with $p=0.6$, and let $\E^{\Prob}$ denote the expectation under the real-world probabilities. Then
+\[
+  \E^{\Prob}[\text{payoff}]=0.6\times20+0.4\times0=12,
+  \qquad
+  \ee^{-0.10}\times12=10.86 .
+\]
+This is a \emph{different} answer, and it is wrong. The error lies in the discount rate. Discounting at the risk-free rate is correct only if the cash flows are risk-free. The payoff of an option is risky, so it should be discounted at a \emph{risk-adjusted} rate. But what is that rate? We would need to know the beta of the option, the market risk premium, and so on. This is circular and impractical.
+
+The risk-neutral approach sidesteps the problem entirely. By adjusting the probabilities from $p$ to $q$, it accounts for risk preferences implicitly, and discounting at the risk-free rate becomes correct:
+\begin{equation}\label{eq:ch13-two-ways}
+  \text{true price}=\ee^{-rT}\,\E^{\Q}[\text{payoff}]=\ee^{-\mu T}\,\E^{\Prob}[\text{payoff}],
+\end{equation}
+where $\mu$ is the unknown risk-adjusted discount rate. The first expression is computable. The second is not. In our example, the correct price of $13.81$ corresponds to $\mu=\ln(12/13.81)=-14.0\%$, a rate that hardly anybody would have guessed. It is negative because, with $p=0.6$, the expected share price is only $104$, less than the risk-free investment would give.\corr{ch13-real}
+
+\section{Two-step binomial trees}\label{sec:ch13-two-step}
+
+\subsection{Setup}
+
+We divide the interval $[0,T]$ into two equal steps of length $\Delta t=T/2$. In each step, the share price moves up by the factor $u$ or down by the factor $d$. After two steps, three share prices are possible:
+\begin{equation}\label{eq:ch13-terminal}
+  S_{uu}=S_0u^2,\qquad S_{ud}=S_0ud,\qquad S_{dd}=S_0d^2 .
+\end{equation}
+An up move followed by a down move leads to the same price as a down move followed by an up move, so $S_{ud}=S_{du}$. We say that the tree \term[recombining tree]{recombines}. This is crucial for computational efficiency. \Cref{fig:ch13-two-step} shows the tree of the example that follows.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[every node/.style={font=\small},
+      nd/.style={draw=navy!70,line width=0.7pt,fill=boxblue,inner sep=4.5pt,minimum width=17mm,align=center},
+      ar/.style={-{Stealth[length=5pt]},navy,line width=0.8pt}]
+    \node[nd] (o) at (0,0) {$S_0=100$};
+    \node[nd] (u) at (4.1,1.05) {$S_u=110$};
+    \node[nd] (d) at (4.1,-1.05) {$S_d=90$};
+    \node[nd] (uu) at (8.2,2.1) {$S_{uu}=121$};
+    \node[nd] (ud) at (8.2,0) {$S_{ud}=99$};
+    \node[nd] (dd) at (8.2,-2.1) {$S_{dd}=81$};
+    \draw[ar] (o.east) -- node[above,sloped,text=slate] {$u$} (u.west);
+    \draw[ar] (o.east) -- node[below,sloped,text=slate] {$d$} (d.west);
+    \draw[ar] (u.east) -- node[above,sloped,text=slate] {$u$} (uu.west);
+    \draw[ar] (u.east) -- node[above,sloped,text=slate] {$d$} (ud.west);
+    \draw[ar] (d.east) -- node[below,sloped,text=slate] {$u$} (ud.west);
+    \draw[ar] (d.east) -- node[below,sloped,text=slate] {$d$} (dd.west);
+    \node[anchor=west,text=ochre!80!black] at ([xshift=2mm]uu.east) {payoff $21$};
+    \node[anchor=west,text=ochre!80!black] at ([xshift=2mm]ud.east) {payoff $0$};
+    \node[anchor=west,text=ochre!80!black] at ([xshift=2mm]dd.east) {payoff $0$};
+    \node[text=slate] at (0,-3.0) {$t=0$};
+    \node[text=slate] at (4.1,-3.0) {$t=\Delta t$};
+    \node[text=slate] at (8.2,-3.0) {$t=T$};
+  \end{tikzpicture}
+  \caption{A two-step recombining binomial tree with $S_0=100$, $u=1.1$ and $d=0.9$. After two steps there are three distinct share prices. The payoffs are those of a call with the strike $K=100$.}
+  \label{fig:ch13-two-step}
+\end{figure}
+
+\subsection{Backward induction}
+
+The key to trees with several steps is \term{backward induction}. We price the derivative by working backwards from maturity to the present, one step at a time. Let $g$ denote the \term{payoff function} of the derivative, for example $g(S)=\max(S-K,\,0)$ for a call.
+
+At maturity, the payoffs are known:
+\[
+  f_{uu}=g(S_0u^2),\qquad f_{ud}=g(S_0ud),\qquad f_{dd}=g(S_0d^2).
+\]
+At the time $t=\Delta t$, we apply one-step risk-neutral pricing at each of the two nodes. The value of the derivative is
+\begin{align}
+  f_u&=\ee^{-r\Delta t}\bigl[q\,f_{uu}+(1-q)\,f_{ud}\bigr] &&\text{if the share price is }S_0u,\label{eq:ch13-fu}\\
+  f_d&=\ee^{-r\Delta t}\bigl[q\,f_{ud}+(1-q)\,f_{dd}\bigr] &&\text{if the share price is }S_0d.\label{eq:ch13-fd}
+\end{align}
+At time $0$, we apply the formula once more:
+\begin{equation}\label{eq:ch13-f0}
+  f=\ee^{-r\Delta t}\bigl[q\,f_u+(1-q)\,f_d\bigr].
+\end{equation}
+Every step uses the \emph{same} risk-neutral probability
+\begin{equation}\label{eq:ch13-q-step}
+  q=\frac{\ee^{r\Delta t}-d}{u-d},
+\end{equation}
+because $u$, $d$ and $r$ are the same at every node.
+
+\begin{example}[A call in two steps]\label{ex:ch13-two-step}
+Let $S_0=100$, $u=1.1$, $d=0.9$, $r=5\%$ and $T=1$, with two steps of length $\Delta t=0.5$. We price a European call with $K=100$.
+
+The share prices at maturity are $S_{uu}=100\times1.1^2=121$, $S_{ud}=100\times1.1\times0.9=99$ and $S_{dd}=100\times0.9^2=81$. The payoffs of the call are
+\[
+  f_{uu}=\max(121-100,\,0)=21,\quad f_{ud}=\max(99-100,\,0)=0,\quad f_{dd}=\max(81-100,\,0)=0 .
+\]
+The risk-neutral probability is
+\[
+  q=\frac{\ee^{0.05\times0.5}-0.9}{1.1-0.9}=\frac{1.02532-0.9}{0.2}=\frac{0.12532}{0.2}=0.6266 .
+\]
+We now go backwards through the tree.\corr{ch13-two-step} At $t=0.5$, the values at the up node ($S=110$) and at the down node ($S=90$) are
+\begin{align*}
+  f_u&=\ee^{-0.025}\bigl[0.6266\times21+0.3734\times0\bigr]=0.97531\times13.158=12.833,\\
+  f_d&=\ee^{-0.025}\bigl[0.6266\times0+0.3734\times0\bigr]=0 .
+\end{align*}
+At time $0$, the price of the call is
+\[
+  c=\ee^{-0.025}\bigl[0.6266\times12.833+0.3734\times0\bigr]=0.97531\times8.041=7.84 .
+\]
+\end{example}
+
+\subsection{A direct formula}
+
+Substituting \cref{eq:ch13-fu,eq:ch13-fd} into \cref{eq:ch13-f0} gives a single expression.
+
+\begin{proposition}[Two-step pricing formula]\label{prop:ch13-two-step}
+In the two-step binomial model, the price of a derivative with the payoffs $f_{uu}$, $f_{ud}$ and $f_{dd}$ is
+\begin{equation}\label{eq:ch13-two-step}
+  f=\ee^{-rT}\bigl[q^2f_{uu}+2q(1-q)f_{ud}+(1-q)^2f_{dd}\bigr].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The substitution gives
+\[
+  f=\ee^{-r\Delta t}\Bigl[q\,\ee^{-r\Delta t}\bigl(q\,f_{uu}+(1-q)\,f_{ud}\bigr)+(1-q)\,\ee^{-r\Delta t}\bigl(q\,f_{ud}+(1-q)\,f_{dd}\bigr)\Bigr].
+\]
+We collect the terms and use $2\Delta t=T$.
+\end{proof}
+
+The coefficients $q^2$, $2q(1-q)$ and $(1-q)^2$ are the risk-neutral probabilities of reaching the three terminal nodes. The price is the discounted expected payoff under the risk-neutral measure over two steps. The pattern is unmistakable: it is a \emph{binomial distribution}.
+
+We verify the formula with \cref{ex:ch13-two-step}. Only the first payoff is different from zero, so
+\[
+  c=\ee^{-0.05}\times0.6266^2\times21=0.9512\times0.3926\times21=0.9512\times8.245=7.84 ,
+\]
+which agrees with the result of the backward induction.
+
+\section{The \texorpdfstring{$N$}{N}-step binomial model}\label{sec:ch13-n-step}
+
+\subsection{Setup}
+
+We now divide $[0,T]$ into $N$ equal steps of length $\Delta t=T/N$. In each step, the share price is multiplied by $u$ or by $d$. After $N$ steps, the share price at maturity is
+\begin{equation}\label{eq:ch13-n-price}
+  S_T=S_0\,u^j\,d^{N-j},
+\end{equation}
+where $j\in\{0,1,2,\dots,N\}$ counts the number of up moves. Since the tree recombines, there are only $N+1$ distinct prices at maturity, although there are $2^N$ different paths. This is what makes the binomial tree computationally tractable.
+
+In each step, the risk-neutral probability of an up move is given by \cref{eq:ch13-q-step}. The probability of exactly $j$ up moves in $N$ steps is
+\begin{equation}\label{eq:ch13-binomial}
+  \Q(j\text{ up moves})=\binom{N}{j}q^j(1-q)^{N-j}.
+\end{equation}
+This is the \term{binomial distribution} with the parameters $N$ and $q$.
+
+\subsection{The pricing formula}
+
+\begin{theorem}[Pricing in \texorpdfstring{$N$}{N} steps]\label{thm:ch13-n-step}
+In the $N$-step binomial model, the price of a derivative with the payoff $g(S_T)$ is
+\begin{equation}\label{eq:ch13-n-step}
+  f=\ee^{-rT}\sum_{j=0}^{N}\binom{N}{j}q^j(1-q)^{N-j}\,g\bigl(S_0\,u^jd^{N-j}\bigr).
+\end{equation}
+\end{theorem}
+
+The formula follows from repeated backward induction or, equivalently, from the direct computation of the risk-neutral expectation. The price is the \emph{discounted risk-neutral expectation} of the payoff at maturity.
+
+For a European call, $g(S)=\max(S-K,\,0)$ and therefore
+\begin{equation}\label{eq:ch13-n-call}
+  c=\ee^{-rT}\sum_{j=0}^{N}\binom{N}{j}q^j(1-q)^{N-j}\max\bigl(S_0\,u^jd^{N-j}-K,\,0\bigr).
+\end{equation}
+The maximum removes all terms in which the call finishes out of the money. Only paths with sufficiently many up moves contribute.
+
+\subsection{The critical number of up moves}
+
+Let $a$ be the \emph{minimum number of up moves} for which the call finishes in the money. Since
+\begin{equation}\label{eq:ch13-critical}
+  S_0\,u^jd^{N-j}>K
+  \quad\Longleftrightarrow\quad
+  j>\frac{\ln\bigl(K/(S_0d^N)\bigr)}{\ln(u/d)},
+\end{equation}
+the number $a$ is the smallest $j\in\{0,1,\dots,N\}$ that satisfies this inequality. If no $j$ satisfies it, we set $a=N+1$, and the call is worthless.\corr{ch13-critical} The price of the call is then a sum over the paths that finish in the money only:
+\begin{align}
+  c&=\ee^{-rT}\sum_{j=a}^{N}\binom{N}{j}q^j(1-q)^{N-j}\bigl(S_0\,u^jd^{N-j}-K\bigr)\notag\\
+   &=\ee^{-rT}\sum_{j=a}^{N}\binom{N}{j}q^j(1-q)^{N-j}S_0\,u^jd^{N-j}
+     -K\ee^{-rT}\sum_{j=a}^{N}\binom{N}{j}q^j(1-q)^{N-j}.\label{eq:ch13-two-sums}
+\end{align}
+Both sums have clean interpretations, and they lead to the formula of Cox, Ross and Rubinstein.
+
+\section{The Cox--Ross--Rubinstein formula}\label{sec:ch13-crr}
+
+For a number $q$ between $0$ and $1$, let
+\begin{equation}\label{eq:ch13-psi}
+  \Psi(a;N,q)=\sum_{j=a}^{N}\binom{N}{j}q^j(1-q)^{N-j}
+\end{equation}
+denote the \term{complementary binomial distribution function}. It is the probability of $a$ or more successes in $N$ independent trials with the success probability~$q$.\corr{ch13-psi}
+
+\begin{theorem}[Cox--Ross--Rubinstein formula]\label{thm:ch13-crr}
+In the $N$-step binomial model, the price of a European call is\index{Cox--Ross--Rubinstein formula}
+\begin{equation}\label{eq:ch13-crr}
+  c=S_0\,\Psi(a;N,q')-K\ee^{-rT}\,\Psi(a;N,q),
+\end{equation}
+where
+\begin{equation}\label{eq:ch13-qprime}
+  q'=\frac{q\,u}{\ee^{r\Delta t}}=\frac{u\,(\ee^{r\Delta t}-d)}{\ee^{r\Delta t}(u-d)},
+  \qquad
+  1-q'=\frac{(1-q)\,d}{\ee^{r\Delta t}}=\frac{d\,(u-\ee^{r\Delta t})}{\ee^{r\Delta t}(u-d)} .
+\end{equation}
+If there is no arbitrage, $q'$ is a probability: $0<q'<1$.
+\end{theorem}
+
+\begin{proof}
+The second sum in \cref{eq:ch13-two-sums} is $\Psi(a;N,q)$. In the first sum, we use $q\,u=\ee^{r\Delta t}q'$ and $(1-q)\,d=\ee^{r\Delta t}(1-q')$ to obtain
+\[
+  q^j(1-q)^{N-j}\,u^jd^{N-j}=\bigl(\ee^{r\Delta t}\bigr)^N(q')^j(1-q')^{N-j}=\ee^{rT}(q')^j(1-q')^{N-j}.
+\]
+The factor $\ee^{rT}$ cancels with the discount factor $\ee^{-rT}$, and the first term becomes $S_0\,\Psi(a;N,q')$.
+
+It remains to check that $q'$ and $1-q'$ in \cref{eq:ch13-qprime} are consistent and positive. Their sum is $\ee^{-r\Delta t}\bigl(q\,u+(1-q)\,d\bigr)=1$ by \cref{prop:ch13-q}. In the absence of arbitrage, $d<\ee^{r\Delta t}<u$, so both numerators and both denominators are positive.
+\end{proof}
+
+The number $q'$ is a probability in its own right. It is the probability of an up move for which prices are martingales if they are measured in units of the share, and not in units of the money market account. The share then serves as the \term{numeraire}. This distinction becomes important in more advanced theory.
+
+\subsection{Interpretation of the formula}
+
+Each part of \cref{eq:ch13-crr} has a meaning.
+\begin{itemize}
+  \item The factor $\Psi(a;N,q)$ is the risk-neutral probability that the call finishes in the money.
+  \item The term $K\ee^{-rT}\,\Psi(a;N,q)$ is the present value of the strike, weighted by the probability of exercise.
+  \item The term $S_0\,\Psi(a;N,q')$ is the present value of receiving the share upon exercise. It uses the probability $q'$, for which the share is the numeraire.
+\end{itemize}
+The formula has the structure
+\begin{equation}\label{eq:ch13-structure}
+  \text{call}=\PV(\text{what you receive})-\PV(\text{what you pay}).
+\end{equation}
+This structure will reappear in the Black--Scholes formula, where the binomial distribution is replaced by the normal distribution.
+
+\subsection{The parameters of Cox, Ross and Rubinstein}
+
+\textcite{crr1979} proposed specific values for $u$ and $d$:
+\begin{equation}\label{eq:ch13-ud}
+  u=\ee^{\sigma\sqrt{\Delta t}},
+  \qquad
+  d=\ee^{-\sigma\sqrt{\Delta t}}=\frac1u,
+\end{equation}
+where $\sigma$ is the volatility of the share and $\Delta t=T/N$. With these values the binomial model converges to geometric Brownian motion, \cref{eq:ch10-gbm}, as $N\to\infty$.
+
+Why these choices? The log-return in one step is $\pm\sigma\sqrt{\Delta t}$, so its variance is $\sigma^2\Delta t$ to leading order. Over $N$ steps, the total variance is $N\sigma^2\Delta t=\sigma^2T$. By the central limit theorem, the distribution of $\ln(S_T/S_0)$ converges to a normal distribution with the variance $\sigma^2T$ as $N\to\infty$. This is precisely geometric Brownian motion, the continuous-time limit.
+
+\begin{example}[Convergence of the prices]\label{ex:ch13-convergence}
+Let $S_0=100$, $K=100$, $T=1$, $r=5\%$ and $\sigma=20\%$. \Cref{tab:ch13-convergence} compares the prices of a European call for increasing numbers of steps, and \cref{fig:ch13-convergence} shows them for all $N$ up to $60$.\corr{ch13-table} The prices converge to the Black--Scholes price of $10.45$. The oscillation for small $N$ is a well-known numerical artefact, which diminishes as $N$ grows.
+\end{example}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Prices of a European call in the Cox--Ross--Rubinstein model with $S_0=K=100$, $T=1$, $r=5\%$ and $\sigma=20\%$. The last row is the Black--Scholes price.}
+  \label{tab:ch13-convergence}
+  \begin{tabular}{@{}rcccr@{}}
+    \toprule
+    $N$ & $u$ & $d$ & $q$ & Price $c$\\
+    \midrule
+    1 & 1.2214 & 0.8187 & 0.5775 & 12.16\\
+    2 & 1.1519 & 0.8681 & 0.5539 & 9.54\\
+    5 & 1.0936 & 0.9144 & 0.5338 & 10.81\\
+    10 & 1.0653 & 0.9387 & 0.5238 & 10.25\\
+    50 & 1.0287 & 0.9721 & 0.5106 & 10.41\\
+    100 & 1.0202 & 0.9802 & 0.5075 & 10.43\\
+    \midrule
+    $\to\infty$ & & & & 10.45\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch13-convergence}
+  \caption{Price of the call of \cref{ex:ch13-convergence} as a function of the number of steps $N$. The dashed line is the Black--Scholes price of $10.45$.}
+  \label{fig:ch13-convergence}
+\end{figure}
+
+\subsection{European puts}
+
+By an identical argument, the price of a European put in the $N$-step model is
+\begin{equation}\label{eq:ch13-crr-put}
+  p=K\ee^{-rT}\bigl[1-\Psi(a;N,q)\bigr]-S_0\bigl[1-\Psi(a;N,q')\bigr].
+\end{equation}
+Alternatively, once we have the price of the call, we can use put--call parity, \cref{thm:ch12-parity}:
+\begin{equation}\label{eq:ch13-put-parity}
+  p=c-S_0+K\ee^{-rT}.
+\end{equation}
+Both methods give the same answer. They must, since the binomial model is free of arbitrage.
+
+In \cref{ex:ch13-convergence} with $N=100$, the price of the call is $c=10.43$, so the price of the put is\corr{ch13-put}
+\[
+  p=10.43-100+100\,\ee^{-0.05}=10.43-100+95.12=5.55 .
+\]
+
+\section{American options in the binomial tree}\label{sec:ch13-american}
+
+\subsection{The problem and the modification}
+
+From \cref{ch:options} we know two facts. American calls on shares without dividends are never exercised early, so that $C=c$. American puts, in contrast, \emph{may} be exercised early, and the early exercise boundary $S^*(t)$ separates the exercise region from the continuation region.
+
+The binomial tree handles American options naturally. We only have to modify the backward induction at each node. At every node $(i,j)$, where $i$ is the number of time steps, $j$ is the number of up moves and the share price is $S_0u^jd^{i-j}$, the holder of an American option chooses the larger of two values.
+\begin{enumerate}[label=\arabic*.]
+  \item The \term{continuation value} is the discounted risk-neutral expectation of the future values. It is the value of holding the option.
+  \item The \term{exercise value} is the intrinsic value, which the holder obtains by exercising now.
+\end{enumerate}
+
+\begin{proposition}[Backward induction for American options]\label{prop:ch13-american}
+Let $g$ be the payoff function of an American option in the $N$-step binomial model. The values $f_{i,j}$ of the option at the nodes of the tree are obtained as follows. At maturity,
+\begin{equation}\label{eq:ch13-american-terminal}
+  f_{N,j}=g\bigl(S_0u^jd^{N-j}\bigr)\qquad\text{for }j=0,1,\dots,N .
+\end{equation}
+At each earlier node, for $i=N-1,N-2,\dots,0$ and $j=0,1,\dots,i$, let
+\begin{align}
+  h_{i,j}&=\ee^{-r\Delta t}\bigl[q\,f_{i+1,j+1}+(1-q)\,f_{i+1,j}\bigr] &&\text{(continuation value)},\label{eq:ch13-continuation}\\
+  g_{i,j}&=g\bigl(S_0u^jd^{i-j}\bigr) &&\text{(exercise value)}.\label{eq:ch13-exercise}
+\end{align}
+Then
+\begin{equation}\label{eq:ch13-american}
+  f_{i,j}=\max(h_{i,j},\,g_{i,j}),
+\end{equation}
+and $f_{0,0}$ is the price of the American option.
+\end{proposition}
+
+The maximum is the only difference from the pricing of European options. At each node, the holder decides optimally whether to exercise or to wait.
+
+\begin{example}[An American put]\label{ex:ch13-american-put}
+We use the tree of \cref{ex:ch13-two-step}, with $S_0=100$, $u=1.1$, $d=0.9$, $r=5\%$, $T=1$ and $N=2$, and price an American put with $K=100$. The share prices at maturity are again $121$, $99$ and $81$, and the risk-neutral probability is\corr{ch13-q}
+\[
+  q=\frac{\ee^{0.025}-0.9}{0.2}=\frac{0.12532}{0.2}=0.6266 .
+\]
+
+\emph{At maturity}, the payoffs of the put are
+\[
+  f_{uu}=\max(100-121,\,0)=0,\quad f_{ud}=\max(100-99,\,0)=1,\quad f_{dd}=\max(100-81,\,0)=19 .
+\]
+
+\emph{At $t=0.5$ in the up node} ($S=110$), the continuation value is
+\[
+  h_u=\ee^{-0.025}\bigl[0.6266\times0+0.3734\times1\bigr]=0.97531\times0.3734=0.364 .
+\]
+The exercise value is $\max(100-110,\,0)=0$. The holder does not exercise, and the value is $f_u=\max(0.364,\,0)=0.364$.
+
+\emph{At $t=0.5$ in the down node} ($S=90$), the continuation value is\corr{ch13-american}
+\[
+  h_d=\ee^{-0.025}\bigl[0.6266\times1+0.3734\times19\bigr]=0.97531\times7.722=7.531 .
+\]
+The exercise value is $\max(100-90,\,0)=10$. The intrinsic value exceeds the continuation value, so the put is \emph{exercised early}, and the value is $f_d=\max(7.531,\,10)=10$.
+
+\emph{At $t=0$}, the price of the American put is
+\[
+  P=\ee^{-0.025}\bigl[0.6266\times0.364+0.3734\times10\bigr]=0.97531\times3.962=3.865 .
+\]
+The exercise value at time $0$ is zero, so there is no reason to exercise immediately. \Cref{fig:ch13-american-put} shows all values.
+
+For comparison, we price the European put. Without early exercise, the value in the down node is $7.531$ and not $10$, and
+\[
+  p=\ee^{-0.025}\bigl[0.6266\times0.364+0.3734\times7.531\bigr]=0.97531\times3.040=2.965 .
+\]
+The early exercise premium is $P-p=3.865-2.965=0.90$. The right to exercise early adds $0.90$ to the value of the put. This is consistent with the result of \cref{sec:ch12-american-bounds} that $P\ge p$, with strict inequality if early exercise has a positive probability.
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[every node/.style={font=\small},
+      nd/.style={draw=navy!70,line width=0.7pt,fill=boxblue,inner sep=4.5pt,minimum width=19mm,align=center},
+      ex/.style={nd,draw=brick,fill=brick!10},
+      ar/.style={-{Stealth[length=5pt]},navy,line width=0.8pt}]
+    \node[nd] (o) at (0,0) {$S=100$\\ $P=3.865$};
+    \node[nd] (u) at (4.6,1.45) {$S=110$\\ $P=0.364$};
+    \node[ex] (d) at (4.6,-1.45) {$S=90$\\ $P=10$};
+    \node[nd] (uu) at (9.2,2.9) {$S=121$\\ $P=0$};
+    \node[nd] (ud) at (9.2,0) {$S=99$\\ $P=1$};
+    \node[nd] (dd) at (9.2,-2.9) {$S=81$\\ $P=19$};
+    \foreach \a/\b in {o/u,o/d,u/uu,u/ud,d/ud,d/dd} \draw[ar] (\a.east) -- (\b.west);
+    \node[align=center,text=slate,above=1.5mm of u] {continuation $0.364$\\ exercise $0$};
+    \node[align=center,text=brick,below=1.5mm of d] {continuation $7.531$\\ exercise $10$};
+    \node[text=slate] at (0,-4.1) {$t=0$};
+    \node[text=slate] at (4.6,-4.1) {$t=\Delta t$};
+    \node[text=slate] at (9.2,-4.1) {$t=T$};
+  \end{tikzpicture}
+  \caption{Pricing of an American put in a two-step binomial tree. The red node marks early exercise, because the intrinsic value exceeds the continuation value there. In the blue nodes at $t=0$ and $t=\Delta t$, it is optimal to hold the option.}
+  \label{fig:ch13-american-put}
+\end{figure}
+
+\subsection{Identifying the early exercise boundary}
+
+The early exercise boundary can be read off the tree directly. At each time step, it is the highest share price at which early exercise is optimal. In our example, at $t=0.5$, the holder does not exercise at $S=110$, where the continuation value exceeds the intrinsic value, and exercises at $S=90$, where the intrinsic value exceeds the continuation value. The boundary $S^*(0.5)$ therefore lies between $90$ and $110$.
+
+With finer trees, that is, for large $N$, the early exercise boundary $S^*(t)$ emerges as a smooth curve, like the one in \cref{fig:ch12-boundary}. The binomial tree provides a \emph{constructive} method for computing it.
+
+\subsection{American calls on shares without dividends}
+
+We can now verify \cref{thm:ch12-early} computationally. We use the same tree for an American call with $K=100$. At $t=0.5$ in the up node ($S=110$), the continuation value is $12.833$, as in \cref{ex:ch13-two-step}, and the exercise value is $\max(110-100,\,0)=10$. Since $12.833>10$, the holder does not exercise. In the down node ($S=90$), the continuation value is $0$, and the exercise value is $\max(90-100,\,0)=0$, because the call is out of the money. There is nothing to exercise.
+
+At every node, the continuation value is at least as large as the exercise value.\corr{ch13-continuation} Early exercise is never better than waiting, which confirms $C=c$. The intuition is that of \cref{sec:ch12-early}: exercising sacrifices the time value of deferring the strike payment and the insurance against future drops. The binomial tree makes this visible node by node.
+
+\section{The Black--Scholes formula}\label{sec:ch13-bs}
+
+\subsection{From discrete to continuous}
+
+As $N\to\infty$ in the Cox--Ross--Rubinstein model, the step size $\Delta t=T/N$ tends to zero, and the factors $u=\ee^{\sigma\sqrt{\Delta t}}$ and $d=\ee^{-\sigma\sqrt{\Delta t}}$ tend to one. The number of up moves has a binomial distribution. By the central limit theorem, the standardized number of up moves converges to a normal distribution, and the binomial price converges to the most famous formula of mathematical finance \parencite{blackscholes1973,merton1973}.
+
+\begin{theorem}[Black--Scholes formula]\label{thm:ch13-bs}
+In the limit $N\to\infty$ of the Cox--Ross--Rubinstein model, the price of a European call on a share without dividends is\index{Black--Scholes formula}
+\begin{equation}\label{eq:ch13-bs}
+  c=S_0\,\Phi(d_1)-K\ee^{-rT}\,\Phi(d_2),
+\end{equation}
+where
+\begin{equation}\label{eq:ch13-d}
+  d_1=\frac{\ln(S_0/K)+\bigl(r+\tfrac12\sigma^2\bigr)T}{\sigma\sqrt T},
+  \qquad
+  d_2=d_1-\sigma\sqrt T,
+\end{equation}
+and
+\begin{equation}\label{eq:ch13-normal}
+  \Phi(x)=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{x}\ee^{-z^2/2}\,\dd z
+\end{equation}
+is the distribution function of the standard normal distribution.
+\end{theorem}
+
+\begin{proof}[Derivation]
+Under $\Q$, the log-return $X_N=\ln(S_T/S_0)$ is the sum of $N$ independent steps. Each step is $\sigma\sqrt{\Delta t}$ with the probability $q$ and $-\sigma\sqrt{\Delta t}$ with the probability $1-q$. Expanding the exponential functions in \cref{eq:ch13-q-step} gives\corr{ch13-limit}
+\[
+  q=\frac12+\frac{r-\frac12\sigma^2}{2\sigma}\sqrt{\Delta t}+O(\Delta t).
+\]
+The mean of $X_N$ therefore satisfies $N(2q-1)\,\sigma\sqrt{\Delta t}\to(r-\tfrac12\sigma^2)T$, and its variance satisfies $4Nq(1-q)\,\sigma^2\Delta t\to\sigma^2T$. By the central limit theorem, the distribution of $X_N$ converges to $\Nor\bigl((r-\tfrac12\sigma^2)T,\,\sigma^2T\bigr)$. It follows that
+\[
+  \Psi(a;N,q)=\Q(S_T>K)=\Q\bigl(X_N>\ln(K/S_0)\bigr)
+  \;\longrightarrow\;
+  1-\Phi\biggl(\frac{\ln(K/S_0)-(r-\frac12\sigma^2)T}{\sigma\sqrt T}\biggr)=\Phi(d_2).
+\]
+The same calculation with $q'=q\,u\,\ee^{-r\Delta t}$ in the place of $q$ replaces $r-\tfrac12\sigma^2$ by $r+\tfrac12\sigma^2$, so $\Psi(a;N,q')\to\Phi(d_1)$. \Cref{eq:ch13-crr} thus turns into \cref{eq:ch13-bs}.
+\end{proof}
+
+The formula requires exactly \emph{five inputs}: $S_0$, $K$, $T$, $r$ and $\sigma$. The first four are directly observable. Only the volatility $\sigma$ must be estimated, or extracted from the market prices of options. In the second case it is called the \term{implied volatility}.
+
+\begin{corollary}[Black--Scholes formula for a put]\label{cor:ch13-bs-put}
+The price of the European put with the same strike and maturity is
+\begin{equation}\label{eq:ch13-bs-put}
+  p=K\ee^{-rT}\,\Phi(-d_2)-S_0\,\Phi(-d_1).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+We insert \cref{eq:ch13-bs} into put--call parity, $p=c-S_0+K\ee^{-rT}$, and use $\Phi(-x)=1-\Phi(x)$:
+\begin{align*}
+  p&=\bigl(S_0\,\Phi(d_1)-K\ee^{-rT}\,\Phi(d_2)\bigr)-S_0+K\ee^{-rT}\\
+   &=S_0\bigl(\Phi(d_1)-1\bigr)-K\ee^{-rT}\bigl(\Phi(d_2)-1\bigr)
+    =K\ee^{-rT}\,\Phi(-d_2)-S_0\,\Phi(-d_1).\qedhere
+\end{align*}
+\end{proof}
+
+The formula for the put has the same structure as the formula for the call, with reversed signs and arguments. This is a natural consequence of put--call parity.
+
+\subsection{Underlying assumptions}
+
+The Black--Scholes formula rests on specific assumptions about the market.
+
+\begin{assumption}[The Black--Scholes model]\label{ass:ch13-bs}
+\leavevmode
+\begin{enumerate}[label=\arabic*.]
+  \item The share price follows a \emph{geometric Brownian motion},
+  \[
+    \dd S_t=\mu S_t\,\dd t+\sigma S_t\,\dd W_t ,
+  \]
+  where $W_t$ is a Wiener process. The share price is then log-normally distributed, and its log-returns are normally distributed.\corr{ch13-lognormal}
+  \item The volatility $\sigma$ is constant.
+  \item The risk-free rate $r$ is constant. Money can be borrowed and lent at the same rate, with continuous compounding.
+  \item The share pays no dividends during the life of the option.
+  \item There are no transaction costs, no taxes and no restrictions on short selling.
+  \item Trading is continuous, so the replicating portfolio can be rebalanced at every moment.
+\end{enumerate}
+\end{assumption}
+
+Each assumption can be relaxed at the cost of a more complex model. The power of the formula is its simplicity: five inputs, one equation and a closed-form answer.
+
+\begin{example}[Black--Scholes prices of a call and a put]\label{ex:ch13-bs}
+Let $S_0=100$, $K=100$, $T=1$, $r=5\%$ and $\sigma=20\%$. First we compute
+\[
+  d_1=\frac{\ln(100/100)+(0.05+0.5\times0.04)\times1}{0.20\times1}=\frac{0+0.07}{0.20}=0.35,
+  \qquad
+  d_2=0.35-0.20=0.15 .
+\]
+The values of the normal distribution function are $\Phi(0.35)=0.6368$ and $\Phi(0.15)=0.5596$. The price of the call is
+\[
+  c=100\times0.6368-100\,\ee^{-0.05}\times0.5596=63.68-95.12\times0.5596=63.68-53.23=10.45 .
+\]
+Put--call parity gives the price of the put:
+\[
+  p=10.45-100+95.12=5.57 .
+\]
+These are the limits of the Cox--Ross--Rubinstein prices in \cref{sec:ch13-crr}.
+\end{example}
+
+\section{Interpretation and Greeks}\label{sec:ch13-greeks}
+
+\subsection{The meaning of \texorpdfstring{$\Phi(d_1)$ and $\Phi(d_2)$}{Phi(d1) and Phi(d2)}}
+
+In the formula $c=S_0\,\Phi(d_1)-K\ee^{-rT}\,\Phi(d_2)$, the number $\Phi(d_2)$ is the \emph{risk-neutral probability} that the call finishes in the money:
+\begin{equation}\label{eq:ch13-d2}
+  \Phi(d_2)=\Q(S_T>K).
+\end{equation}
+The term $K\ee^{-rT}\,\Phi(d_2)$ is therefore the present value of paying $K$, weighted by the probability that the payment occurs.
+
+The number $\Phi(d_1)$ is the probability of exercise if the share is the numeraire.\corr{ch13-numeraire} It is larger than $\Phi(d_2)$, because it accounts for the fact that the share price is high exactly when the option is exercised. The term $S_0\,\Phi(d_1)$ is the present value of receiving the share if, and only if, the option is exercised:
+\begin{equation}\label{eq:ch13-d1}
+  S_0\,\Phi(d_1)=\ee^{-rT}\,\E^{\Q}\bigl[S_T\,\mathbf{1}_{\{S_T>K\}}\bigr],
+\end{equation}
+where $\mathbf{1}_{\{S_T>K\}}$ equals $1$ if $S_T>K$ and $0$ otherwise. The price of the call is once again the present value of what you receive upon exercise minus the present value of what you pay upon exercise.
+
+\subsection{Limiting cases}
+
+The formula behaves sensibly in extreme scenarios.
+
+If the call is \emph{deep in the money}, $S_0\gg K$, then $d_1$ and $d_2$ tend to $\infty$, so $\Phi(d_1)$ and $\Phi(d_2)$ tend to $1$ and
+\[
+  c\to S_0-K\ee^{-rT}.
+\]
+The call approaches the lower bound of \cref{prop:ch12-european}. Exercise is nearly certain, and optionality has negligible value.
+
+If the call is \emph{deep out of the money}, $S_0\ll K$, then $d_1$ and $d_2$ tend to $-\infty$, so $\Phi(d_1)$ and $\Phi(d_2)$ tend to $0$ and
+\[
+  c\to0 .
+\]
+The call is nearly worthless, because exercise is extremely unlikely.
+
+If the call is \emph{at the money forward}, $S_0=K\ee^{-rT}$, the strike equals the forward price of the share. Then $d_1=\tfrac12\sigma\sqrt T$ and $d_2=-\tfrac12\sigma\sqrt T$, and for small $\sigma\sqrt T$
+\begin{equation}\label{eq:ch13-atm}
+  c=S_0\bigl[2\Phi\bigl(\tfrac12\sigma\sqrt T\bigr)-1\bigr]\approx\frac{S_0\,\sigma\sqrt T}{\sqrt{2\pi}}\approx0.4\,S_0\,\sigma\sqrt T .
+\end{equation}
+Near the money, the price of the call is approximately linear in $\sigma\sqrt T$. Volatility is the dominant driver.
+
+\subsection{The Greeks}
+
+The \term{Greeks} are the partial derivatives of the price of an option with respect to the inputs of the model. They quantify the sensitivity of the option to changes in market conditions. Let
+\begin{equation}\label{eq:ch13-density}
+  \varphi(x)=\Phi'(x)=\frac{1}{\sqrt{2\pi}}\,\ee^{-x^2/2}
+\end{equation}
+be the density of the standard normal distribution. The derivatives become short because of the identity\corr{ch13-greeks}
+\begin{equation}\label{eq:ch13-identity}
+  S_0\,\varphi(d_1)=K\ee^{-rT}\,\varphi(d_2),
+\end{equation}
+which follows from $d_1^2-d_2^2=(d_1-d_2)(d_1+d_2)=2\ln(S_0/K)+2rT$. In each derivative, the terms that come from differentiating $d_1$ and $d_2$ then cancel or combine.
+
+\subsubsection{Delta}
+
+The \term[delta]{delta} of an option measures how much its price changes when the share price moves by \$1:
+\begin{equation}\label{eq:ch13-delta}
+  \Delta_{\text{call}}=\frac{\partial c}{\partial S_0}=\Phi(d_1),
+  \qquad
+  \Delta_{\text{put}}=\frac{\partial p}{\partial S_0}=\Phi(d_1)-1=-\Phi(-d_1).
+\end{equation}
+The delta of a call lies between $0$ and $1$. It is always positive, because a call gains when the share price rises. The delta of a put lies between $-1$ and $0$. It is always negative, because a put gains when the share price falls. A call that is deep in the money has $\Delta\approx1$ and moves dollar for dollar with the share. A call that is deep out of the money has $\Delta\approx0$ and barely responds to the share price. A call at the money has a delta of a little more than $0.5$.\corr{ch13-delta}
+
+Delta is also the \emph{hedge ratio}, that is, the number of shares needed to replicate or to hedge the option. This connects it directly to the number of shares $x$ in the replicating portfolio of \cref{prop:ch13-replication}.
+
+\subsubsection{Gamma}
+
+The \term[gamma]{gamma} of an option is the second derivative of its price with respect to the share price:
+\begin{equation}\label{eq:ch13-gamma}
+  \Gamma=\frac{\partial^2c}{\partial S_0^2}=\frac{\varphi(d_1)}{S_0\,\sigma\sqrt T}.
+\end{equation}
+Gamma measures the \emph{rate of change of delta}, that is, how quickly the hedge ratio shifts as the share price moves. By put--call parity, it is the same for calls and puts with the same strike and maturity. Gamma is always positive for long positions. It is highest near the money, where delta changes fastest, and for options at the money it increases as expiry approaches. A high gamma means that the delta of the option is \emph{unstable}, so a hedge requires frequent rebalancing.
+
+\subsubsection{Theta}
+
+The \term[theta]{theta} of an option measures its \emph{time decay}, the rate at which it loses value as time passes, all else being equal. As time passes, the time to maturity shrinks, so $\Theta=\partial c/\partial t=-\partial c/\partial T$ and
+\begin{equation}\label{eq:ch13-theta}
+  \Theta_{\text{call}}=-\frac{S_0\,\varphi(d_1)\,\sigma}{2\sqrt T}-rK\ee^{-rT}\,\Phi(d_2).
+\end{equation}
+For long calls, $\Theta<0$ always holds. This is consistent with the discussion of time decay in \cref{sec:ch12-timevalue}.
+
+\subsubsection{Vega}
+
+The \term[vega]{vega} of an option, denoted by $\mathcal{V}$, measures its sensitivity to volatility:
+\begin{equation}\label{eq:ch13-vega}
+  \mathcal{V}=\frac{\partial c}{\partial\sigma}=S_0\sqrt T\,\varphi(d_1).
+\end{equation}
+Vega is always positive, for calls and for puts. This confirms the result of \cref{sec:ch12-variables} that the prices of all options increase with volatility. Vega is highest near the money. It contains the factor $\sqrt T$, so options with a longer maturity are more sensitive to volatility.
+
+\subsubsection{Rho}
+
+The \term[rho]{rho} of an option measures its sensitivity to the interest rate:
+\begin{equation}\label{eq:ch13-rho}
+  \rho_{\text{call}}=\frac{\partial c}{\partial r}=KT\ee^{-rT}\,\Phi(d_2),
+  \qquad
+  \rho_{\text{put}}=\frac{\partial p}{\partial r}=-KT\ee^{-rT}\,\Phi(-d_2).
+\end{equation}
+Rho is positive for calls, because higher rates increase their values, and negative for puts, because higher rates decrease theirs. This is again consistent with \cref{sec:ch12-variables}. The symbol $\rho$ should not be confused with a correlation.
+
+\subsubsection{Summary of the Greeks}
+
+\Cref{tab:ch13-greeks} collects the formulas, and \cref{fig:ch13-greeks} shows four of the Greeks as functions of the share price.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The Greeks of European options in the Black--Scholes model.}
+  \label{tab:ch13-greeks}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Greek & Symbol & Call & Put & Sign (long)\\
+    \midrule
+    Delta & $\Delta$ & $\Phi(d_1)$ & $\Phi(d_1)-1$ & \makecell{$+$ (call)\\ $-$ (put)}\\
+    Gamma & $\Gamma$ & $\dfrac{\varphi(d_1)}{S_0\sigma\sqrt T}$ & same as call & $+$\frow\\
+    Theta & $\Theta$ & $-\dfrac{S_0\varphi(d_1)\sigma}{2\sqrt T}-rK\ee^{-rT}\Phi(d_2)$ & $-\dfrac{S_0\varphi(d_1)\sigma}{2\sqrt T}+rK\ee^{-rT}\Phi(-d_2)$ & usually $-$\frow\\
+    Vega & $\mathcal{V}$ & $S_0\sqrt T\,\varphi(d_1)$ & same as call & $+$\\
+    Rho & $\rho$ & $KT\ee^{-rT}\Phi(d_2)$ & $-KT\ee^{-rT}\Phi(-d_2)$ & \makecell{$+$ (call)\\ $-$ (put)}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch13-greeks}
+  \caption{Four Greeks of a European call as functions of the share price $S_0$ for three maturities ($K=100$, $r=5\%$, $\sigma=25\%$). Vega is given per percentage point of volatility and theta per calendar day. Delta rises from $0$ to $1$ around the strike. Gamma and vega peak near the money. Theta is most negative near the money and close to expiry.}
+  \label{fig:ch13-greeks}
+\end{figure}
+
+The Greeks are not just theoretical. Traders use them daily to manage risk and to take positions.
+\begin{itemize}
+  \item \term[delta hedging]{Delta hedging} adjusts the number of shares in order to keep the portfolio neutral with respect to $\Delta$.
+  \item \term[gamma scalping]{Gamma scalping} profits from large moves of the share price when $\Gamma$ is high.
+  \item \term[theta collection]{Theta collection} means selling options in order to earn the time decay.
+  \item \term[vega trading]{Vega trading} takes positions that are based on views about future volatility.
+\end{itemize}
+
+\subsection{Delta hedging: the replication perspective}
+
+The Black--Scholes formula is not only a pricing formula. It implies a strategy of \term{dynamic replication}. To replicate a European call, we hold $\Delta=\Phi(d_1)$ shares at each instant and keep the remainder in bonds, by borrowing or lending. As the share price moves, $d_1$ changes, and so does $\Delta$. The portfolio must be \emph{continuously rebalanced}. This is the continuous-time analogue of backward induction in the binomial tree.
+
+In the binomial model with $N$ steps, the replicating portfolio is chosen $N$ times, once at the start of each step. As $N\to\infty$, the rebalancing becomes continuous and the replication stays exact.
+
+In practice, continuous rebalancing is impossible. The \term{hedging error} that comes from rebalancing only at discrete times is a cost of implementing Black--Scholes in real markets. This cost is proportional to $\Gamma$: options with a high gamma are expensive to hedge.
+
+\section{Summary}\label{sec:ch13-summary}
+
+Risk-neutral pricing replaces replication with an expectation. The price of a derivative equals $\ee^{-rT}\,\E^{\Q}[\text{payoff}]$. The risk-neutral probability $q$ is determined by the absence of arbitrage and not by beliefs, and real-world probabilities are irrelevant for pricing.
+
+The binomial tree is a constructive pricing tool. Backward induction prices European and American derivatives alike, and it can be extended to path-dependent ones if each node also records the relevant part of the path.\corr{ch13-path} The Cox--Ross--Rubinstein formula is $c=S_0\,\Psi(a;N,q')-K\ee^{-rT}\,\Psi(a;N,q)$, and the parameters $u=\ee^{\sigma\sqrt{\Delta t}}$ and $d=1/u$ ensure the convergence to Black--Scholes.
+
+American options require an optimization at each node: the value is the maximum of the continuation value and the exercise value. For American calls on shares without dividends, early exercise is never optimal, so $C=c$. For American puts, early exercise is optimal when they are deep in the money.
+
+The Black--Scholes formula $c=S_0\,\Phi(d_1)-K\ee^{-rT}\,\Phi(d_2)$ is the continuous-time limit. It has five inputs, $S_0$, $K$, $T$, $r$ and $\sigma$, and the Greeks quantify the sensitivity of the price to each of them.
+
+\begin{keyidea}
+From the binomial model to Black--Scholes, the mathematics unifies. One-step replication leads to backward induction in many steps, this leads to the Cox--Ross--Rubinstein formula, and this leads to the Black--Scholes formula. Each step refines the same no-arbitrage logic that was introduced in \cref{ch:market}.
+\end{keyidea}
+
+\section{Exercises}\label{sec:ch13-exercises}
+
+\begin{exercise}[Risk-neutral pricing in one step]\label{exr:ch13-one}
+A share has $S_0=80$, $u=1.25$ and $d=0.85$. The risk-free rate is $r=6\%$, and $T=1$.
+\begin{enumerate}
+  \item Verify the no-arbitrage condition $d<\ee^{rT}<u$.
+  \item Compute the risk-neutral probability $q$.
+  \item Price a European call with $K=85$ by risk-neutral pricing.
+  \item Price a European put with $K=85$ by risk-neutral pricing.
+  \item Verify that put--call parity holds for your answers.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[A two-step binomial tree]\label{exr:ch13-two}
+A share has $S_0=50$, $u=1.2$ and $d=0.8$. The risk-free rate is $r=4\%$, and $T=1$ with $N=2$ steps.
+\begin{enumerate}
+  \item Draw the tree of share prices with all its nodes.
+  \item Price a European call with $K=52$ by backward induction.
+  \item Verify your answer with the direct two-step formula and its binomial coefficients.
+  \item Compute the replicating portfolio $(x,y)$ at $t=0$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[An American put in two steps]\label{exr:ch13-three}
+Use the parameters of \cref{exr:ch13-two}: $S_0=50$, $u=1.2$, $d=0.8$, $r=4\%$, $T=1$ and $N=2$.
+\begin{enumerate}
+  \item Price a European put with $K=52$ by backward induction.
+  \item Price an American put with $K=52$ by backward induction, and check for early exercise at each node.
+  \item At which nodes is early exercise optimal?
+  \item Compute the early exercise premium $P-p$.
+  \item Verify that the price of the American put satisfies the bound $P\ge\max(K-S_0,\,0)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Convergence of the binomial prices]\label{exr:ch13-four}
+Consider $S_0=100$, $K=105$, $T=0.5$, $r=3\%$ and $\sigma=30\%$.
+\begin{enumerate}
+  \item Compute the Cox--Ross--Rubinstein parameters $u$, $d$ and $q$ for $N=1,\,2,\,4$.
+  \item For each $N$, compute the price of the European call.
+  \item Compute the Black--Scholes price and compare.
+  \item How does the error behave as $N$ increases?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Computing with the Black--Scholes formula]\label{exr:ch13-five}
+A share without dividends has $S_0=60$ and $\sigma=25\%$. The risk-free rate is $r=4\%$.
+\begin{enumerate}
+  \item Price a six-month European call with $K=55$.
+  \item Price a six-month European put with $K=55$.
+  \item Verify put--call parity.
+  \item Compute $\Delta$, $\Gamma$ and $\mathcal{V}$ for the call.
+  \item The share price rises by \$1 to \$61. Estimate the new price of the call with delta alone, and then with the delta--gamma approximation. Compare both estimates with the exact Black--Scholes price at $S_0=61$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Greeks and hedging]\label{exr:ch13-six}
+A trader has sold 1{,}000 European call options with $K=100$, $T=0.25$, $\sigma=20\%$ and $r=5\%$. The current share price is $S_0=100$.
+\begin{enumerate}
+  \item Compute the Black--Scholes price of the call and the total premium received.
+  \item Compute the delta of the call. How many shares should the trader hold in order to be delta-neutral?
+  \item Compute the gamma. If the share price jumps to \$105, estimate the new delta and the required adjustment in shares.
+  \item Compute the theta. What is the daily time decay of the portfolio in dollars?
+  \item Explain the trade-off between gamma risk and theta decay for the short position of the trader.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Proving the Black--Scholes formula for a put]\label{exr:ch13-seven}
+Start from the Black--Scholes formula for a call and from put--call parity.
+\begin{enumerate}
+  \item Write down put--call parity for European options.
+  \item Substitute the Black--Scholes formula for the call.
+  \item Use the identity $\Phi(-x)=1-\Phi(x)$ to derive the formula for the put.
+  \item Verify that the formula for the put gives $p\to\max(K\ee^{-rT}-S_0,\,0)$ as $\sigma\to0$.
+  \item Check that the delta of the put, $\Delta_{\text{put}}=\Phi(d_1)-1$, is consistent with the derivative of put--call parity with respect to $S_0$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Why early exercise destroys the value of a call]\label{exr:ch13-eight}
+Consider an American call on a share without dividends with $S_0=100$, $K=80$, $u=1.3$, $d=0.7$, $r=5\%$, $T=1$ and $N=2$. This call is deep in the money, because $S_0-K=20$.
+\begin{enumerate}
+  \item Build the tree of share prices.
+  \item Price the American call by backward induction, and check for early exercise at every node.
+  \item Confirm that the continuation value exceeds the exercise value at every node before maturity.
+  \item Compute the lower bound $S_0-K\ee^{-rT}$, and verify that it exceeds the intrinsic value $S_0-K$.
+  \item Relate your findings to the economic argument of \cref{sec:ch12-early}, which rests on deferring the payment of $K$ and on retaining the insurance.
+\end{enumerate}
+\end{exercise}

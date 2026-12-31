@@ -1,0 +1,23 @@
+\chapter*{Preface}\label{fm:preface}
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{Preface}{}
+
+Finance has to decide today about things that will be known only tomorrow. This book approaches such decisions with mathematics. It does not offer recipes. It develops the theoretical framework that is needed to understand how financial markets operate, how risk can be quantified, and how assets can be valued under uncertainty. The first chapter explains in more detail what the course is about. This preface describes how the book is organized and how it can be read.
+
+\subsubsection{The three parts}
+
+\emph{Part~I} lays the foundations. After an overview of financial systems in \cref{ch:systems}, \cref{ch:market} builds the simplest possible market with two dates and two future states. This model is small enough to be understood completely, and it is rich enough to show what the absence of arbitrage means. \Cref{ch:tvm,ch:moneymarket} then explain the value of money over time and the pricing of bonds.
+
+\emph{Part~II} is about the choice of portfolios and the measurement of risk. \Cref{ch:portfolios,ch:riskfree,ch:multi} develop the mean--variance theory for two assets, for a risk-free asset and for many assets. \Cref{ch:capm} derives the capital asset pricing model from it. \Cref{ch:utility} gives the theory of preferences that stands behind these choices, and \cref{ch:var} measures downside risk with Value at Risk.
+
+\emph{Part~III} is about derivatives. \Cref{ch:forwards} prices forwards and futures and uses them for hedging. \Cref{ch:options} collects what can be said about options without any model. \Cref{ch:pricing} prices options in the binomial model and in the Black--Scholes model. \Cref{ch:engineering} shows how these prices turn into trading strategies.
+
+The appendices contain a recap of the first eleven chapters, two problem sets, a course project for seven groups, the list of changes to the source, and the licence.
+
+\subsubsection{How to read this book}
+
+Definitions, principles and assumptions are set in blue boxes, and theorems and propositions in green boxes. A sand-coloured box contains an idea that is worth remembering. Worked examples have a grey line in the margin. Most chapters end with a summary and with exercises. The exercises have no solutions unless the source provides one, but some of them come with a hint.
+
+The reader needs calculus, basic probability and, from \cref{ch:multi} on, linear algebra. Stochastic calculus is not required. Where the argument touches on it, in \cref{ch:pricing,ch:engineering}, the book gives a heuristic derivation. Readers who want the full theory can continue with \textcite{shreve2004}, the textbook that the course lists as its reference, which develops the binomial model in depth. Its second volume, \textcite{shreve2004b}, treats continuous time.
+
+The chapters build on each other. A reader who knows the time value of money can pass over \cref{ch:tvm}. \Cref{ch:market} should not be skipped, because all later pricing arguments extend its ideas.

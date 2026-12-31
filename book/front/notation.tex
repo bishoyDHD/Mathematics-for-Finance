@@ -1,0 +1,93 @@
+\chapter*{Notation}\label{fm:notation}
+\addcontentsline{toc}{chapter}{Notation}
+\markboth{Notation}{}
+
+The following table lists the symbols that are used in more than one place, together with the chapter in which they first appear. A few letters have two meanings, because both are standard. The context always decides which one is meant. The letter $\rho$ is a correlation in most chapters, but the sensitivity to the interest rate in \cref{ch:pricing,ch:engineering}. The letter $u$ is an up factor, a utility function or a storage cost. The symbol $\Delta$ is the delta of an option, and in front of another symbol it denotes a finite change, as in $\Delta t$.
+
+\begingroup
+\small
+\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
+\newcommand{\ngroup}[1]{\addlinespace[7pt]\multicolumn{3}{@{}l}{\textsf{\bfseries\color{navy}#1}}\\*\addlinespace[2pt]}
+\newcommand{\cnum}[1]{\hyperref[#1]{\ref*{#1}}}
+\begin{longtable}{@{}P{34mm}P{94mm}c@{}}
+  \toprule
+  Symbol & Meaning & Chapter\\
+  \midrule
+  \endfirsthead
+  \toprule
+  Symbol & Meaning & Chapter\\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \ngroup{General symbols}
+  $\Prob$, $\Q$ & Real-world probability and risk-neutral probability & \cnum{ch:market}, \cnum{ch:moneymarket}\\
+  $\E$, $\E^{\Q}$ & Expected value, and expected value under $\Q$ & \cnum{ch:market}, \cnum{ch:pricing}\\
+  $\Var$, $\Cov$ & Variance and covariance & \cnum{ch:market}, \cnum{ch:portfolios}\\
+  $\Nor(\mu,\sigma^2)$ & Normal distribution with mean $\mu$ and variance $\sigma^2$ & \cnum{ch:utility}\\
+  $\Phi$, $\varphi$ & Distribution function and density of the standard normal distribution & \cnum{ch:var}, \cnum{ch:pricing}\\
+  $\pos{x}$ & Positive part, $\max(x,0)$ & \cnum{ch:options}\\
+  $t$, $T$ & Time, and the maturity or the length of the horizon, in years & \cnum{ch:market}\\
+  \ngroup{The simple market model}
+  $S_0$, $S_t$, $S_T$ & Share price or spot price at time $0$, $t$ and $T$ & \cnum{ch:market}\\
+  $S_u$, $S_d$ & Share price in the up state and in the down state & \cnum{ch:market}\\
+  $A_0$, $A_T$ & Price of the risk-free bond at time $0$ and $T$ & \cnum{ch:market}\\
+  $(x,y)$ & Portfolio of $x$ shares and $y$ bonds & \cnum{ch:market}\\
+  $V_0$, $V_T$ & Value of a portfolio at time $0$ and $T$ & \cnum{ch:market}\\
+  $X_t$ & Exchange rate, the price of one unit of the foreign currency & \cnum{ch:market}\\
+  $r_{\mathrm{dom}}$, $r_{\mathrm{for}}$ & Domestic and foreign interest rate & \cnum{ch:market}\\
+  \ngroup{Interest rates and bonds}
+  $P$, $r$, $m$ & Principal, interest rate, and number of compounding periods per year & \cnum{ch:tvm}\\
+  $\PV$, $\FV$ & Present value and future value & \cnum{ch:tvm}\\
+  $\EAR$ & Effective annual rate & \cnum{ch:tvm}\\
+  $\NPV$, $\IRR$ & Net present value and internal rate of return & \cnum{ch:tvm}\\
+  $P(0,T)$ & Discount factor, the price at time $0$ of a zero-coupon bond with face value $1$ and maturity $T$ & \cnum{ch:moneymarket}\\
+  $f(0,T_1,T_2)$ & Forward rate for the period from $T_1$ to $T_2$ & \cnum{ch:moneymarket}\\
+  $A(t)$ & Value of the money market account at time $t$ & \cnum{ch:moneymarket}\\
+  \ngroup{Portfolios}
+  $R$, $R_i$, $R_P$ & Return on an asset, on asset $i$ and on a portfolio & \cnum{ch:market}, \cnum{ch:portfolios}\\
+  $R_f$ & Simple risk-free rate for one period & \cnum{ch:market}\\
+  $\mu$, $\sigma$ & Expected return and standard deviation of the return (volatility) & \cnum{ch:portfolios}\\
+  $\rho$ & Correlation coefficient & \cnum{ch:portfolios}\\
+  $w_i$ & Portfolio weight of asset $i$ & \cnum{ch:portfolios}\\
+  $\w$, $\bm R$, $\bmu$ & Vectors of weights, returns and expected returns & \cnum{ch:multi}\\
+  $\Sig$, $\one$ & Covariance matrix, and vector of ones & \cnum{ch:multi}\\
+  $M$ & Tangency portfolio and market portfolio & \cnum{ch:riskfree}, \cnum{ch:multi}\\
+  $\beta_i$, $\alpha_i$ & Beta and abnormal return (alpha) of asset $i$ & \cnum{ch:capm}\\
+  $\varepsilon_i$ & Idiosyncratic component of the return on asset $i$ & \cnum{ch:capm}\\
+  $R_M$ & Return on the market portfolio & \cnum{ch:capm}\\
+  \ngroup{Utility and risk}
+  $\gamma$ & Coefficient of risk aversion & \cnum{ch:riskfree}\\
+  $W$, $W_0$ & Wealth and initial wealth & \cnum{ch:utility}\\
+  $u(W)$ & Utility function & \cnum{ch:utility}\\
+  $A(W)$, $R(W)$ & Absolute and relative risk aversion & \cnum{ch:utility}\\
+  $\CE$, $\RP$ & Certainty equivalent and risk premium & \cnum{ch:utility}\\
+  $L$ & Loss of a portfolio & \cnum{ch:var}\\
+  $\VaR_\alpha$, $\operatorname{ES}_\alpha$ & Value at Risk and Expected Shortfall at the confidence level $\alpha$ & \cnum{ch:var}\\
+  $z_\alpha$ & Quantile of the standard normal distribution, $\Phi^{-1}(\alpha)$ & \cnum{ch:var}\\
+  $\nu$ & Degrees of freedom of Student's $t$-distribution & \cnum{ch:var}\\
+  \ngroup{Forwards and futures}
+  $F_0(T)$, $F_t(T)$ & Forward price at time $0$ and $t$ for delivery at time $T$ & \cnum{ch:forwards}\\
+  $F_t$ & Futures price at time $t$ & \cnum{ch:forwards}\\
+  $K$ & Strike price of an option, or delivery price of a forward & \cnum{ch:market}, \cnum{ch:forwards}\\
+  $\delta$, $u$, $y$ & Dividend yield, storage cost and convenience yield & \cnum{ch:forwards}\\
+  $h^*$, $N^*$ & Minimum-variance hedge ratio, and optimal number of contracts & \cnum{ch:forwards}\\
+  $Q_S$, $Q_F$ & Size of the exposure, and size of one futures contract & \cnum{ch:forwards}\\
+  $\sigma_S$, $\sigma_F$, $\rho_{SF}$ & Standard deviations of the changes of the spot price and of the futures price, and their correlation & \cnum{ch:forwards}\\
+  \ngroup{Options}
+  $C_0$, $P_0$ & Price of a call and of a put in the simple market model & \cnum{ch:market}\\
+  $c$, $p$ & Price of a European call and of a European put & \cnum{ch:options}\\
+  $C$, $P$ & Price of an American call and of an American put & \cnum{ch:options}\\
+  $r$ & Continuously compounded risk-free rate & \cnum{ch:moneymarket}, \cnum{ch:options}\\
+  $S^*(t)$ & Early exercise boundary of an American put & \cnum{ch:options}\\
+  $u$, $d$ & Up factor and down factor of the share price in one step & \cnum{ch:pricing}\\
+  $q$ & Risk-neutral probability of an up move & \cnum{ch:moneymarket}, \cnum{ch:pricing}\\
+  $q'$ & Probability of an up move if the share is the numeraire & \cnum{ch:pricing}\\
+  $f$, $f_u$, $f_d$ & Value of a derivative today, after an up move and after a down move & \cnum{ch:pricing}\\
+  $\Psi(a;N,q)$ & Probability of at least $a$ up moves in $N$ steps & \cnum{ch:pricing}\\
+  $d_1$, $d_2$ & Arguments in the Black--Scholes formula & \cnum{ch:pricing}\\
+  $\Delta$, $\Gamma$, $\Theta$, $\mathcal{V}$, $\rho$ & The Greeks delta, gamma, theta, vega and rho & \cnum{ch:pricing}\\
+  $\Pi$ & Value of a hedged portfolio & \cnum{ch:engineering}\\
+  $\delta S$, $\delta t$ & Small changes of the share price and of the time & \cnum{ch:engineering}\\
+\end{longtable}
+\endgroup

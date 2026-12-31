@@ -1,0 +1,18 @@
+\subsection*{\Cref{ch:pricing}}
+\begin{changes}
+\chg{ch13-real}{Clarification}{The source chooses $p=0.6$ without a comment. With this value the share has an expected return below the risk-free rate, so the risk-adjusted discount rate of the call is negative. Two sentences explain this.}
+\chg{ch13-two-step}{Correction}{The source gives the intermediate values $13.159$, $12.834$ and $8.042$. The exact values are $13.158$, $12.833$ and $8.041$. The price of $7.84$ is not affected.}
+\chg{ch13-critical}{Clarification}{The source does not say what happens if the call finishes out of the money in every state.}
+\chg{ch13-psi}{Clarification}{The source writes $\Phi(a;N,q)$ for this function and $\mathcal{N}$ for the normal distribution function. In this edition $\Phi$ always denotes the normal distribution function, so the binomial function is called $\Psi$.}
+\chg{ch13-table}{Correction}{Most entries for $q$ and $c$ in the table of the source, and $u$ and $d$ for $N=10$, do not follow from its own formulas. For $N=1$, for example, it gives $q=0.6282$ and $c=13.04$ instead of $0.5775$ and $12.16$. The table has been recomputed. The chart of the convergence has been added.}
+\chg{ch13-put}{Correction}{The source uses $c=10.45$ for $N=100$ and obtains $5.57$. These are the limits for $N\to\infty$.}
+\chg{ch13-q}{Correction}{The source writes $0.02532/0.2$ in this step. The numerator is $0.12532$. The result is correct.}
+\chg{ch13-american}{Correction}{The source gives $7.721$ and $7.530$ here and $3.864$ for the price of the American put. The exact values are $7.7216$, $7.5310$ and $3.8646$.}
+\chg{ch13-continuation}{Correction}{The source says that the continuation value exceeds the exercise value at every node. In the down node both are zero.}
+\chg{ch13-limit}{Clarification}{The source refers to the central limit theorem without a calculation. The expansion of $q$ and the limits of the mean and the variance have been added.}
+\chg{ch13-lognormal}{Correction}{The source says that returns are log-normally distributed. The price is log-normal; the log-returns are normal.}
+\chg{ch13-numeraire}{Correction}{The source calls this measure \enquote{the forward measure}, and it says that $S_0\,\Phi(d_1)$ is a present value \enquote{conditional on} exercise. The forward measure belongs to a different numeraire, the zero-coupon bond, and the present value refers to a payment that is made only if the option is exercised. \Cref{eq:ch13-d1} has been added.}
+\chg{ch13-greeks}{Clarification}{The source gives the formulas without a derivation. The identity behind them has been added.}
+\chg{ch13-delta}{Correction}{The source gives $\Delta\approx0.5$ for a call at the money. For the three maturities in \cref{fig:ch13-greeks} the values are $0.56$, $0.59$ and $0.63$. For the same reason the text says that gamma and vega are highest \emph{near} the money.}
+\chg{ch13-path}{Correction}{The source says that backward induction prices any derivative, including path-dependent ones. In a recombining tree the nodes do not record the path, so the tree has to be extended for this purpose.}
+\end{changes}

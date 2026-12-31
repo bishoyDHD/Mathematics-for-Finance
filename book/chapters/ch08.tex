@@ -1,0 +1,410 @@
+\chapter{Capital Asset Pricing Model}\label{ch:capm}
+
+\section{Why the CAPM?}\label{sec:ch8-why}
+
+Up to now we have solved the problems of investors. How should I allocate my wealth? What is the optimal portfolio, given my preferences for risk? The \term{Capital Asset Pricing Model} (CAPM) answers a different question: how are assets priced \emph{in equilibrium}? This is not about optimal portfolios. It is about consistency across the entire market. The fundamental question is what expected returns must look like if all investors are mean--variance optimizers.
+
+The CAPM is a model of how risk translates into return. It is not a trading strategy. It is a benchmark.
+
+The model was developed independently by \textcite{sharpe1964}, \textcite{lintner1965} and \textcite{mossin1966}. William Sharpe received a share of the Nobel Prize in economics in 1990 for this work. The model revolutionized finance because it provided a testable theory of expected returns.
+
+\section{Market setting and assumptions}\label{sec:ch8-assumptions}
+
+\begin{assumption}[Setting of the CAPM]\label{ass:ch8-capm}
+The model rests on five assumptions.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Mean--variance optimization.} All investors choose their portfolios on the basis of expected return and variance only.
+  \item \emph{Homogeneous expectations.} All investors agree on the expected returns $\bmu$, the covariance matrix $\Sig$ and the risk-free rate $R_f$.
+  \item \emph{Perfect capital markets.} There are no transaction costs and no taxes, assets are infinitely divisible, and all assets are marketable and liquid.
+  \item \emph{Single period.} All investors have the same investment horizon.
+  \item \emph{Risk-free borrowing and lending.} Investors can lend and borrow unlimited amounts at the rate $R_f$.
+\end{enumerate}
+\end{assumption}
+
+These assumptions are strong, but each of them has a purpose. Mean--variance optimization reduces preferences to two dimensions. Homogeneous expectations ensure that all investors face the same optimization problem. Perfect markets eliminate the frictions that complicate pricing. The single period avoids the complexities of dynamic decisions. The risk-free rate creates the separation between risk and return that we met in \cref{thm:ch6-separation}. Relaxing the assumptions leads to extensions and alternative models, but to understand the CAPM we must accept them first.
+
+\subsection{A critique of the assumptions}
+
+The assumption of homogeneous expectations is the most controversial one. Investors clearly disagree about future returns, and disagreement is a reason why trading takes place. If the disagreements are unsystematic, however, they may average out in equilibrium.
+
+The assumption of perfect markets can be defended more easily. Transaction costs exist, but they are small for large investors. Taxes matter, but the CAPM can be extended to include them, and the model still provides useful baseline predictions.
+
+The question is not whether the assumptions are true. The question is whether the model is useful despite them.
+
+\section{From portfolio choice to equilibrium}\label{sec:ch8-equilibrium}
+
+From \cref{ch:multi} we know that all mean--variance investors with the same expectations hold the same risky portfolio. It is the tangency portfolio, which maximizes the Sharpe ratio, and investors differ only in the way they mix it with the risk-free asset. In equilibrium this leads to a remarkable conclusion.
+
+\begin{keyidea}
+The risky portfolio that everyone holds must be the market portfolio.
+\end{keyidea}
+
+The reason is \term{market clearing}. Suppose that everyone wants to hold the portfolio $P$, and that some asset $i$ is missing from $P$ or has the wrong weight in it. Then there is excess supply of this asset or excess demand for it. Prices must adjust until $P$ equals the market portfolio. This is the critical step.
+
+\begin{definition}[Market portfolio]\label{def:ch8-market}
+The \term{market portfolio} $M$ contains all risky assets in proportion to their market values. The weight of asset $i$ is
+\begin{equation}\label{eq:ch8-weight}
+  w_i^{M}=\frac{\text{market value of asset }i}{\text{total market value of all risky assets}} .
+\end{equation}
+\end{definition}
+
+For example, a company with a market value of \$100~billion has the weight $w_i^{M}=0.01$ if the total market is worth \$10 trillion. The S\&P~500 index weights its members by market value and approximates the market portfolio of United States equities. A global market portfolio would include all shares, bonds, real estate and other assets. No asset can escape the market. If it exists, it is priced.
+
+\subsection{The equilibrium condition}
+
+In equilibrium two conditions must hold. The first is \emph{optimality}: each investor holds an optimal portfolio at the given prices. The second is market clearing: for every asset, the total demand equals the total supply. By the first condition every investor holds the risky assets in the proportions of the tangency portfolio, so the sum of all holdings has the same proportions. By the second condition this sum is the total supply of assets, which is the market portfolio. The tangency portfolio must therefore equal the market portfolio. This pins down expected returns.
+
+\section{Risk decomposition}\label{sec:ch8-decomposition}
+
+We now consider a single asset $i$ with return $R_i$ and decompose its risk relative to the return $R_M$ of the market. Only a part of this risk matters. The rest is diversifiable noise.
+
+\begin{definition}[Beta]\label{def:ch8-beta}
+The \term{beta} of asset $i$ is
+\begin{equation}\label{eq:ch8-beta}
+  \beta_i=\frac{\Cov(R_i,R_M)}{\Var(R_M)} .
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Decomposition of risk]\label{prop:ch8-decomposition}
+The return on any asset can be written as
+\begin{equation}\label{eq:ch8-decomposition}
+  R_i=\E[R_i]+\beta_i\bigl(R_M-\E[R_M]\bigr)+\varepsilon_i ,
+\end{equation}
+where $\E[\varepsilon_i]=0$ and $\Cov(\varepsilon_i,R_M)=0$. The variance of the return is
+\begin{equation}\label{eq:ch8-total-variance}
+  \Var(R_i)=\beta_i^2\Var(R_M)+\Var(\varepsilon_i).
+\end{equation}
+\end{proposition}
+\begin{proof}
+We define $\varepsilon_i$ by \cref{eq:ch8-decomposition}. Taking expectations gives $\E[\varepsilon_i]=0$. The covariance with the market is $\Cov(\varepsilon_i,R_M)=\Cov(R_i,R_M)-\beta_i\Var(R_M)$, which is zero by the definition of beta. The two random terms in \cref{eq:ch8-decomposition} are therefore uncorrelated, and their variances add up.
+\end{proof}
+
+The term $\beta_i(R_M-\E[R_M])$ is the \emph{systematic} component of the return, which is driven by the market, and $\varepsilon_i$ is the \emph{idiosyncratic} component, which is specific to the asset. Accordingly, the first term of \cref{eq:ch8-total-variance} is the systematic risk, which cannot be diversified away, and the second term is the idiosyncratic risk, which disappears in large portfolios.
+
+Beta measures the sensitivity of an asset to movements of the market.\corr{ch8-beta} If $\beta_i=1$, the asset tends to move one for one with the market. If $\beta_i>1$, it tends to amplify the movements of the market, and it is called \term[aggressive asset]{aggressive}. If $0<\beta_i<1$, it dampens them, and it is called \term[defensive asset]{defensive}. If $\beta_i=0$, the asset is uncorrelated with the market. If $\beta_i<0$, it tends to move in the opposite direction, which is rare; gold is sometimes given as an example. Systematic risk is the only risk that investors are paid for, because idiosyncratic risk can be diversified away.
+
+\section{Derivation of the CAPM}\label{sec:ch8-derivation}
+
+Consider the market portfolio $M$ and any asset $i$. Adding more of asset $i$ to $M$ must not improve the Sharpe ratio, because otherwise $M$ would not be optimal. This restriction determines the expected return on the asset.
+
+\begin{theorem}[Capital Asset Pricing Model]\label{thm:ch8-capm}
+Under \cref{ass:ch8-capm}, the expected return on every asset $i$ satisfies in equilibrium
+\begin{equation}\label{eq:ch8-capm}
+  \E[R_i]-R_f=\beta_i\bigl(\E[R_M]-R_f\bigr).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Consider a portfolio that holds the weight $\alpha$ in asset $i$ and the weight $1-\alpha$ in the market portfolio. Its return, its expected return and its variance are
+\begin{align*}
+  R_P(\alpha)&=\alpha R_i+(1-\alpha)R_M ,\\
+  \E[R_P(\alpha)]&=\alpha\,\E[R_i]+(1-\alpha)\,\E[R_M] ,\\
+  \sigma_P^2(\alpha)&=\alpha^2\sigma_i^2+(1-\alpha)^2\sigma_M^2+2\alpha(1-\alpha)\Cov(R_i,R_M).
+\end{align*}
+For $\alpha=0$ this is the market portfolio, which has the highest Sharpe ratio. The Sharpe ratio
+\[
+  S(\alpha)=\frac{\E[R_P(\alpha)]-R_f}{\sigma_P(\alpha)}
+\]
+therefore has a maximum at $\alpha=0$, and its derivative must vanish there.
+
+\emph{Step 1: expected return.} The derivative of the expected return is
+\[
+  \frac{\dd\E[R_P]}{\dd\alpha}=\E[R_i]-\E[R_M].
+\]
+
+\emph{Step 2: variance.} The derivative of the variance is\corr{ch8-derivative}
+\[
+  \frac{\dd\sigma_P^2}{\dd\alpha}=2\alpha\,\sigma_i^2-2(1-\alpha)\,\sigma_M^2+2(1-2\alpha)\Cov(R_i,R_M),
+\]
+and at $\alpha=0$ it equals $2\bigl[\Cov(R_i,R_M)-\sigma_M^2\bigr]$.
+
+\emph{Step 3: standard deviation.} Since $\dd\sigma_P/\dd\alpha=(\dd\sigma_P^2/\dd\alpha)/(2\sigma_P)$, we have at $\alpha=0$
+\[
+  \frac{\dd\sigma_P}{\dd\alpha}\bigg|_{\alpha=0}=\frac{1}{\sigma_M}\bigl[\Cov(R_i,R_M)-\sigma_M^2\bigr].
+\]
+
+\emph{Step 4: Sharpe ratio.} The quotient rule gives
+\[
+  \frac{\dd S}{\dd\alpha}=\frac{\dfrac{\dd\E[R_P]}{\dd\alpha}\,\sigma_P-\bigl(\E[R_P]-R_f\bigr)\,\dfrac{\dd\sigma_P}{\dd\alpha}}{\sigma_P^2} .
+\]
+At $\alpha=0$ the numerator must be zero, so
+\[
+  \bigl(\E[R_i]-\E[R_M]\bigr)\,\sigma_M=\bigl(\E[R_M]-R_f\bigr)\,\frac{\Cov(R_i,R_M)-\sigma_M^2}{\sigma_M}.
+\]
+
+\emph{Step 5: simplification.} We divide by $\sigma_M$ and use $\beta_i=\Cov(R_i,R_M)/\sigma_M^2$. This gives
+\[
+  \E[R_i]-\E[R_M]=\frac{\E[R_M]-R_f}{\sigma_M^2}\bigl[\Cov(R_i,R_M)-\sigma_M^2\bigr]
+  =\beta_i\bigl(\E[R_M]-R_f\bigr)-\bigl(\E[R_M]-R_f\bigr),
+\]
+and adding $\E[R_M]-R_f$ on both sides yields \cref{eq:ch8-capm}.
+\end{proof}
+
+\Cref{eq:ch8-capm} is the CAPM equation. For the market portfolio itself, $\Cov(R_M,R_M)=\sigma_M^2$ and hence $\beta_M=1$, so the equation holds trivially.
+
+\section{The security market line}\label{sec:ch8-sml}
+
+If we plot the expected return against beta, the CAPM predicts a straight line,
+\begin{equation}\label{eq:ch8-sml}
+  \E[R_i]=R_f+\beta_i\bigl(\E[R_M]-R_f\bigr),
+\end{equation}
+which is called the \term{security market line} (SML). \Cref{fig:ch8-sml} shows an example. The intercept of the line is the risk-free rate $R_f$, and its slope is the \term{market risk premium} $\E[R_M]-R_f$, which we assume to be positive. The risk-free asset lies on the line at $\beta=0$, and the market portfolio lies on it at $\beta=1$. An aggressive asset with $\beta>1$ has a higher expected return than the market. A defensive asset with $0<\beta<1$ has an expected return between $R_f$ and $\E[R_M]$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch08-sml}
+  \caption{The security market line for $R_f=3\%$ and $\E[R_M]=10\%$. Assets A, B and C are those of \cref{ex:ch8-sml}. Asset C lies above the line and is underpriced (positive alpha). Asset D lies below the line and is overpriced (negative alpha).}
+  \label{fig:ch8-sml}
+\end{figure}
+
+The economic interpretation is short: the expected excess return equals beta times the market risk premium. You earn the risk-free rate for waiting. You earn a premium in proportion to the systematic risk that you bear. Idiosyncratic risk earns no premium, because it can be diversified away.
+
+The line also has implications for prices. The difference between the expected return on an asset and the value that the CAPM predicts is called the \term{alpha} of the asset:
+\begin{equation}\label{eq:ch8-alpha}
+  \alpha_i=\E[R_i]-\Bigl[R_f+\beta_i\bigl(\E[R_M]-R_f\bigr)\Bigr].
+\end{equation}
+An asset above the line is underpriced, because its expected return is higher than the CAPM predicts. An asset on the line is fairly priced. An asset below the line is overpriced, because its expected return is too low. In theory.
+
+\begin{example}\label{ex:ch8-sml}
+Suppose that $R_f=3\%$ and $\E[R_M]=10\%$, so that the market risk premium is 7\%. Asset A is defensive with $\beta_A=0.8$, and asset B is aggressive with $\beta_B=1.5$. The CAPM predicts
+\begin{align*}
+  \E[R_A]&=0.03+0.8\times(0.10-0.03)=0.03+0.056=8.6\% ,\\
+  \E[R_B]&=0.03+1.5\times(0.10-0.03)=0.03+0.105=13.5\% .
+\end{align*}
+Asset C has $\beta_C=1.2$, and at its current price investors can expect a return of 15\%. The CAPM predicts only
+\[
+  \E[R_C]=0.03+1.2\times0.07=11.4\% .
+\]
+Since 15\% exceeds 11.4\%, asset C is underpriced according to the model. It has a positive alpha of 3.6\%.
+\end{example}
+
+\section{Systematic and idiosyncratic risk}\label{sec:ch8-risk}
+
+The total risk of an asset consists of systematic risk, which is related to the market and cannot be diversified, and idiosyncratic risk, which is specific to the asset and can be diversified. Diversification eliminates only the latter, and markets pay only for what cannot be diversified.
+
+\begin{definition}[R-squared]\label{def:ch8-r2}
+The fraction of the variance of an asset that is explained by the market is
+\begin{equation}\label{eq:ch8-r2}
+  R^2=\frac{\beta_i^2\Var(R_M)}{\Var(R_i)} .
+\end{equation}
+It is called the \term[R-squared@$R^2$]{$R^2$} of the asset.
+\end{definition}
+
+If $R^2=1$, all risk is systematic, and the asset is perfectly correlated with the market. If $R^2=0$, all risk is idiosyncratic, and the asset is uncorrelated with the market. A typical share has an $R^2$ of about $0.3$, which means that about 30\% of its variance is systematic. \Cref{fig:ch8-decomposition} shows the decomposition for four assets.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch08-decomposition}
+  \caption{Decomposition of the variance for four assets and a market volatility of 20\%. The number above each bar is the $R^2$, the fraction of the variance that is explained by the market. In the CAPM only the systematic part is priced.}
+  \label{fig:ch8-decomposition}
+\end{figure}
+
+\subsection{Why only systematic risk is priced}
+
+The key insight is that idiosyncratic risks cancel out in a well-diversified portfolio. By \cref{eq:ch8-decomposition}, an equally weighted portfolio of $n$ assets has the return
+\begin{equation}\label{eq:ch8-equal}
+  R_P=\frac1n\sum_{i=1}^n R_i=\E[R_P]+\beta_P\bigl(R_M-\E[R_M]\bigr)+\frac1n\sum_{i=1}^n\varepsilon_i ,
+  \qquad \beta_P=\frac1n\sum_{i=1}^n\beta_i .
+\end{equation}
+If the $\varepsilon_i$ are uncorrelated and have the average variance $\overline{\sigma_\varepsilon^2}$, the variance of the idiosyncratic component is
+\begin{equation}\label{eq:ch8-idio}
+  \Var\Bigl(\frac1n\sum_{i=1}^n\varepsilon_i\Bigr)=\frac{\overline{\sigma_\varepsilon^2}}{n}\longrightarrow0
+  \qquad\text{as } n\to\infty .
+\end{equation}
+Large portfolios eliminate idiosyncratic risk. Since investors can diversify at practically no cost, the market has no reason to pay them a premium for bearing this risk.
+
+\begin{example}\label{ex:ch8-diversification}
+Consider the shares of 50 companies. Each of them has the beta $\beta_i=1.2$ and the idiosyncratic variance $\Var(\varepsilon_i)=0.04$, and the variance of the market is $\sigma_M^2=0.04$. The variance of a single share is
+\[
+  \Var(R_i)=1.2^2\times0.04+0.04=0.0576+0.04=0.0976 ,
+\]
+which corresponds to a standard deviation of 31.2\%. The variance of the equally weighted portfolio is
+\[
+  \Var(R_P)=1.2^2\times0.04+\frac{0.04}{50}=0.0576+0.0008=0.0584 ,
+\]
+which corresponds to a standard deviation of 24.2\%. Diversification has reduced the risk from 31.2\% to 24.2\%, which is a reduction by 23\%.\corr{ch8-reduction} The systematic risk of $\sqrt{0.0576}=24\%$ is unchanged, and the idiosyncratic risk has almost disappeared.
+\end{example}
+
+\section{The characteristic line}\label{sec:ch8-characteristic}
+
+The \term{characteristic line} relates the excess return on an asset to the excess return on the market:
+\begin{equation}\label{eq:ch8-characteristic}
+  R_i-R_f=\alpha_i+\beta_i\,(R_M-R_f)+\varepsilon_i ,
+\end{equation}
+where $\E[\varepsilon_i]=0$ and $\Cov(\varepsilon_i,R_M)=0$. This is a regression equation. The intercept $\alpha_i$ is the abnormal return, the slope $\beta_i$ is the exposure to systematic risk, and the residual $\varepsilon_i$ is the idiosyncratic component. \Cref{fig:ch8-characteristic} shows an example.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch08-characteristic}
+  \caption{The characteristic line, fitted to 60 simulated monthly excess returns. The slope is the estimate of beta, and the intercept is the estimate of alpha. A positive alpha means that the asset has performed better than the CAPM predicts.}
+  \label{fig:ch8-characteristic}
+\end{figure}
+
+\subsection{Interpretation of the parameters}
+
+\emph{Beta} measures the systematic exposure to the risk of the market. If the risk-free rate is constant, the slope
+\[
+  \beta_i=\frac{\Cov(R_i-R_f,\,R_M-R_f)}{\Var(R_M-R_f)}
+\]
+is the beta of \cref{def:ch8-beta}. It is estimated as the slope of a time-series regression.
+
+\emph{Alpha} measures the abnormal return, above or below the prediction of the CAPM. In the equilibrium of the CAPM, $\alpha_i=0$ for all assets. A nonzero alpha suggests that the asset is mispriced, that the model is misspecified, or, if it persists, that an investor has superior skill. A nonzero alpha is a claim. Extraordinary claims require extraordinary evidence.
+
+The \emph{residual} is idiosyncratic noise, which diversifies away in portfolios. Its variance $\Var(\varepsilon_i)$ measures the idiosyncratic risk.
+
+\subsection{Estimating beta}
+
+Suppose that we have observed the returns $r_{i,t}$ on asset $i$, the returns $r_{M,t}$ on the market and the risk-free rates $r_{f,t}$ in the periods $t=1,\dots,T$. We write $y_t=r_{i,t}-r_{f,t}$ and $x_t=r_{M,t}-r_{f,t}$ for the excess returns, and $\bar y$ and $\bar x$ for their averages. The regression is
+\begin{equation}\label{eq:ch8-regression}
+  y_t=\alpha_i+\beta_i\,x_t+\varepsilon_{i,t},\qquad t=1,\dots,T .
+\end{equation}
+The estimates by the method of \term{ordinary least squares} (OLS) are\corr{ch8-ols}
+\begin{equation}\label{eq:ch8-ols}
+  \hat\beta_i=\frac{\sum_{t=1}^T(y_t-\bar y)(x_t-\bar x)}{\sum_{t=1}^T(x_t-\bar x)^2},
+  \qquad
+  \hat\alpha_i=\bar y-\hat\beta_i\,\bar x ,
+\end{equation}
+and the \term{standard error} of the estimated beta is
+\begin{equation}\label{eq:ch8-se}
+  \mathrm{SE}(\hat\beta_i)=\frac{\hat\sigma_\varepsilon}{\sqrt{\sum_{t=1}^T(x_t-\bar x)^2}} ,
+\end{equation}
+where $\hat\sigma_\varepsilon$ is the standard deviation of the residuals. \Cref{fig:ch8-estimation} shows four such regressions. The $R^2$ varies with the strength of the correlation with the market.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch08-estimation}
+  \caption{Estimation of beta for four types of share. Each panel shows 60 simulated monthly excess returns, the true relationship (dashed) and the fitted characteristic line (solid). The true values are $\beta=0.6$, $1.0$, $1.5$ and $0.3$.}
+  \label{fig:ch8-estimation}
+\end{figure}
+
+\begin{example}\label{ex:ch8-estimation}
+Suppose that 60 monthly returns on the share XYZ and on the S\&P~500 give the regression
+\[
+  r_{\mathrm{XYZ},t}-r_{f,t}=0.005+1.35\,(r_{M,t}-r_{f,t})+\varepsilon_t .
+\]
+The estimated alpha is $\hat\alpha=0.005$, which is 0.5\% per month or about 6\% per year, and the estimated beta is $\hat\beta=1.35$. The $t$-statistic of alpha is $2.1$, so the estimate is marginally significant. The $R^2$ is $0.42$, which means that the market explains 42\% of the variance.
+
+XYZ is an aggressive share, because its beta exceeds one. It appears to have a positive alpha and thus to outperform the prediction of the CAPM, but the statistical evidence is weak, and the result could be luck. With $R_f=2\%$ and $\E[R_M]=9\%$, the CAPM predicts
+\[
+  \E[R_{\mathrm{XYZ}}]=0.02+1.35\times(0.09-0.02)=11.45\% .
+\]
+If the alpha persists, the expected return is $11.45\%+6\%=17.45\%$.
+\end{example}
+
+\section{Empirical reality}\label{sec:ch8-empirical}
+
+The CAPM is elegant. Reality is less cooperative. Betas are unstable over time, many anomalies exist, and the estimated alphas are often statistically significant. Yet the CAPM survives as a benchmark.
+
+Two studies are classics. \textcite{bjs1972} found that shares with a low beta earn higher returns than the CAPM predicts. \textcite{roll1977} argued that the CAPM cannot be tested, because the true market portfolio cannot be observed.
+
+The main empirical findings can be summarized in three points. First, the security market line is flatter in the data than the CAPM predicts: shares with a low beta earn more than predicted, and shares with a high beta earn less. Second, there are \term[anomaly]{anomalies}. Shares of small companies have outperformed shares of large companies with the same beta (the size effect). Shares with a high ratio of book value to market value have outperformed growth shares (the value effect). Past winners tend to continue to outperform (momentum). Third, estimates of beta change with the sample period.
+
+\subsection{Why the CAPM fails empirically}
+
+There are five main reasons.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Not all investors are mean--variance optimizers. Some use rules of thumb, and others are constrained.
+  \item Expectations are heterogeneous, because investors disagree about expected returns.
+  \item Market frictions matter. There are transaction costs, taxes and constraints on short selling.
+  \item The market portfolio is unobservable. The S\&P~500 is not the true market portfolio, which should also include bonds, real estate, human capital and other assets.
+  \item Risk premiums vary over time, because the market risk premium changes with economic conditions.
+\end{enumerate}
+
+Despite these failures the CAPM remains useful. It provides a null hypothesis for asset pricing. Beta is still widely used to adjust for risk. Companies use the CAPM to estimate the return that they must require from their projects, which is called the \term{cost of capital}. Mutual funds are evaluated by their alpha.
+
+\section{Summary}\label{sec:ch8-summary}
+
+The CAPM is an equilibrium model of asset pricing. It is derived from mean--variance optimization and market clearing, and it says that the expected return equals the risk-free rate plus beta times the market risk premium:
+\[
+  \E[R_i]=R_f+\beta_i\bigl(\E[R_M]-R_f\bigr).
+\]
+
+Only systematic risk is priced. Beta measures the sensitivity to movements of the market. Idiosyncratic risk can be diversified away at practically no cost, and markets do not pay for risk that can be eliminated.
+
+The security market line is the linear relationship between beta and expected return. Assets above the line are underpriced and have a positive alpha, assets below the line are overpriced and have a negative alpha, and in equilibrium all assets lie on the line. The characteristic line connects the theory with data. Beta is estimated by a time-series regression, alpha measures the abnormal return, which should be zero in equilibrium, and the $R^2$ shows the fraction of the variance that the market explains.
+
+The assumptions of the CAPM are strong: mean--variance optimization, homogeneous expectations, perfect markets without frictions, and a single period. They are transparent but unrealistic, and empirically the model has problems. The security market line is too flat, there are anomalies such as the effects of size, value and momentum, betas and risk premiums vary over time, and the market portfolio is unobservable. The CAPM nevertheless remains foundational as a benchmark for the evaluation of performance, for the estimation of the cost of capital and for the adjustment for risk, and it is the starting point for models with several factors.
+
+Several extensions improve on the CAPM. The model of \textcite{famafrench1993} adds factors for size and value. Arbitrage pricing theory (APT) uses several factors and needs fewer assumptions. The consumption CAPM is superior in theory. Behavioural models incorporate psychology.
+
+\begin{keyidea}
+The CAPM is wrong, but useful. It provides a disciplined way to think about risk and return. All models are simplifications, and good models clarify our thinking even when they fail empirically.
+\end{keyidea}
+
+The next two chapters move beyond this simple model to utility theory and to the measurement of risk with Value at Risk. They lead from portfolio theory to risk management.
+
+\section{Exercises}\label{sec:ch8-exercises}
+
+\begin{exercise}[Basic CAPM calculation]\label{exr:ch8-one}
+The risk-free rate is $R_f=3\%$, and the expected return on the market is $\E[R_M]=11\%$. Share A has the beta $\beta_A=1.5$, and share B has the beta $\beta_B=0.7$.
+\begin{enumerate}
+  \item Calculate the expected return on share A with the CAPM.
+  \item Calculate the expected return on share B with the CAPM.
+  \item Which share has the higher expected return, and which has the higher risk? Explain.
+  \item Suppose that the actual expected return on share A is 14\%. What is its alpha?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Estimation of beta]\label{exr:ch8-two}
+The following data are available for the share XYZ over five years.
+\begin{center}\small
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    Year & Return on the share & Return on the market & Risk-free rate\\
+    \midrule
+    1 & \phantom{$-$}12\% & \phantom{$-$0}8\% & 2\%\\
+    2 & \phantom{0}$-5$\% & \phantom{0}$-3$\% & 2\%\\
+    3 & \phantom{$-$}18\% & \phantom{$-$}12\% & 2\%\\
+    4 & \phantom{$-$0}8\% & \phantom{$-$0}6\% & 2\%\\
+    5 & \phantom{$-$}15\% & \phantom{$-$}10\% & 2\%\\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Calculate the excess returns on the share and on the market.
+  \item Estimate beta with the formula $\hat\beta=\Cov(r_i-r_f,\,r_M-r_f)/\Var(r_M-r_f)$.
+  \item Estimate alpha as the intercept of the regression.
+  \item What is the $R^2$ of this relationship?
+  \item Discuss the limitations of using only five years of data.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Security market line]\label{exr:ch8-three}
+An asset lies persistently above the security market line. List and explain three possible reasons. Discuss the following points for each reason.
+\begin{enumerate}
+  \item Does it imply that the market is inefficient?
+  \item Is it likely to persist?
+  \item How might an investor exploit it?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Decomposition of risk]\label{exr:ch8-four}
+A share has the total variance $\sigma_i^2=0.09$, which is a standard deviation of 30\%, and the beta $\beta_i=1.2$. The variance of the market is $\sigma_M^2=0.04$, which is a standard deviation of 20\%.
+\begin{enumerate}
+  \item Calculate the systematic part of the variance, $\beta_i^2\sigma_M^2$.
+  \item Calculate the idiosyncratic part of the variance, $\Var(\varepsilon_i)$.
+  \item What is the $R^2$? Interpret this value.
+  \item Suppose that you hold 30 different shares of this kind with equal weights and that their idiosyncratic risks are uncorrelated. What is the total variance of the portfolio?
+  \item How much of the risk does diversification eliminate?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Beta of a portfolio]\label{exr:ch8-five}
+A portfolio contains the shares of three companies. Share A has the weight 30\% and the beta $0.8$, share B has the weight 50\% and the beta $1.3$, and share C has the weight 20\% and the beta $1.6$. The risk-free rate is $R_f=4\%$, and the expected return on the market is $\E[R_M]=12\%$.
+\begin{enumerate}
+  \item Calculate the beta of the portfolio, $\beta_P=\sum_i w_i\beta_i$.
+  \item Calculate the expected return on the portfolio with the CAPM.
+  \item Verify that this equals the weighted average of the expected returns on the three shares.
+  \item How should you adjust the weights if you want to achieve $\beta_P=1.0$?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[CAPM and the cost of capital]\label{exr:ch8-six}
+A company considers a new project with the beta $\beta=1.4$. The risk-free rate is $R_f=3\%$, and the market risk premium is $\E[R_M]-R_f=8\%$.
+\begin{enumerate}
+  \item Calculate the required rate of return with the CAPM.
+  \item The project requires an initial investment of \$10 million and is expected to generate \$12 million in one year. Should the company accept it?
+  \item What is the net present value of the project?
+  \item For which beta would the project break even, that is, have a net present value of zero?
+\end{enumerate}
+\end{exercise}

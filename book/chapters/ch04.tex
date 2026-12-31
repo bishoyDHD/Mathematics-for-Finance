@@ -1,0 +1,412 @@
+\chapter{Money Market}\label{ch:moneymarket}
+
+The money market is where time itself is priced. Long before there were equities, derivatives or elaborate models, finance had one problem:
+
+\begin{keyidea}
+How much is a sure rupee tomorrow worth today?
+\end{keyidea}
+
+Everything else in mathematical finance is built on the answer to that question. To anyone who misunderstands the money market, all later pricing formulas are numerology.
+
+\section{Why study the money market?}\label{sec:ch4-why}
+
+It helps to say first what the money market is not. It is not about speculation, it is not about beating benchmarks, and it is not about taking risk. Its job is boring by design: it preserves capital, it provides liquidity, and it anchors the risk-free rate. Boring markets are the most important ones.
+
+\section{Risk-free assets and modelling assumptions}\label{sec:ch4-risk-free}
+
+In theory we assume that a risk-free asset exists, that is, an asset with a known payoff, no possibility of default and no uncertainty. In reality nothing is perfectly risk-free. But theory is about controlled lies.
+
+\begin{definition}[Risk-free asset]\label{def:ch4-risk-free}
+An asset is \term[risk-free asset]{risk-free} if it satisfies three conditions.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Its payoff is deterministic: we know exactly what we shall receive.
+  \item It carries no credit risk: the counterparty cannot default.
+  \item Its timing is known: payments are made on specified dates.
+\end{enumerate}
+\end{definition}
+
+In practice the securities of stable governments come close. US Treasury bills are treated as risk-free in calculations in dollars, and the bonds of the German federal government, known as Bunds, are treated as risk-free in calculations in euros. The approximation is good enough for modelling. Perfect is the enemy of useful.
+
+\section{Zero-coupon bonds}\label{sec:ch4-zero}
+
+A zero-coupon bond is the cleanest financial instrument imaginable.
+
+\begin{definition}[Zero-coupon bond]\label{def:ch4-zero}
+A \term{zero-coupon bond} with maturity $T$ pays exactly one unit of currency at time~$T$ and nothing before. Its price at time~$0$ is denoted by $P(0,T)$.
+\end{definition}
+
+One may think of it as a time machine for money. Zero-coupon bonds matter because they isolate the value of time from everything else. They have no coupons, they need no assumptions about reinvestment, and they leave no ambiguity. Whoever understands them understands discounting, interest rates and present value. They are the atoms of the bond market.
+
+\subsection{Pricing with continuous compounding}
+
+Assume that there is a constant, continuously compounded interest rate $r$. By \cref{def:ch3-pv} the price of the zero-coupon bond is the present value of one unit of currency:
+\begin{equation}\label{eq:ch4-zero}
+  P(0,T)=\ee^{-rT}.
+\end{equation}
+A certain future payment is discounted exponentially, and its value erodes smoothly as the maturity recedes.
+
+Exponential discounting is not a choice. It is forced by consistency. To see why, divide the period from $0$ to $T$ into $n$ intervals of length $\Delta t=T/n$. The discount factor for one short interval is
+\[
+  \frac{1}{1+r\,\Delta t}\approx1-r\,\Delta t ,
+\]
+and discounting over $T$ means applying this factor $n$ times. Hence\corr{ch4-limit}
+\[
+  P(0,T)=\lim_{n\to\infty}\left(1-\frac{rT}{n}\right)^{n}=\ee^{-rT},
+\]
+by the standard limit $\lim_{n\to\infty}(1+x/n)^n=\ee^x$ with $x=-rT$. This result is not arbitrary. With a constant rate it is the only way in which discounting over several periods can be consistent with discounting over one.
+
+\section{Discount factors and the term structure}\label{sec:ch4-term}
+
+In general, each maturity $T$ has its own discount factor $P(0,T)$.
+
+\begin{definition}[Term structure]\label{def:ch4-term}
+The collection of discount factors $\{P(0,T):T>0\}$ is called the \term{term structure of interest rates}.
+\end{definition}
+
+This curve encodes the market's view of time and liquidity.
+
+\begin{proposition}[Properties of discount factors]\label{prop:ch4-discount}
+If there is no arbitrage, then
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $P(0,0)=1$;
+  \item $P(0,T)>0$ for every $T$;
+  \item $P(0,T_1)\ge P(0,T_2)$ whenever $T_1<T_2$, provided that money can be stored at no cost.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Money today equals money today, which is~(i). If $P(0,T)$ were zero or negative, one could buy the bond at no cost and receive one unit of currency at time~$T$, which is arbitrage; this proves~(ii). For~(iii), suppose that $P(0,T_2)>P(0,T_1)$. Sell the bond that matures at $T_2$, buy the bond that matures at $T_1$, and keep the difference $P(0,T_2)-P(0,T_1)>0$. At time~$T_1$ the second bond pays one unit of currency. Store it until time~$T_2$ and use it to repay the first bond. The difference that was kept is a risk-free profit, which contradicts the absence of arbitrage.
+\end{proof}
+
+In words, a longer wait means a deeper discount, but the discount factor never falls to zero, because money does not become worthless. Property~(iii) depends on the possibility of holding cash. When interest rates are negative and storing cash is costly, as was the case in several countries during the 2010s, a discount factor can exceed one. A fourth property, smoothness, is a matter of convention: the curve $T\mapsto P(0,T)$ is normally constructed so that it varies continuously with the maturity.\corr{ch4-properties}
+
+\subsection{Spot rates}
+
+\begin{definition}[Spot rate]\label{def:ch4-spot}
+The \term{spot rate} $r(0,T)$ for maturity $T$ is the continuously compounded annual rate defined by
+\begin{equation}\label{eq:ch4-spot}
+  P(0,T)=\ee^{-r(0,T)\,T},
+  \qquad\text{that is,}\qquad
+  r(0,T)=-\frac1T\ln P(0,T).
+\end{equation}
+\end{definition}
+
+Each maturity has its own rate. A flat curve, on which all spot rates are equal, is a special case and not the default. Markets are rarely that polite.
+
+\begin{example}\label{ex:ch4-spot}
+If $P(0,3)=0.85$, then
+\[
+  r(0,3)=-\tfrac13\ln(0.85)=-\tfrac13\times(-0.1625)\approx0.0542=5.42\% .
+\]
+This is the annual, continuously compounded rate for money that is lent for three years.
+\end{example}
+
+\subsection{Forward rates}
+
+\begin{definition}[Forward rate]\label{def:ch4-forward}
+The \term{forward rate} $f(0,T_1,T_2)$ is the continuously compounded rate, agreed today, for borrowing between the times $T_1$ and $T_2$.
+\end{definition}
+
+\begin{proposition}\label{prop:ch4-forward}
+If there is no arbitrage, then
+\begin{equation}\label{eq:ch4-forward}
+  P(0,T_2)=P(0,T_1)\,\ee^{-f(0,T_1,T_2)(T_2-T_1)},
+\end{equation}
+and therefore
+\begin{equation}\label{eq:ch4-forward-rate}
+  f(0,T_1,T_2)=\frac{\ln P(0,T_1)-\ln P(0,T_2)}{T_2-T_1}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+One unit of currency can be invested until time~$T_2$ in two ways without risk. Invested in the bond with maturity $T_2$, it grows to $1/P(0,T_2)$. Invested in the bond with maturity $T_1$ and then at the forward rate that was agreed today, it grows to $\ee^{f(0,T_1,T_2)(T_2-T_1)}/P(0,T_1)$. By the law of one price the two amounts are equal, which is \cref{eq:ch4-forward}. Taking logarithms gives \cref{eq:ch4-forward-rate}.
+\end{proof}
+
+Forward rates make it possible to lock in future borrowing costs today.
+
+\section{Coupon bonds}\label{sec:ch4-coupon}
+
+A \term{coupon bond} pays periodic interest and returns the principal at the end. We describe it by three parameters: its face value, which we set equal to~$1$, its coupon $c$ per year and its maturity of $T$ years. Its cash flows at the times $1,2,\dots,T$ are
+\[
+  c,\;c,\;\dots,\;c,\;1+c .
+\]
+A coupon bond is therefore a bundle and not a primitive object. It is a portfolio of zero-coupon bonds, as \cref{fig:ch4-decomposition} shows.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=9.7mm,y=9mm,every node/.style={font=\small}]
+    \tikzset{bar/.style={fill=#1,draw=none},ax/.style={slate,line width=0.7pt}}
+    % coupon bond
+    \begin{scope}
+      \draw[ax] (0,0)--(3.7,0);
+      \foreach \t in {1,2,3} {\draw[ax] (\t,-0.07)--(\t,0.07); \node[below,text=slate] at (\t,-0.08) {$\t$};}
+      \foreach \t in {1,2,3} \fill[SkyBar] (\t-0.16,0) rectangle (\t+0.16,0.5);
+      \fill[navy] (2.84,0.5) rectangle (3.16,2.5);
+      \node[above] at (1,0.5) {$c$}; \node[above] at (2,0.5) {$c$}; \node[above] at (3,2.5) {$1+c$};
+      \node[font=\small\sffamily] at (1.85,-1.05) {Coupon bond};
+    \end{scope}
+    \node[font=\Large] at (4.35,0.9) {$=$};
+    \foreach \k/\off in {1/4.9,2/8.1,3/11.3} {
+      \begin{scope}[xshift=\off*9.7mm]
+        \draw[ax] (0,0)--(\k+0.4,0);
+        \foreach \t in {1,...,\k} {\draw[ax] (\t,-0.07)--(\t,0.07); \node[below,text=slate] at (\t,-0.08) {$\t$};}
+      \end{scope}}
+    \fill[SkyBar] (5.74,0) rectangle (6.06,0.5); \node[above] at (5.9,0.5) {$c$};
+    \node[font=\small\sffamily,align=center] at (5.75,-1.05) {$c$ bonds, $T=1$};
+    \node[font=\Large] at (7.45,0.9) {$+$};
+    \fill[SkyBar] (9.94,0) rectangle (10.26,0.5); \node[above] at (10.1,0.5) {$c$};
+    \node[font=\small\sffamily,align=center] at (9.45,-1.05) {$c$ bonds, $T=2$};
+    \node[font=\Large] at (10.95,0.9) {$+$};
+    \fill[SkyBar] (14.14,0) rectangle (14.46,0.5); \fill[navy] (14.14,0.5) rectangle (14.46,2.5); \node[above] at (14.3,2.5) {$1+c$};
+    \node[font=\small\sffamily,align=center] at (13.2,-1.05) {$1+c$ bonds, $T=3$};
+  \end{tikzpicture}
+  \caption{A coupon bond with a maturity of three years, decomposed into zero-coupon bonds.}
+  \label{fig:ch4-decomposition}
+\end{figure}
+
+\begin{proposition}[Price of a coupon bond]\label{prop:ch4-coupon}
+If there is no arbitrage, the price at time~$0$ of a coupon bond with face value~$1$, annual coupon $c$ and maturity $T$ is
+\begin{equation}\label{eq:ch4-coupon}
+  B=\sum_{t=1}^{T}c\,P(0,t)+P(0,T).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Buy $c$ zero-coupon bonds of each of the maturities $1,2,\dots,T$, and in addition one zero-coupon bond of maturity $T$ for the principal. This portfolio has the same cash flows as the coupon bond. By the law of one price it must have the same price; otherwise there would be an arbitrage opportunity.
+\end{proof}
+
+The formula needs no assumptions, no probabilities and no equilibrium. It is only accounting and the absence of arbitrage.
+
+\begin{example}\label{ex:ch4-coupon}
+A three-year bond has a coupon of $c=0.05$, that is, 5\%, and the discount factors are $P(0,1)=0.96$, $P(0,2)=0.92$ and $P(0,3)=0.88$. Its price is
+\begin{align*}
+  B&=0.05\times0.96+0.05\times0.92+1.05\times0.88\\
+   &=0.048+0.046+0.924=1.018 .
+\end{align*}
+The bond trades at a premium, that is, above par, because its coupons exceed the market rate.
+\end{example}
+
+The decomposition matters because it shows what drives the prices of bonds, why measures of yield can mislead, and how the risk of changing interest rates can be hedged. Whoever prices bonds in any other way is guessing.
+
+\section{Yield to maturity}\label{sec:ch4-ytm}
+
+By convention the market compresses all the cash flows of a bond into a single number.
+
+\begin{definition}[Yield to maturity]\label{def:ch4-ytm}
+The \term{yield to maturity} (YTM) of a coupon bond with price $B$ is the rate $y$ that solves
+\begin{equation}\label{eq:ch4-ytm}
+  B=\sum_{t=1}^{T}\frac{c}{(1+y)^t}+\frac{1}{(1+y)^T}.
+\end{equation}
+\end{definition}
+
+This number is convenient. It is also dangerous.
+
+The yield to maturity is the internal rate of return of the cash flows of the bond, in the sense of \cref{def:ch3-irr}. If you buy the bond at the price $B$, hold it to maturity and reinvest every coupon at the rate $y$, then your realized return equals~$y$. That is a lot of conditions.
+
+\subsection{Limitations of the yield to maturity}
+
+The yield to maturity has three limitations.
+
+\begin{enumerate}[label=\arabic*.]
+  \item It assumes a flat term structure. It discounts the payments of all maturities at the same rate, whereas in reality the rate for one year differs from the rate for ten years.
+  \item It assumes that the coupons are reinvested at the same rate. If you cannot reinvest them at the rate $y$, your realized return differs from the yield.
+  \item It is not additive across portfolios. If bond~A has a yield of 5\% and bond~B has a yield of 6\%, a portfolio of the two does not in general have a yield of 5.5\%.
+\end{enumerate}
+
+The yield to maturity is useful for comparing similar bonds, for quick quotations in the market and for rough intuition. It fails when complicated structures have to be priced, and in risk management and in the calculation of hedges. It is a quoting convention and not a pricing principle.
+
+\section{The money market account}\label{sec:ch4-account}
+
+\begin{definition}[Money market account]\label{def:ch4-account}
+The \term{money market account} models the continuous reinvestment of money at the risk-free rate. With a constant rate $r$ its value at time~$t$ is
+\begin{equation}\label{eq:ch4-account}
+  A(t)=A(0)\,\ee^{rt}.
+\end{equation}
+\end{definition}
+
+One may imagine a bank account to which interest is credited continuously, from which nothing is ever withdrawn, and whose rate stays constant. It describes the risk-free growth of wealth.
+
+The account matters for three reasons. It is the benchmark for all other returns. In the pricing of derivatives, payoffs are discounted at its rate. It also gives the word ``risk-neutral'' its meaning, as we shall see in a moment. If the account starts with $A(0)=1$, then $A(t)=\ee^{rt}$, and the reciprocal $\ee^{-rt}$ is exactly the discount factor.
+
+\subsection{The account in discrete time}
+
+If interest is credited once per period at the simple risk-free rate $R_f$, then $A(t+1)=(1+R_f)\,A(t)$. Starting from $A(0)=1$ this gives
+\begin{equation}\label{eq:ch4-account-discrete}
+  A(t)=(1+R_f)^t .
+\end{equation}
+The account will later serve as the \term[numeraire]{numeraire}, which is the unit in which the prices of all other assets are measured. The account carries wealth forward in time, and the discount factor $P(0,t)=(1+R_f)^{-t}$ brings it back. The two operations are inverse to each other:
+\[
+  A(t)\,P(0,t)=(1+R_f)^t\,(1+R_f)^{-t}=1 .
+\]
+
+\subsection{A preview of risk-neutral pricing}
+
+Derivatives can be priced in two steps: first compute an expected payoff, then discount it at the risk-free rate. The money market account is the denominator in that calculation.
+
+We illustrate the method with the option of \cref{ex:ch2-replication}. The share costs $S_0=100$ and will be worth $S_u=120$ or $S_d=80$. The risk-free rate is $R_f=10\%$. A call option with strike $K=100$ pays $C_u=20$ or $C_d=0$, and we found its price by replication: it is $13.64$.
+
+The same price can be found with the help of the \term{risk-neutral probability}\corr{ch4-q}
+\begin{equation}\label{eq:ch4-q}
+  q=\frac{(1+R_f)\,S_0-S_d}{S_u-S_d}=\frac{1.10\times100-80}{120-80}=\frac{30}{40}=0.75 .
+\end{equation}
+The expected payoff of the option, computed with this probability, is
+\[
+  \E^{\Q}[C_T]=0.75\times20+0.25\times0=15 ,
+\]
+and its discounted value is
+\[
+  C_0=\frac{15}{1.10}\approx13.64 ,
+\]
+which agrees with the price found by replication.
+
+The risk-neutral probability $q=0.75$ is \emph{not} the probability with which the share will rise in the real world. It is the probability with which the discounted expected value of each asset equals its market price. The theory behind it is the subject of \cref{ch:pricing}.
+
+\section{No-arbitrage relationships}\label{sec:ch4-arbitrage}
+
+The no-arbitrage principle says that identical cash flows must have identical prices. For the money market this has three implications. Discount factors are unique, because two zero-coupon bonds of the same maturity must cost the same. The prices of coupon bonds are pinned down by the discount factors. Finally, all risk-free investments over the same period must grow at the same rate. If this consistency is broken, arbitrage strategies appear.
+
+Recall that an arbitrage strategy costs nothing today, or even brings in money today, never loses money in the future, and makes money with positive probability. The following example shows how such a strategy is found.
+
+\begin{example}[An underpriced forward contract]\label{ex:ch4-arbitrage}
+A one-year zero-coupon bond costs $P_1=0.95$, and a two-year zero-coupon bond costs $P_2=0.91$. A forward contract obliges its holder to buy, in one year, a zero-coupon bond that matures one year later, and its quoted price is $F=0.94$.
+
+Buying the forward contract together with enough one-year bonds to pay for it has the same effect as buying the two-year bond. The absence of arbitrage therefore requires $P_2=P_1F$, so the fair forward price is
+\[
+  F_{\mathrm{fair}}=\frac{P_2}{P_1}=\frac{0.91}{0.95}\approx0.9579 .
+\]
+The quoted price $0.94$ is lower, so the forward contract is underpriced, and we should buy it. The arbitrage strategy consists of the following steps.\corr{ch4-arbitrage}
+
+\begin{enumerate}[label=\arabic*.]
+  \item Today, sell one two-year zero-coupon bond short and receive $0.91$. Buy $0.94$ units of the one-year zero-coupon bond for $0.94\times0.95=0.893$. Enter the forward contract, which costs nothing. The difference $0.91-0.893=0.017$ is ours to keep.
+  \item After one year, receive $0.94$ from the maturing one-year bonds and use it to pay the forward price. The net cash flow is zero.
+  \item After two years, receive $1$ from the bond that was bought under the forward contract and use it to repay the bond that was sold short. The net cash flow is again zero.
+\end{enumerate}
+
+The profit is $0.017$ per bond, or 1.7~cents per dollar of face value. It is received today and carries no risk.
+
+The economic intuition is as follows. With the quoted forward price, one can lock in today the one-year rate
+\[
+  \frac1F-1=\frac{1}{0.94}-1\approx6.38\%
+\]
+for lending in the second year, whereas the rate implied by the bond prices is only
+\[
+  \frac{1}{F_{\mathrm{fair}}}-1=\frac{0.95}{0.91}-1\approx4.40\% .
+\]
+The forward contract lets us lend at a better rate than the market implies, and this creates the arbitrage.\corr{ch4-lending}
+\end{example}
+
+\section{A worked example}\label{sec:ch4-worked}
+
+Suppose that the discount factors are $P(0,1)=0.95$, $P(0,2)=0.90$ and $P(0,3)=0.85$, and consider a coupon bond with $c=0.04$ and $T=3$. Its price is
+\[
+  B=0.04\,(0.95+0.90+0.85)+0.85=0.04\times2.70+0.85=0.958 .
+\]
+Nothing mystical has happened. We extend the example in three directions.
+
+\subsubsection{Spot rates}
+
+From \cref{eq:ch4-spot} we obtain
+\begin{align*}
+  r(0,1)&=-\ln(0.95)\approx0.0513=5.13\% ,\\
+  r(0,2)&=-\tfrac12\ln(0.90)\approx0.0527=5.27\% ,\\
+  r(0,3)&=-\tfrac13\ln(0.85)\approx0.0542=5.42\% .
+\end{align*}
+The term structure slopes upwards: longer maturities command higher rates.
+
+\subsubsection{The forward rate from year~1 to year~2}
+
+From \cref{eq:ch4-forward-rate} we obtain
+\[
+  f(0,1,2)=\frac{\ln P(0,1)-\ln P(0,2)}{2-1}=\ln(0.95)-\ln(0.90)\approx0.0541=5.41\% .
+\]
+
+\subsubsection{A mispriced bond}
+
+What if the bond traded at $B=0.95$? Then it would be too cheap relative to the discount curve, and we would buy the bond and sell the replicating portfolio of zero-coupon bonds.\corr{ch4-falsestart} The bond costs $0.95$. We sell short
+\begin{itemize}
+  \item $0.04$ units of the one-year zero-coupon bond, which brings in $0.04\times0.95=0.038$,
+  \item $0.04$ units of the two-year zero-coupon bond, which brings in $0.04\times0.90=0.036$, and
+  \item $1.04$ units of the three-year zero-coupon bond, which brings in $1.04\times0.85=0.884$.
+\end{itemize}
+The short sales bring in $0.038+0.036+0.884=0.958$ in total, so $0.958-0.95=0.008$ is left over today. On every later date the bond pays exactly what the short positions require. The difference is free money.
+
+\section{Macaulay duration}\label{sec:ch4-duration}
+
+\begin{definition}[Macaulay duration]\label{def:ch4-duration}
+Let a bond with price $B$ have the cash flows $C_1,\dots,C_T$ at the times $1,\dots,T$. Its \term[duration!Macaulay]{Macaulay duration} is
+\begin{equation}\label{eq:ch4-duration}
+  D=\frac1B\sum_{t=1}^{T}t\,C_t\,P(0,t).
+\end{equation}
+\end{definition}
+
+The duration is the centre of mass of the cash flows of the bond, in which each date is weighted by the present value of the payment made on it. It also measures how sensitive the price of the bond is to changes in interest rates. If all spot rates rise by the same small amount $\varepsilon$, every discount factor $P(0,t)$ is multiplied by $\ee^{-\varepsilon t}$, and the derivative of the price $B(\varepsilon)=\sum_t C_t\,P(0,t)\,\ee^{-\varepsilon t}$ at $\varepsilon=0$ is $-\sum_t t\,C_t\,P(0,t)=-D\,B$. For small changes, therefore,
+\begin{equation}\label{eq:ch4-duration-sensitivity}
+  \frac{\Delta B}{B}\approx-D\,\varepsilon .
+\end{equation}
+This is the counterpart, for continuously compounded rates, of \cref{eq:ch3-duration-sensitivity}.
+
+\section{Summary}\label{sec:ch4-summary}
+
+Money markets price time and not risk. Zero-coupon bonds are the foundation, and coupon bonds are portfolios of them. Yields summarize, but discount factors price. The absence of arbitrage enforces discipline on all of these quantities. \Cref{tab:ch4-formulas} lists the five formulas that form the toolkit of this chapter. Whoever masters them will find that the money market becomes transparent.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The formulas of this chapter.}
+  \label{tab:ch4-formulas}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Concept & Formula & Reference \\
+    \midrule
+    Price of a zero-coupon bond & $P(0,T)=\ee^{-r(0,T)\,T}$ & \cref{eq:ch4-spot} \\
+    \frow Spot rate & $r(0,T)=-\dfrac1T\ln P(0,T)$ & \cref{eq:ch4-spot} \\
+    \frow Forward rate & $f(0,T_1,T_2)=\dfrac{\ln P(0,T_1)-\ln P(0,T_2)}{T_2-T_1}$ & \cref{eq:ch4-forward-rate} \\
+    \frow Price of a coupon bond & $B=\displaystyle\sum_{t=1}^{T}c\,P(0,t)+P(0,T)$ & \cref{eq:ch4-coupon} \\
+    Money market account & $A(t)=\ee^{rt}$, with $A(0)=1$ & \cref{eq:ch4-account} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Exercises}\label{sec:ch4-exercises}
+
+\begin{exercise}\label{exr:ch4-one}
+Compute the price $P(0,5)$ of a zero-coupon bond at an interest rate of $r=6\%$ under
+\begin{enumerate}
+  \item simple interest,
+  \item annual compounding,
+  \item continuous compounding.
+\end{enumerate}
+Compare the results.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch4-two}
+The discount factors are $P(0,1)=0.97$, $P(0,2)=0.94$ and $P(0,3)=0.90$. Price a three-year coupon bond with $c=0.05$. Then answer the following questions.
+\begin{enumerate}
+  \item What are the spot rates $r(0,1)$, $r(0,2)$ and $r(0,3)$?
+  \item What are the forward rates $f(0,1,2)$ and $f(0,2,3)$?
+  \item If the bond trades at $B=1.02$, what is the arbitrage strategy?
+  \item What coupon rate $c^{*}$ would make the bond trade at par, that is, at $B=1$?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch4-three}
+A bond with maturity $T=2$ and coupon $c=0.06$ trades at a price of $0.92$. Compute its yield to maturity. Then explain why two bonds with the same yield to maturity may have different prices.
+\end{exercise}
+
+\begin{exercise}[Bootstrapping the yield curve]\label{exr:ch4-four}
+You observe three par bonds, which are bonds that trade at their face value. The one-year bond has a coupon rate of 4\%, the two-year bond has a coupon rate of 5\%, and the three-year bond has a coupon rate of 5.5\%. Compute the discount factors $P(0,1)$, $P(0,2)$ and $P(0,3)$.
+\end{exercise}
+
+\begin{exercise}[Detecting arbitrage]\label{exr:ch4-five}
+Consider three bonds. Bond~A is a one-year zero-coupon bond with a price of $0.96$. Bond~B is a two-year zero-coupon bond with a price of $0.90$. Bond~C is a two-year coupon bond with a coupon of 5\% and a price of $0.98$. Is there an arbitrage opportunity? If so, describe the strategy.
+\end{exercise}
+
+\subsection*{Hints}
+
+\emph{\Cref{exr:ch4-one}.} The three prices are $1/(1+rT)$, $1/(1+r)^T$ and $\ee^{-rT}$. Observe how the differences grow with the maturity.
+
+\emph{\Cref{exr:ch4-three}.} The yield solves
+\[
+  0.92=\frac{0.06}{1+y}+\frac{1.06}{(1+y)^2}.
+\]
+This is a quadratic equation in $1/(1+y)$; for longer maturities a numerical method such as Newton--Raphson is needed. The answer is $y\approx10.65\%$.\corr{ch4-ytm} Two bonds with the same yield but different prices may differ in their coupon rates, in their maturities, in their credit quality (if they are not truly risk-free) or in their liquidity. The yield to maturity is not a complete description of a bond.
+
+\emph{\Cref{exr:ch4-four}.} Take a face value of $100$, so that each price is $100$. The one-year bond gives $100=4\,P(0,1)+100\,P(0,1)$, the two-year bond gives $100=5\,P(0,1)+5\,P(0,2)+100\,P(0,2)$, and so on. Solve these equations one after the other. This procedure is called \term{bootstrapping}, and it is how practitioners construct the term structure from the bond prices that they observe.
+
+\emph{\Cref{exr:ch4-five}.} First compute the fair price of bond~C from the prices of bonds~A and~B, then compare it with the market price, and finally construct the arbitrage. The fair price is $0.05\times0.96+1.05\times0.90=0.048+0.945=0.993$, which exceeds the market price of $0.98$. The strategy is to buy bond~C and to sell the replicating portfolio.

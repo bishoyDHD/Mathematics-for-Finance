@@ -1,0 +1,457 @@
+\chapter{Portfolios of Multiple Assets}\label{ch:multi}
+
+\section{From two assets to many}\label{sec:ch7-intro}
+
+The case of two assets taught us geometry. The case of many assets teaches us \emph{structure}. Nothing fundamentally new appears. What changes is the notation, and with it the discipline that is required.
+
+The step matters because real portfolios contain many assets, are constrained by budgets, and must be optimized systematically. The geometry becomes higher-dimensional, but the economic principles remain unchanged.
+
+\section{Portfolio return}\label{sec:ch7-return}
+
+Consider $n$ risky assets. We collect their returns in the random vector $\bm R=(R_1,\dots,R_n)\T$ and the weights of a portfolio in the vector $\w=(w_1,\dots,w_n)\T$, where the symbol $\T$ denotes the transpose. We also write $\one=(1,\dots,1)\T$ for the vector of ones. The return on the portfolio is
+\begin{equation}\label{eq:ch7-return}
+  R_P=\w\T\bm R=\sum_{i=1}^n w_iR_i ,
+\end{equation}
+and the \term{budget constraint} says that the weights sum to one:
+\begin{equation}\label{eq:ch7-budget}
+  \one\T\w=\sum_{i=1}^n w_i=1 .
+\end{equation}
+
+Let $\bmu=\E[\bm R]$ be the vector of expected returns. The expected return on the portfolio is
+\begin{equation}\label{eq:ch7-mean}
+  \mu_P=\E[R_P]=\w\T\bmu=\sum_{i=1}^n w_i\mu_i .
+\end{equation}
+It is the weighted average of the expected returns on the assets, and the weights are the allocations of the portfolio. The relationship is perfectly linear.
+
+\begin{example}\label{ex:ch7-return}
+A portfolio contains three assets with the expected returns $\mu_1=8\%$, $\mu_2=12\%$ and $\mu_3=15\%$ and the weights $w_1=0.3$, $w_2=0.5$ and $w_3=0.2$. Its expected return is
+\[
+  \mu_P=0.3\times0.08+0.5\times0.12+0.2\times0.15=0.024+0.060+0.030=0.114=11.4\%.
+\]
+\end{example}
+
+\section{Portfolio risk}\label{sec:ch7-risk}
+
+\begin{definition}[Covariance matrix]\label{def:ch7-covariance}
+The \term{covariance matrix} $\Sig$ of the returns is the $n\times n$ matrix with the entries
+\[
+  \varSigma_{ij}=\Cov(R_i,R_j),\qquad i,j=1,\dots,n .
+\]
+Its diagonal entries are the variances $\varSigma_{ii}=\sigma_i^2$.
+\end{definition}
+
+The variance of the portfolio return is
+\begin{equation}\label{eq:ch7-variance}
+  \sigma_P^2=\w\T\Sig\,\w=\sum_{i=1}^n\sum_{j=1}^n w_iw_j\,\varSigma_{ij}.
+\end{equation}
+This single quadratic form drives modern portfolio theory. Separating the diagonal terms from the others gives
+\begin{equation}\label{eq:ch7-expanded}
+  \sigma_P^2=\sum_{i=1}^n w_i^2\sigma_i^2+\sum_{i=1}^n\sum_{j\ne i}w_iw_j\Cov(R_i,R_j).
+\end{equation}
+The first sum contains the individual variances, weighted by the squares of the weights. The second sum contains all pairwise covariances. There are $n$ terms of the first kind and $n(n-1)$ terms of the second kind, so the cross terms dominate when $n$ is large.
+
+\subsection{Properties of the covariance matrix}
+
+Three properties of the covariance matrix are used throughout.
+
+\begin{enumerate}[label=\arabic*.]
+  \item The matrix is \emph{symmetric}, $\varSigma_{ij}=\varSigma_{ji}$, because the covariance is symmetric by definition.
+  \item The matrix is \emph{positive semi-definite}, which means that $\w\T\Sig\,\w\ge0$ for every vector $\w$. This must be so because a variance cannot be negative, and it is critical for optimization.
+  \item The matrix is usually \emph{invertible}, which many portfolio formulas require. The inverse $\Sig^{-1}$ fails to exist only in degenerate cases, for example when the return on one asset is a combination of the returns on the others. If $\Sig$ is invertible, it is \emph{positive definite}: $\w\T\Sig\,\w>0$ for every $\w\ne\bm 0$.
+\end{enumerate}
+
+\begin{example}\label{ex:ch7-variance}
+Suppose that the three assets of \cref{ex:ch7-return} have the covariance matrix
+\begin{equation}\label{eq:ch7-sigma}
+  \Sig=\begin{pmatrix}0.04&0.01&0.02\\0.01&0.09&0.03\\0.02&0.03&0.16\end{pmatrix}.
+\end{equation}
+For $\w=(0.3,\,0.5,\,0.2)\T$ the squared terms contribute
+\[
+  0.3^2\times0.04+0.5^2\times0.09+0.2^2\times0.16=0.0325 ,
+\]
+and the cross terms contribute
+\[
+  2\,(0.3\times0.5\times0.01+0.3\times0.2\times0.02+0.5\times0.2\times0.03)=0.0114 .
+\]
+The variance is $\sigma_P^2=0.0325+0.0114=0.0439$, and the standard deviation is $\sigma_P=\sqrt{0.0439}=20.95\%$.\corr{ch7-quadratic} The weighted average of the three individual standard deviations, which are 20\%, 30\% and 40\%, would be 29\%. The benefit of diversification is embedded in the covariances.
+\end{example}
+
+\section{The geometry of diversification}\label{sec:ch7-diversification}
+
+The expected return is linear in $\w$, whereas the variance is quadratic in $\w$. This difference is the reason why diversification works.
+
+\begin{proposition}[Equally weighted portfolio]\label{prop:ch7-equal}
+Let $w_i=1/n$ for all $i$. Let $\overline{\sigma^2}$ be the average variance of the $n$ assets and $\overline{\mathrm{Cov}}$ the average covariance of two different assets. Then
+\begin{equation}\label{eq:ch7-equal}
+  \sigma_P^2=\frac1n\,\overline{\sigma^2}+\frac{n-1}{n}\,\overline{\mathrm{Cov}} .
+\end{equation}
+If the two averages remain fixed as $n\to\infty$, then $\sigma_P^2\to\overline{\mathrm{Cov}}$.
+\end{proposition}
+\begin{proof}
+With $w_i=1/n$, \cref{eq:ch7-expanded} becomes
+\[
+  \sigma_P^2=\frac1{n^2}\sum_{i=1}^n\sigma_i^2+\frac1{n^2}\sum_{i=1}^n\sum_{j\ne i}\Cov(R_i,R_j)
+  =\frac1{n^2}\,n\,\overline{\sigma^2}+\frac1{n^2}\,n(n-1)\,\overline{\mathrm{Cov}} ,
+\]
+which is \cref{eq:ch7-equal}. As $n$ grows, the first term vanishes and $(n-1)/n$ tends to one.
+\end{proof}
+
+Diversification therefore eliminates \term{idiosyncratic risk}, which is the risk that is specific to a single asset. Only the \term{systematic risk} remains, which is the risk that the assets share.
+
+\begin{example}\label{ex:ch7-diversification}
+Suppose that every asset has the variance $\sigma^2=0.09$, which is a volatility of 30\%, and that the average correlation between two assets is $\bar\rho=0.35$. The average covariance is then $0.35\times0.09=0.0315$. \Cref{tab:ch7-diversification} shows the risk of an equally weighted portfolio, and \cref{fig:ch7-diversification} shows it for every portfolio size up to 100.\corr{ch7-table} The risk decreases rapidly at first and then approaches a limit. This is both the power and the limit of diversification.
+\end{example}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Risk of an equally weighted portfolio of $n$ assets. The last column gives the reduction of the standard deviation relative to a single asset.}
+  \label{tab:ch7-diversification}
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    Number of assets $n$ & Variance $\sigma_P^2$ & Standard deviation $\sigma_P$ & Reduction\\
+    \midrule
+    1 & 0.0900 & 30.00\% & \phantom{0}0\%\\
+    5 & 0.0432 & 20.78\% & 31\%\\
+    10 & 0.0374 & 19.33\% & 36\%\\
+    50 & 0.0327 & 18.07\% & 40\%\\
+    $\infty$ & 0.0315 & 17.75\% & 41\%\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch07-diversification}
+  \caption{The risk of an equally weighted portfolio falls as the number of assets grows, but it approaches a limit, the systematic risk, that cannot be diversified away.}
+  \label{fig:ch7-diversification}
+\end{figure}
+
+\section{Three risky securities}\label{sec:ch7-three}
+
+With three risky assets the return on a portfolio is $R_P=w_1R_1+w_2R_2+w_3R_3$, its variance is $\sigma_P^2=\w\T\Sig\,\w$, and the weights satisfy $w_1+w_2+w_3=1$. The equations are the same as before, but the dimension is higher. Because one weight is determined by the other two, the space of weights is two-dimensional, and the attainable set in the $(\sigma,\mu)$ plane fills an area instead of a curve. Yet the efficient set collapses to a curve. More choice does not mean more freedom.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch07-three}
+  \caption{Portfolios of the three assets of \cref{ex:ch7-return,ex:ch7-variance} without short selling. Left: each point of the triangle is a portfolio with the weights $w_1$, $w_2$ and $w_3=1-w_1-w_2$; a darker colour means a higher expected return, and the lines connect portfolios with the same standard deviation. Right: the same portfolios in the $(\sigma,\mu)$ plane.}
+  \label{fig:ch7-three}
+\end{figure}
+
+\section{The minimum-variance portfolio}\label{sec:ch7-mvp}
+
+The minimum-variance portfolio (MVP) of $n$ assets solves the problem
+\begin{equation}\label{eq:ch7-mvp-problem}
+  \min_{\w}\ \w\T\Sig\,\w\qquad\text{subject to}\qquad\one\T\w=1 .
+\end{equation}
+Expected returns play no role here. Risk comes first. The portfolio is worth finding for three reasons: it has the smallest risk that can be achieved with the given assets, it anchors the efficient frontier, and it is the starting point for the construction of all other efficient portfolios.
+
+\begin{theorem}[Minimum-variance portfolio of $n$ assets]\label{thm:ch7-mvp}
+If the covariance matrix $\Sig$ is invertible, the minimum-variance portfolio is unique. Its weights and its variance are
+\begin{equation}\label{eq:ch7-mvp}
+  \w^{\mathrm{MVP}}=\frac{\Sig^{-1}\one}{\one\T\Sig^{-1}\one},
+  \qquad
+  \sigma_{\mathrm{MVP}}^2=\frac{1}{\one\T\Sig^{-1}\one}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+We introduce a Lagrange multiplier $\lambda$ for the budget constraint and form the Lagrangian
+\[
+  \mathcal L(\w,\lambda)=\w\T\Sig\,\w+\lambda\,(\one\T\w-1).
+\]
+The first-order conditions are
+\[
+  \frac{\partial\mathcal L}{\partial\w}=2\,\Sig\,\w+\lambda\one=\bm 0
+  \qquad\text{and}\qquad
+  \frac{\partial\mathcal L}{\partial\lambda}=\one\T\w-1=0 .
+\]
+This is linear algebra, not magic. The first condition gives $\Sig\,\w=-\frac{\lambda}{2}\one$, and multiplication by $\Sig^{-1}$ gives
+\[
+  \w=-\frac{\lambda}{2}\,\Sig^{-1}\one .
+\]
+We insert this into the budget constraint, which yields
+\[
+  -\frac{\lambda}{2}\,\one\T\Sig^{-1}\one=1
+  \qquad\text{and hence}\qquad
+  \lambda=-\frac{2}{\one\T\Sig^{-1}\one}.
+\]
+Substituting $\lambda$ back gives the stated weights. The variance follows from $\Sig\,\w^{\mathrm{MVP}}=\one/(\one\T\Sig^{-1}\one)$ and $\one\T\w^{\mathrm{MVP}}=1$. Since $\Sig$ is positive definite, the objective is strictly convex, and the solution is the unique minimum.
+\end{proof}
+
+This formula appears everywhere for a reason. For $n=2$ it reduces to \cref{eq:ch5-mvp}. The minimum-variance portfolio has four important properties.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Its weights sum to one by construction.
+  \item It is unique if $\Sig$ is invertible.
+  \item It does not depend on expected returns. It is the result of pure risk minimization and requires no assumption about the preferences of investors.
+  \item It is usually stable in computations. It depends on the covariance matrix only and is therefore less sensitive to errors of estimation than portfolios that also require expected returns.
+\end{enumerate}
+
+\begin{example}\label{ex:ch7-mvp}
+We compute the minimum-variance portfolio for the covariance matrix in \cref{eq:ch7-sigma}. Its inverse is
+\begin{equation}\label{eq:ch7-inverse}
+  \Sig^{-1}=\begin{pmatrix}27&-2&-3\\-2&12&-2\\-3&-2&7\end{pmatrix},
+\end{equation}
+as one can confirm by multiplying the two matrices.\corr{ch7-inverse} The sums of the rows are
+\[
+  \Sig^{-1}\one=\begin{pmatrix}22\\8\\2\end{pmatrix},
+  \qquad\text{and}\qquad \one\T\Sig^{-1}\one=22+8+2=32 .
+\]
+The weights of the minimum-variance portfolio are therefore
+\[
+  \w^{\mathrm{MVP}}=\frac1{32}\begin{pmatrix}22\\8\\2\end{pmatrix}
+  =\begin{pmatrix}0.6875\\0.2500\\0.0625\end{pmatrix}.
+\]
+The variance is $\sigma_{\mathrm{MVP}}^2=1/32=0.03125$, so $\sigma_{\mathrm{MVP}}=17.68\%$. The portfolio puts most of the weight into asset~1, which has the lowest variance, and the least weight into asset~3, which has the highest variance. Its risk is lower than that of asset~1 alone, which is 20\%.
+\end{example}
+
+\section{The minimum-variance frontier}\label{sec:ch7-frontier}
+
+We now prescribe the expected return. For every target $\mu_P$ we look for the portfolio with the smallest variance among all portfolios with $\w\T\bmu=\mu_P$. As the target varies, we obtain a family of portfolios. Their image in the $(\sigma,\mu)$ plane is called the \term{minimum-variance frontier}: it consists of the portfolios that have the minimum variance for their expected return.
+
+\subsection{The optimization problem}
+
+For a given target $\mu_P$ we solve
+\begin{equation}\label{eq:ch7-target}
+  \min_{\w}\ \w\T\Sig\,\w\qquad\text{subject to}\qquad\one\T\w=1,\quad\w\T\bmu=\mu_P .
+\end{equation}
+There are two constraints, so the Lagrangian has two multipliers:
+\[
+  \mathcal L(\w,\lambda_1,\lambda_2)=\w\T\Sig\,\w+\lambda_1(\one\T\w-1)+\lambda_2(\w\T\bmu-\mu_P).
+\]
+The first-order condition for $\w$ is
+\begin{equation}\label{eq:ch7-foc}
+  2\,\Sig\,\w+\lambda_1\one+\lambda_2\bmu=\bm 0 .
+\end{equation}
+Together with the two constraints, this is a system of linear equations, and its solution yields the entire frontier.
+
+\subsection{The general solution}
+
+We abbreviate
+\begin{equation}\label{eq:ch7-abcd}
+  a=\one\T\Sig^{-1}\one,\qquad b=\one\T\Sig^{-1}\bmu,\qquad c=\bmu\T\Sig^{-1}\bmu,\qquad d=ac-b^2 .
+\end{equation}
+By \cref{thm:ch7-mvp} the minimum-variance portfolio has the variance $1/a$, and its expected return is $\mu_{\mathrm{MVP}}=b/a$. If not all expected returns are equal, then $d>0$ by the Cauchy--Schwarz inequality.
+
+\begin{theorem}[Minimum-variance frontier]\label{thm:ch7-frontier}
+Let $\Sig$ be invertible and suppose that not all expected returns are equal. The solution of the problem in \cref{eq:ch7-target} is
+\begin{equation}\label{eq:ch7-solution}
+  \w^{*}(\mu_P)=\w^{\mathrm{MVP}}+\lambda(\mu_P)\,\w^{\mathrm{diff}},
+\end{equation}
+where
+\[
+  \w^{\mathrm{diff}}=\Sig^{-1}\bigl(\bmu-\mu_{\mathrm{MVP}}\one\bigr)
+  \qquad\text{and}\qquad
+  \lambda(\mu_P)=\frac ad\,\bigl(\mu_P-\mu_{\mathrm{MVP}}\bigr).
+\]
+The variance of this portfolio is
+\begin{equation}\label{eq:ch7-hyperbola}
+  \sigma_P^2=\frac1a+\frac ad\,\bigl(\mu_P-\mu_{\mathrm{MVP}}\bigr)^2 .
+\end{equation}
+\end{theorem}
+\begin{proof}
+\Cref{eq:ch7-foc} says that $\w$ is a combination of $\Sig^{-1}\one$ and $\Sig^{-1}\bmu$. We may equally well use the vectors $\w^{\mathrm{MVP}}$ and $\w^{\mathrm{diff}}$, which span the same plane, and write $\w=\kappa\,\w^{\mathrm{MVP}}+\lambda\,\w^{\mathrm{diff}}$. The weights in $\w^{\mathrm{diff}}$ sum to $\one\T\w^{\mathrm{diff}}=b-\mu_{\mathrm{MVP}}\,a=0$, so the budget constraint requires $\kappa=1$. The expected return of $\w^{\mathrm{diff}}$ is
+\[
+  \bmu\T\w^{\mathrm{diff}}=c-\frac{b^2}{a}=\frac da ,
+\]
+so the second constraint requires $\mu_{\mathrm{MVP}}+\lambda\,d/a=\mu_P$, which gives $\lambda(\mu_P)$. For the variance we note that
+\[
+  \bigl(\w^{\mathrm{MVP}}\bigr)\T\Sig\,\w^{\mathrm{diff}}=\frac1a\,\one\T\w^{\mathrm{diff}}=0
+  \qquad\text{and}\qquad
+  \bigl(\w^{\mathrm{diff}}\bigr)\T\Sig\,\w^{\mathrm{diff}}=\bigl(\bmu-\mu_{\mathrm{MVP}}\one\bigr)\T\w^{\mathrm{diff}}=\frac da .
+\]
+Hence $\sigma_P^2=1/a+\lambda(\mu_P)^2\,d/a$, which is \cref{eq:ch7-hyperbola}. The solution is a minimum because the objective is strictly convex.
+\end{proof}
+
+The vector $\w^{\mathrm{diff}}$ is not a portfolio in the usual sense, because its weights sum to zero. It describes a reallocation: some assets are sold, others are bought with the proceeds, and the return on this exchange is uncorrelated with the return on the minimum-variance portfolio.\corr{ch7-diff} The function $\lambda(\mu_P)$ determines how far the reallocation goes.
+
+\begin{corollary}[Two-fund theorem for risky assets]\label{cor:ch7-two-fund}
+Every portfolio on the minimum-variance frontier is a combination of any two different portfolios on the frontier.
+\end{corollary}
+\begin{proof}
+By \cref{eq:ch7-solution} the weights $\w^{*}(\mu_P)$ are an affine function of $\mu_P$. If two frontier portfolios have the expected returns $\mu_a\ne\mu_b$ and we set $\alpha=(\mu_P-\mu_b)/(\mu_a-\mu_b)$, then $\w^{*}(\mu_P)=\alpha\,\w^{*}(\mu_a)+(1-\alpha)\,\w^{*}(\mu_b)$.
+\end{proof}
+
+This is the key insight of the section. All efficient portfolios are combinations of two \enquote{basis} portfolios, no matter how many assets there are.
+
+\subsection{The shape of the frontier}
+
+\Cref{eq:ch7-hyperbola} describes a parabola if the variance is plotted against the expected return, and a hyperbola in the $(\sigma,\mu)$ plane.\corr{ch7-hyperbola} \Cref{fig:ch7-frontier} shows it for the three assets of our example. The minimum-variance portfolio is the leftmost point. Only the upper branch, above this point, is efficient, and moving up along it increases both the expected return and the risk. The portfolios on the lower branch are dominated, because the upper branch offers a higher expected return for the same risk. Efficiency is selective.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch07-frontier}
+  \caption{The minimum-variance frontier of the three assets of \cref{ex:ch7-return,ex:ch7-variance}. Only the upper branch is efficient. All portfolios of the three assets lie in the shaded region. Every point in it can be attained if short selling is allowed.}
+  \label{fig:ch7-frontier}
+\end{figure}
+
+\section{Adding the risk-free asset}\label{sec:ch7-riskfree}
+
+Once a risk-free asset is available, the efficient frontier becomes a straight line and only one risky portfolio matters. This line dominates all other portfolios. The geometry collapses again.
+
+As in \cref{sec:ch6-many}, the risk-free asset can be combined with any portfolio of the $n$ risky assets, and the best combination uses the tangency portfolio $M$. The capital allocation line is
+\begin{equation}\label{eq:ch7-cal}
+  \mu_P=R_f+\frac{\mu_M-R_f}{\sigma_M}\,\sigma_P ,
+\end{equation}
+and no portfolio of the available assets lies above it. Every investor should hold a combination of the portfolio $M$ and the risk-free asset. Only the proportions differ, and they depend on the investor's attitude to risk. \Cref{fig:ch7-cal} shows the line for our example.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch07-cal}
+  \caption{The capital allocation line for the three assets of \cref{ex:ch7-return,ex:ch7-variance} and a risk-free rate of 3\%. It touches the efficient frontier at the tangency portfolio $M$, which has the highest Sharpe ratio of all risky portfolios, $0.410$.}
+  \label{fig:ch7-cal}
+\end{figure}
+
+\section{The market portfolio}\label{sec:ch7-market}
+
+If all investors hold the same risky portfolio, this portfolio must contain all risky assets in the proportions in which they exist in the market. In equilibrium the tangency portfolio $M$ is therefore the \term{market portfolio}. \Cref{ch:capm} makes this argument precise. Here we compute $M$, which is the risky portfolio with the highest Sharpe ratio. It solves the \emph{Sharpe ratio maximization problem}
+\begin{equation}\label{eq:ch7-sharpe-problem}
+  \max_{\w}\ \frac{\w\T\bmu-R_f}{\sqrt{\w\T\Sig\,\w}}\qquad\text{subject to}\qquad\one\T\w=1 .
+\end{equation}
+
+\begin{theorem}[Tangency portfolio]\label{thm:ch7-market}
+Let $\Sig$ be invertible and let $R_f<\mu_{\mathrm{MVP}}$. The portfolio with the highest Sharpe ratio is unique. Its weights and its Sharpe ratio are
+\begin{equation}\label{eq:ch7-market}
+  \w^{M}=\frac{\Sig^{-1}(\bmu-R_f\one)}{\one\T\Sig^{-1}(\bmu-R_f\one)},
+  \qquad
+  S_M=\sqrt{(\bmu-R_f\one)\T\,\Sig^{-1}(\bmu-R_f\one)} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Write $\mu_P=\w\T\bmu$ and $\sigma_P^2=\w\T\Sig\,\w$. The Lagrangian of the problem is
+\[
+  \mathcal L(\w,\lambda)=\frac{\w\T\bmu-R_f}{\sqrt{\w\T\Sig\,\w}}+\lambda\,(\one\T\w-1),
+\]
+and its first-order condition is
+\begin{equation}\label{eq:ch7-sharpe-foc}
+  \frac1{\sigma_P}\Bigl(\bmu-\frac{\mu_P-R_f}{\sigma_P^2}\,\Sig\,\w\Bigr)+\lambda\one=\bm 0 .
+\end{equation}
+To find $\lambda$, we multiply from the left by $\w\T$ and use $\w\T\one=1$ and $\w\T\Sig\,\w=\sigma_P^2$. This gives $R_f/\sigma_P+\lambda=0$, so $\lambda=-R_f/\sigma_P$. Substituting this value and multiplying by $\sigma_P$, we obtain
+\[
+  \frac{\mu_P-R_f}{\sigma_P^2}\,\Sig\,\w=\bmu-R_f\one .
+\]
+Hence $\Sig\,\w$ is proportional to $\bmu-R_f\one$, and $\w$ is proportional to $\Sig^{-1}(\bmu-R_f\one)$. The budget constraint determines the factor of proportionality, which is positive because
+\[
+  \one\T\Sig^{-1}(\bmu-R_f\one)=b-aR_f=a\,(\mu_{\mathrm{MVP}}-R_f)>0 .
+\]
+
+It remains to show that this is a maximum. Let $\bm z=\Sig^{-1}(\bmu-R_f\one)$ and let $\bm x$ be an arbitrary vector of positions in the risky assets. By the Cauchy--Schwarz inequality for the inner product defined by $\Sig$,
+\begin{equation}\label{eq:ch7-cauchy}
+  \bm x\T(\bmu-R_f\one)=\bm x\T\Sig\,\bm z\le\sqrt{\bm x\T\Sig\,\bm x}\,\sqrt{\bm z\T\Sig\,\bm z}
+  =\sqrt{\bm x\T\Sig\,\bm x}\;S_M ,
+\end{equation}
+with equality only if $\bm x$ is a non-negative multiple of $\bm z$. The left-hand side is the expected excess return of the positions, and $\sqrt{\bm x\T\Sig\,\bm x}$ is their risk. No Sharpe ratio can therefore exceed $S_M$, and only multiples of $\w^{M}$ attain it.\corr{ch7-derivation}
+\end{proof}
+
+Three observations characterize the market portfolio. It depends on the excess returns $\bmu-R_f\one$. It weights them with the inverse of the covariance matrix. It does not depend on the risk aversion of any investor. Everyone holds the same risky portfolio, and differences arise only through borrowing and lending at the rate $R_f$. Risk-averse investors hold more of the risk-free asset, whereas risk-tolerant investors borrow and lever up the market portfolio.
+
+\begin{example}\label{ex:ch7-market}
+We continue the example with
+\[
+  \bmu=\begin{pmatrix}0.08\\0.12\\0.15\end{pmatrix},\qquad R_f=0.03,\qquad
+  \bmu-R_f\one=\begin{pmatrix}0.05\\0.09\\0.12\end{pmatrix},
+\]
+and with the inverse covariance matrix in \cref{eq:ch7-inverse}. Then
+\[
+  \Sig^{-1}(\bmu-R_f\one)=\begin{pmatrix}0.81\\0.74\\0.51\end{pmatrix},
+\]
+the sum of the components is $0.81+0.74+0.51=2.06$, and the weights of the market portfolio are
+\[
+  \w^{M}=\begin{pmatrix}0.393\\0.359\\0.248\end{pmatrix}.
+\]
+The expected return is $\mu_M=0.393\times0.08+0.359\times0.12+0.248\times0.15=11.17\%$. The variance is $\sigma_M^2=0.0397$, so $\sigma_M=19.91\%$. The Sharpe ratio is
+\[
+  S_M=\frac{0.1117-0.03}{0.1991}=0.410 .
+\]
+The formula in \cref{eq:ch7-market} gives the same value:\corr{ch7-market}
+\[
+  S_M=\sqrt{0.05\times0.81+0.09\times0.74+0.12\times0.51}=\sqrt{0.1683}=0.410 .
+\]
+\end{example}
+
+\section{Summary}\label{sec:ch7-summary}
+
+Portfolios of many assets require linear algebra. The expected return $\mu_P=\w\T\bmu$ is linear in the weights, the variance $\sigma_P^2=\w\T\Sig\,\w$ is quadratic, and the optimal portfolios are found with Lagrange multipliers. \Cref{tab:ch7-formulas} collects the results.
+
+Diversification has limits. It can eliminate idiosyncratic risk, but it cannot eliminate the systematic risk that the assets share, and its benefits diminish as the number of assets increases.
+
+The minimum-variance portfolio anchors the efficient frontier. It has the smallest risk that can be achieved with the given assets, it does not depend on expected returns, and it is computationally more stable than other mean--variance portfolios. Without a risk-free asset the efficient frontier is the upper branch of a hyperbola in the $(\sigma,\mu)$ plane, and all efficient portfolios are combinations of two basis portfolios.
+
+Adding a risk-free asset collapses the frontier to a straight line, the capital allocation line, whose slope is the Sharpe ratio of the tangency portfolio. All investors hold the same risky portfolio. In equilibrium the tangency portfolio is the market portfolio. It maximizes the Sharpe ratio, it does not depend on risk aversion, and it is the foundation of the Capital Asset Pricing Model. The next chapter turns these results about portfolios into a theory of asset prices.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The main formulas of the chapter.}
+  \label{tab:ch7-formulas}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Quantity & Formula & Reference\\
+    \midrule
+    Expected return & $\mu_P=\w\T\bmu$ & \cref{eq:ch7-mean}\\
+    Variance & $\sigma_P^2=\w\T\Sig\,\w$ & \cref{eq:ch7-variance}\\
+    \frow Minimum-variance portfolio & $\w^{\mathrm{MVP}}=\dfrac{\Sig^{-1}\one}{\one\T\Sig^{-1}\one}$ & \cref{eq:ch7-mvp}\\
+    \frow Frontier for the target $\mu_P$ & $\sigma_P^2=\dfrac1a+\dfrac ad\,(\mu_P-\mu_{\mathrm{MVP}})^2$ & \cref{eq:ch7-hyperbola}\\
+    \frow Market portfolio & $\w^{M}=\dfrac{\Sig^{-1}(\bmu-R_f\one)}{\one\T\Sig^{-1}(\bmu-R_f\one)}$ & \cref{eq:ch7-market}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Exercises}\label{sec:ch7-exercises}
+
+\begin{exercise}[Computing the minimum-variance portfolio]\label{exr:ch7-one}
+Three assets have the expected returns and the covariance matrix
+\[
+  \bmu=\begin{pmatrix}0.07\\0.10\\0.13\end{pmatrix},\qquad
+  \Sig=\begin{pmatrix}0.09&0.02&0.01\\0.02&0.16&0.03\\0.01&0.03&0.25\end{pmatrix}.
+\]
+\begin{enumerate}
+  \item Compute the weights of the minimum-variance portfolio.
+  \item Calculate the expected return and the standard deviation of this portfolio.
+  \item Verify that the weights sum to one.
+  \item Interpret the result. Which asset receives the largest weight, and why?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Efficient frontier]\label{exr:ch7-two}
+Use the three assets of \cref{exr:ch7-one}.
+\begin{enumerate}
+  \item Find the minimum-variance portfolio among all portfolios with the target expected return $\mu_P=10\%$.
+  \item Calculate the variance of this portfolio.
+  \item Compare its risk with that of the minimum-variance portfolio.
+  \item Does this portfolio lie on the efficient frontier? Explain your answer.
+\end{enumerate}
+\emph{Hint.} Set up the Lagrangian with two constraints and solve the first-order conditions.
+\end{exercise}
+
+\begin{exercise}[Market portfolio]\label{exr:ch7-three}
+Let $R_f=0.04$ and use the data of \cref{exr:ch7-one}.
+\begin{enumerate}
+  \item Compute the market portfolio, that is, the tangency portfolio.
+  \item Calculate its expected return, its variance and its Sharpe ratio.
+  \item Compare the market portfolio with the minimum-variance portfolio. Which of them has the higher expected return, and which has the lower risk?
+  \item Explain why the market portfolio does not depend on the risk aversion of individual investors.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Analysis of diversification]\label{exr:ch7-four}
+Consider $n$ assets that all have the expected return $\mu=12\%$ and the variance $\sigma^2=0.16$. The correlation between any two of them is $\rho=0.3$.
+\begin{enumerate}
+  \item Write down the formula for the variance of an equally weighted portfolio.
+  \item Compute the variance of the portfolio for $n=2,5,10,50,100$.
+  \item What is the limit of the variance as $n\to\infty$?
+  \item What percentage of the risk is diversifiable, and what percentage is systematic?
+\end{enumerate}
+\emph{Hint.} Use $\sigma_P^2=\frac1n\,\sigma^2+\frac{n-1}{n}\,\rho\sigma^2$.
+\end{exercise}
+
+\begin{exercise}[Constrained optimization]\label{exr:ch7-five}
+Prove that the weights of the minimum-variance portfolio sum to one. Start from the formula
+\[
+  \w^{\mathrm{MVP}}=\frac{\Sig^{-1}\one}{\one\T\Sig^{-1}\one}.
+\]
+\begin{enumerate}
+  \item Write the sum of the weights as $\sum_{i=1}^n w_i=\one\T\w^{\mathrm{MVP}}$.
+  \item Substitute the formula for the minimum-variance portfolio.
+  \item Simplify the expression and show that it equals one.
+  \item Explain why this property is economically necessary.
+\end{enumerate}
+\end{exercise}

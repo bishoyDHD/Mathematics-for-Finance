@@ -1,0 +1,686 @@
+\chapter{Value at Risk}\label{ch:var}
+
+\section{Why downside risk?}\label{sec:ch10-why}
+
+Variance treats upside and downside symmetrically. Investors do not. Losses hurt more than gains feel good, and this asymmetry is fundamental to human psychology.
+
+\subsection{The problem with variance}
+
+The variance of a portfolio, $\sigma_P^2=\w\T\Sig\,\w$, measures total volatility, both on the upside and on the downside. The following example shows what it misses.
+
+\begin{example}\label{ex:ch10-variance}
+Consider the distributions of two one-year returns. Portfolio A returns $-10\%$ or $+10\%$, each with a probability of 50\%. Portfolio B returns $-20\%$ with a probability of 20\% and $+5\%$ with a probability of 80\%. Both have the same mean and the same variance:
+\[
+  \E[R_A]=\E[R_B]=0,\qquad \Var(R_A)=\Var(R_B)=0.01 .
+\]
+Variance therefore labels the two portfolios as equally risky, even though portfolio B has a much more severe left tail.
+\end{example}
+
+\subsection{Why focus on the downside?}
+
+Risk management asks specific questions. How much can we lose? With what probability? Over what horizon? These questions require measures of \term{downside risk}, not of total volatility.
+
+They arise throughout finance. Banks need to hold capital against potential losses. Pension funds must ensure that they can meet their future obligations. Hedge funds face redemptions if their losses exceed certain thresholds. Regulators monitor the systemic risk of financial institutions. All of them focus on the risk in the left tail of the distribution, which means on extreme losses and not on extreme gains.
+
+\subsection{The rise of Value at Risk}
+
+In the late 1980s and the early 1990s, financial institutions were looking for a unified measure of risk. Trading desks used different risk measures, senior managers could not compare risks across asset classes, and no single number summarized the total risk of a firm.
+
+J.P.~Morgan offered a solution in 1994 with \term{RiskMetrics}, which standardized the calculation of a measure called \emph{Value at Risk} (VaR). The firm published the volatility and correlation data that the calculation requires, and later the technical documentation \parencite{riskmetrics1996}. This made VaR the standard of the industry. The Basel Committee on Banking Supervision adopted VaR for the capital requirements of banks in 1996 \parencite{basel1996} and kept it in the Basel~II rules of 2004.\corr{ch10-basel} VaR became the dominant risk measure worldwide.
+
+VaR has known flaws, but it persists for three reasons. It is simple to communicate, because it is one number. It is widely understood by regulators and managers. And it works reasonably well in normal market conditions. But it fails catastrophically in crises.
+
+\section{From portfolio choice to risk management}\label{sec:ch10-shift}
+
+Portfolio optimization and risk management look at the same portfolio from different perspectives.
+
+\emph{Portfolio optimization} maximizes expected utility $\E[u(W)]$ or the mean--variance utility $\mu-\frac{\gamma}{2}\sigma^2$. Its result is a vector of optimal portfolio weights $\w^*$. It focuses on the upside potential, balanced against risk, and asks: how should I invest to maximize my return?
+
+\emph{Risk management} measures and controls downside risk. Its results are risk measures such as VaR and Expected Shortfall. It focuses on protection and on the prevention of losses, and asks: how much can I lose, and can I survive it?
+
+This is not a contradiction. The two perspectives are complementary.
+
+\subsection{Connection to utility theory}
+
+By \cref{ch:utility}, risk aversion is characterized by a concave utility function $u$, for which
+\[
+  u\bigl(\E[W]\bigr)>\E\bigl[u(W)\bigr]
+\]
+whenever the wealth $W$ is uncertain. The curvature is what matters here. For power utility $u(W)=W^{1-\gamma}/(1-\gamma)$ the marginal utility is $u'(W)=W^{-\gamma}$, which rises steeply as wealth falls, so the function is most strongly curved in the region of losses. The first dollar lost hurts much more than the last dollar gained feels good. This asymmetry motivates measures of downside risk.
+
+The risk premium $\RP=\E[W]-\CE$ of \cref{def:ch9-ce} reflects the willingness to pay for avoiding the downside. VaR attempts to quantify this downside directly.
+
+\section{Loss distributions and quantiles}\label{sec:ch10-quantiles}
+
+Let $R_P$ denote the return on a portfolio over a fixed horizon $T$, for example one day or ten days. We define the \term{loss} as
+\begin{equation}\label{eq:ch10-loss}
+  L=-R_P .
+\end{equation}
+A positive value of $L$ is a loss, and a negative value of $L$ is a gain. If the portfolio has the initial value $V_0$, the profit or loss in dollars is $V_0R_P=-V_0L$. The distribution of $L$ encodes all information about the risk.
+
+If the daily return is normally distributed with $R_P\sim\Nor(0.001,\,0.01^2)$, for example, then $L\sim\Nor(-0.001,\,0.01^2)$. The left tail of $R_P$ corresponds to the right tail of $L$.
+
+\begin{definition}[Quantile]\label{def:ch10-quantile}
+Let $X$ be a random variable with the distribution function $F_X(x)=\Prob(X\le x)$, and let $0<\alpha<1$. The \term[quantile]{$\alpha$-quantile} of $X$ is
+\begin{equation}\label{eq:ch10-quantile}
+  q_\alpha(X)=\inf\{x: F_X(x)\ge\alpha\}.
+\end{equation}
+If $F_X$ is continuous and strictly increasing, then $q_\alpha(X)=F_X^{-1}(\alpha)$.
+\end{definition}
+
+With a probability of at least $\alpha$, the outcome does not exceed $q_\alpha$. The quantile $q_{0.5}$ is the \term{median}. The quantile $q_{0.95}$, the 95th \term{percentile}, is exceeded 5\% of the time, and $q_{0.99}$ is exceeded 1\% of the time. For a standard normal random variable $Z\sim\Nor(0,1)$ the quantiles are $q_{0.95}\approx1.645$, $q_{0.99}\approx2.326$ and $q_{0.999}\approx3.090$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch10-quantiles}
+  \caption{Loss distribution with the VaR at the confidence levels 95\% and 99\%, for a daily return with $\mu=0.1\%$ and $\sigma=1\%$. The shaded areas show the probability beyond each threshold. VaR captures a single quantile but ignores the severity of the losses beyond that point.}
+  \label{fig:ch10-quantiles}
+\end{figure}
+
+\Cref{fig:ch10-quantiles} shows two quantiles of a loss distribution, which we shall soon call VaR. They tell us \emph{where} the $\alpha$-quantile is, but not \emph{how bad} losses can be beyond that point. This is a fundamental limitation.
+
+\section{Definition of Value at Risk}\label{sec:ch10-definition}
+
+\begin{definition}[Value at Risk]\label{def:ch10-var}
+The \term{Value at Risk} at the confidence level $\alpha$ over the horizon $T$ is the $\alpha$-quantile of the loss over this horizon:
+\begin{equation}\label{eq:ch10-var}
+  \VaR_\alpha(L)=\inf\{x:\Prob(L\le x)\ge\alpha\}.
+\end{equation}
+\end{definition}
+
+For a continuous distribution this means that $\Prob\bigl(L\le\VaR_\alpha(L)\bigr)=\alpha$. In words, VaR is the worst loss that is not exceeded with probability $\alpha$. Equivalently, VaR is exceeded with probability $1-\alpha$.
+
+\subsection{Interpretation and conventions}
+
+The standard choices for the \term{confidence level} are $\alpha=95\%$ and $\alpha=99\%$. The standard choices for the horizon are one day, ten days and one year. A typical statement is: \enquote{The one-day 99\% VaR is \$2 million.} It means that the horizon is one day, that the confidence level is 99\%, and that we expect to lose more than \$2 million on only 1\% of all days.
+
+There are two sign conventions. In the \emph{loss convention}, VaR is a positive number that represents a potential loss. In the \emph{return convention}, VaR is a negative number that represents a threshold for the return. We use the loss convention: $\VaR_\alpha(L)>0$ means a potential loss.
+
+\subsection{VaR in terms of returns}
+
+We can also work with the return $R_P$ instead of the loss $L=-R_P$. If the distribution function $F_R$ of the return is continuous and strictly increasing, then $\Prob(L\le x)=\Prob(R_P\ge-x)=1-F_R(-x)$. This equals $\alpha$ for $-x=F_R^{-1}(1-\alpha)$, and hence\corr{ch10-inverse}
+\begin{equation}\label{eq:ch10-var-return}
+  \VaR_\alpha(L)=-F_R^{-1}(1-\alpha).
+\end{equation}
+For $\alpha=95\%$, VaR is the 5th percentile of the return distribution with the sign reversed.
+
+The loss $L$ is a fraction of the value of the portfolio. For a portfolio with the value $V_0$, the \term{dollar VaR} is
+\begin{equation}\label{eq:ch10-dollar}
+  \VaR_\alpha^{\$}=V_0\,\VaR_\alpha(L).
+\end{equation}
+
+\subsection{Relationship to utility theory}
+
+VaR can be compared with the certainty equivalent of \cref{ch:utility}, which is defined by $u(\CE)=\E[u(W)]$. VaR is related but simpler. It ignores the curvature of the utility function and looks only at a quantile. The certainty equivalent captures the full risk aversion of an investor through $u$. VaR captures only the location of a point of the distribution. It is easier to compute, but it loses the information about preferences.
+
+Two investors with different utility functions have different certainty equivalents for the same lottery, but they obtain the same VaR. VaR is \emph{free of preferences}: it describes the distribution, and not the attitude of the investor towards risk.
+
+\section{Mathematical properties}\label{sec:ch10-properties}
+
+We now examine the formal properties of VaR and see where it falls short of a good risk measure. Three desirable properties hold.
+
+\begin{proposition}[Properties of VaR]\label{prop:ch10-properties}
+Let $L$, $L_1$ and $L_2$ be losses, and let $0<\alpha<1$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Positive homogeneity.} For every $\lambda>0$, $\VaR_\alpha(\lambda L)=\lambda\VaR_\alpha(L)$.
+  \item \emph{Translation invariance.} For every constant $c$, $\VaR_\alpha(L+c)=\VaR_\alpha(L)+c$.
+  \item \emph{Monotonicity.} If $L_1\le L_2$ almost surely, then $\VaR_\alpha(L_1)\le\VaR_\alpha(L_2)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+VaR is the infimum of the set $\{x:\Prob(L\le x)\ge\alpha\}$.\corr{ch10-proofs}
+
+(i) Since $\Prob(\lambda L\le\lambda x)=\Prob(L\le x)$, the number $\lambda x$ belongs to the set for $\lambda L$ if and only if $x$ belongs to the set for $L$. The infimum is therefore multiplied by $\lambda$.
+
+(ii) Since $\Prob(L+c\le x+c)=\Prob(L\le x)$, the set for $L+c$ is the set for $L$, shifted by $c$. The infimum is therefore shifted by $c$ as well.
+
+(iii) If $L_2\le x$, then $L_1\le x$ almost surely, so $\Prob(L_1\le x)\ge\Prob(L_2\le x)$ for every $x$. Every number in the set for $L_2$ thus belongs to the set for $L_1$, and the infimum of the larger set cannot be larger.
+\end{proof}
+
+Positive homogeneity says that doubling the size of a position doubles its VaR. This is intuitive and desirable. Translation invariance says that adding a certain loss $c$ increases VaR by exactly $c$. This is also intuitive. Monotonicity says that a portfolio with losses that are always smaller has a lower VaR. This is reasonable.
+
+\subsection{The lack of subadditivity}
+
+A fourth property would be \term{subadditivity}:
+\begin{equation}\label{eq:ch10-subadditivity}
+  \VaR_\alpha(L_1+L_2)\le\VaR_\alpha(L_1)+\VaR_\alpha(L_2).
+\end{equation}
+It says that combining two portfolios should not increase the total risk. This is the principle of diversification. The bad news is that VaR is \emph{not} subadditive in general.
+
+\begin{example}[VaR violates subadditivity]\label{ex:ch10-bonds}
+Consider two bonds, each with a value of \$100. Each of them defaults with a probability of 4\%, and the defaults are independent. If a bond defaults, it pays nothing, and the loss is \$100. Otherwise the loss is zero.
+
+\emph{One bond.} The loss $L_1$ satisfies $\Prob(L_1=0)=0.96$ and $\Prob(L_1=100)=0.04$. Since $\Prob(L_1\le0)=0.96>0.95$,
+\[
+  \VaR_{0.95}(L_1)=0 ,
+\]
+and the same holds for the loss $L_2$ on the other bond.
+
+\emph{Two bonds.} The total loss $L_1+L_2$ has the distribution
+\begin{align*}
+  \Prob(L_1+L_2=0)&=0.96^2=0.9216 ,\\
+  \Prob(L_1+L_2=100)&=2\times0.96\times0.04=0.0768 ,\\
+  \Prob(L_1+L_2=200)&=0.04^2=0.0016 .
+\end{align*}
+Since $\Prob(L_1+L_2\le0)=0.9216<0.95$, a VaR of zero is not enough. The next threshold satisfies $\Prob(L_1+L_2\le100)=0.9216+0.0768=0.9984>0.95$, so
+\[
+  \VaR_{0.95}(L_1+L_2)=100>0+0=\VaR_{0.95}(L_1)+\VaR_{0.95}(L_2).
+\]
+Subadditivity fails. An investor who puts \$200 into one of the bonds has a VaR of $2\times0=0$ by positive homogeneity. An investor who spreads the \$200 over both bonds has a VaR of \$100.\corr{ch10-bonds} Diversification \emph{increases} VaR. This is paradoxical, and it violates the principle of diversification.
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch10-bonds}
+  \caption{Distribution functions of the losses in \cref{ex:ch10-bonds}. VaR is the smallest loss at which the distribution function reaches the confidence level of 95\% (dashed line). For one bond this happens at zero, and for two bonds it happens at \$100.}
+  \label{fig:ch10-bonds}
+\end{figure}
+
+\subsection{Why subadditivity fails}
+
+The problem is that VaR ignores the tail beyond the quantile, as \cref{fig:ch10-bonds} shows. With one bond you lose nothing 96\% of the time.\corr{ch10-onebond} The probability of a loss is only 4\%, which is less than the tolerance of 5\%, so VaR does not see the possible loss at all. With two bonds you are more likely to lose something, because a single default is enough. The probability of a loss is now 7.84\%, which exceeds the tolerance, so VaR suddenly sees it. The worst case of two defaults is so rare that it does not matter at the level of 95\%.
+
+\begin{keyidea}
+VaR measures the probability of exceeding a threshold, but not the severity of the exceedance.
+\end{keyidea}
+
+This is why we need \emph{Expected Shortfall}, which captures the severity of the tail. We shall define it in \cref{sec:ch10-limits}.
+
+\subsection{When is VaR subadditive?}
+
+VaR is subadditive under specific conditions. We say that the vector $\bm R$ of the asset returns has an \term{elliptical distribution} with the location vector $\bmu$ and the dispersion matrix $\Sig$ if, for every vector $\w$, the return $\w\T\bm R$ has the same distribution as
+\[
+  \w\T\bmu+\sqrt{\w\T\Sig\,\w}\;Y ,
+\]
+where $Y$ is a random variable with a symmetric distribution that does not depend on $\w$. The most important example is the multivariate normal distribution, for which $Y$ is standard normal and $\Sig$ is the covariance matrix. The multivariate version of Student's $t$-distribution is another example.
+
+\begin{theorem}[Subadditivity for elliptical distributions]\label{thm:ch10-elliptical}
+Suppose that the returns have a joint elliptical distribution, and let $\alpha>\frac12$. Then VaR is subadditive: the losses $L_1=-\w_1\T\bm R$ and $L_2=-\w_2\T\bm R$ of any two portfolios satisfy \cref{eq:ch10-subadditivity}.
+\end{theorem}
+\begin{proof}
+Because $Y$ is symmetric, the loss $-\w\T\bm R$ has the same distribution as $-\w\T\bmu+\sqrt{\w\T\Sig\,\w}\;Y$. By \cref{prop:ch10-properties} its VaR is\corr{ch10-elliptical}
+\begin{equation}\label{eq:ch10-elliptical}
+  \VaR_\alpha(-\w\T\bm R)=-\w\T\bmu+z_\alpha\sqrt{\w\T\Sig\,\w} ,
+\end{equation}
+where $z_\alpha$ is the $\alpha$-quantile of $Y$. It is not negative, because $Y$ is symmetric and $\alpha>\frac12$. The triangle inequality for norms gives
+\[
+  \sqrt{(\w_1+\w_2)\T\Sig\,(\w_1+\w_2)}\le\sqrt{\w_1\T\Sig\,\w_1}+\sqrt{\w_2\T\Sig\,\w_2} .
+\]
+We multiply this inequality by $z_\alpha$ and subtract $(\w_1+\w_2)\T\bmu=\w_1\T\bmu+\w_2\T\bmu$ on both sides. The result is \cref{eq:ch10-subadditivity}.
+\end{proof}
+
+Subadditivity therefore holds for normal returns. But real returns are not normal, especially in the tails, and so VaR can violate subadditivity in realistic settings.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Properties of VaR.}
+  \label{tab:ch10-properties}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Property & Satisfied by VaR? & Implication\\
+    \midrule
+    Positive homogeneity & Yes & VaR scales correctly with the size of the position.\\
+    Translation invariance & Yes & Adding cash affects VaR correctly.\\
+    Monotonicity & Yes & Larger losses lead to a higher VaR.\\
+    Subadditivity & No & VaR may penalize diversification.\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:ch10-properties} summarizes the properties. The failure of subadditivity is a critical flaw. It means that VaR can discourage diversification, that it can lead to an incorrect aggregation of risks across the divisions of a firm, and that it can violate the principle that the whole is less risky than the sum of its parts. This motivated the development of \emph{coherent} risk measures. A risk measure is called \term[coherent risk measure]{coherent} if it satisfies all four properties \parencite{artzner1999}.
+
+\section{Computing VaR: three methods}\label{sec:ch10-methods}
+
+There are three main approaches to the computation of VaR.
+
+\begin{enumerate}[label=\arabic*.]
+  \item The \emph{parametric method}, also called the variance--covariance method, assumes that returns follow a known distribution, which is usually the normal distribution, and uses analytical formulas. It is fast, but it relies on assumptions about the distribution.
+  \item \emph{Historical simulation} uses the empirical distribution of past returns. It makes no assumption about the form of the distribution. It is simple, but it assumes that the past predicts the future.
+  \item \emph{Monte Carlo simulation} simulates returns from a specified model. It is flexible and accurate, but it is computationally intensive.
+\end{enumerate}
+
+We now look at each method in detail.
+
+\section{Parametric VaR with normal returns}\label{sec:ch10-parametric}
+
+Assume that the return on the portfolio is normally distributed, $R_P\sim\Nor(\mu,\sigma^2)$. Then the loss $L=-R_P$ is also normally distributed, $L\sim\Nor(-\mu,\sigma^2)$, and it can be written as $L=-\mu+\sigma Z$ with a standard normal random variable $Z$. By \cref{prop:ch10-properties} we obtain the following formula.
+
+\begin{proposition}[VaR for normal returns]\label{prop:ch10-normal}
+If $R_P\sim\Nor(\mu,\sigma^2)$, then
+\begin{equation}\label{eq:ch10-normal}
+  \VaR_\alpha=\sigma z_\alpha-\mu ,
+\end{equation}
+where $z_\alpha=\Phi^{-1}(\alpha)$ is the $\alpha$-quantile of the standard normal distribution and $\Phi$ is its distribution function.
+\end{proposition}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Quantiles of the standard normal distribution.}
+  \label{tab:ch10-normal}
+  \begin{tabular}{@{}ccl@{}}
+    \toprule
+    Confidence level $\alpha$ & $z_\alpha$ & Interpretation\\
+    \midrule
+    90\% & $1.282$ & exceeded 10\% of the time\\
+    95\% & $1.645$ & exceeded 5\% of the time\\
+    99\% & $2.326$ & exceeded 1\% of the time\\
+    99.5\% & $2.576$ & exceeded 0.5\% of the time\\
+    99.9\% & $3.090$ & exceeded 0.1\% of the time\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:ch10-normal} lists the quantiles that are used most often. They refer to the upper tail of the standard normal distribution. For the lower tail, which is relevant for returns, we use $z_{1-\alpha}=-z_\alpha$.
+
+For short horizons the mean $\mu$ is often small relative to $\sigma z_\alpha$, and then $\VaR_\alpha\approx\sigma z_\alpha$. The dollar VaR is
+\begin{equation}\label{eq:ch10-normal-dollar}
+  \VaR_\alpha^{\$}=V_0\,(\sigma z_\alpha-\mu)\approx V_0\,\sigma z_\alpha .
+\end{equation}
+The approximation on the right is the form that is most commonly used in practice.
+
+\begin{example}[VaR of a single asset]\label{ex:ch10-single}
+A portfolio with the value $V_0=\$1{,}000{,}000$ is invested in the shares of a single company. The expected daily return is $\mu=0.05\%$, which is roughly 12.6\% per year,\corr{ch10-annual} and the daily volatility is $\sigma=2\%$. The one-day 95\% VaR is
+\[
+  \VaR_{0.95}=\sigma z_{0.95}-\mu=0.02\times1.645-0.0005=0.0329-0.0005=0.0324=3.24\% ,
+\]
+and the dollar VaR is $\VaR_{0.95}^{\$}=\$1{,}000{,}000\times0.0324=\$32{,}400$. We expect to lose more than \$32{,}400 on 5\% of all days, which is roughly one day per month.
+\end{example}
+
+\begin{example}[VaR of a portfolio of two assets]\label{ex:ch10-two}
+A portfolio with the value $V_0=\$5{,}000{,}000$ consists of two assets. Asset~1 has the weight $w_1=60\%$ and the annual volatility $\sigma_1=15\%$. Asset~2 has the weight $w_2=40\%$ and the annual volatility $\sigma_2=25\%$. The correlation is $\rho_{12}=0.4$, and the expected annual return on the portfolio is $\mu_P=8\%$. We compute the 99\% VaR for a horizon of one year.
+
+\emph{Step 1: variance of the portfolio.} By \cref{eq:ch5-two-variance},\corr{ch10-twoasset}
+\begin{align*}
+  \sigma_P^2&=w_1^2\sigma_1^2+w_2^2\sigma_2^2+2w_1w_2\rho_{12}\sigma_1\sigma_2\\
+  &=0.6^2\times0.15^2+0.4^2\times0.25^2+2\times0.6\times0.4\times0.4\times0.15\times0.25\\
+  &=0.0081+0.0100+0.0072=0.0253 ,
+\end{align*}
+and hence $\sigma_P=\sqrt{0.0253}=15.91\%$.
+
+\emph{Step 2: VaR.} \Cref{eq:ch10-normal} gives
+\[
+  \VaR_{0.99}=\sigma_Pz_{0.99}-\mu_P=0.1591\times2.326-0.08=0.370-0.08=0.290=29.0\% .
+\]
+
+\emph{Step 3: dollar VaR.} We obtain $\VaR_{0.99}^{\$}=\$5{,}000{,}000\times0.290=\$1{,}450{,}000$.
+
+With a confidence of 99\%, the loss over one year will not exceed \$1.45 million. Equivalently, we expect to lose more than \$1.45 million in one out of 100 years.
+\end{example}
+
+\subsection{Time scaling}
+
+A common but imperfect approximation says that VaR scales with the square root of time. Suppose that the returns of $T$ successive periods are independent and normally distributed with mean zero and variance $\sigma^2$. The return over all $T$ periods then has the variance $T\sigma^2$, and hence\corr{ch10-scaling}
+\begin{equation}\label{eq:ch10-scaling}
+  \VaR_\alpha(T)=\sqrt T\;\VaR_\alpha(1).
+\end{equation}
+This is the \term{square-root-of-time rule}. The ten-day VaR, for example, is $\sqrt{10}\approx3.16$ times the one-day VaR. If the mean is $\mu\ne0$, the exact formula is $\VaR_\alpha(T)=\sqrt T\,\sigma z_\alpha-T\mu$, and the rule is only an approximation.
+
+The rule assumes that returns are independent and identically distributed, that they are normal, that there is no autocorrelation, and that the volatility does not vary over time. It is approximate, and it breaks down for distributions that are not normal, especially if they have fat tails, for portfolios with options, whose payoffs are nonlinear, and for assets with mean-reverting prices. A better approach is to compute VaR directly for the desired horizon with the full model.
+
+\subsection{The general formula for portfolios}
+
+Consider a portfolio with the weights $\w\in\R^n$, the vector $\bmu$ of expected returns and the covariance matrix $\Sig$. Its volatility is $\sigma_P=\sqrt{\w\T\Sig\,\w}$, and its VaR is
+\begin{equation}\label{eq:ch10-portfolio}
+  \VaR_\alpha=z_\alpha\,\sigma_P-\w\T\bmu .
+\end{equation}
+
+\begin{definition}[Marginal and component VaR]\label{def:ch10-component}
+The \term{marginal VaR} of asset $i$ is the derivative of VaR with respect to its weight,
+\begin{equation}\label{eq:ch10-marginal}
+  \frac{\partial\VaR_\alpha}{\partial w_i}=z_\alpha\frac{(\Sig\,\w)_i}{\sigma_P}-\mu_i .
+\end{equation}
+The \term{component VaR} of asset $i$ is\corr{ch10-component}
+\begin{equation}\label{eq:ch10-component}
+  C_i=w_i\,\frac{\partial\VaR_\alpha}{\partial w_i} .
+\end{equation}
+\end{definition}
+
+The marginal VaR measures how VaR changes if we increase the allocation to asset $i$. The component VaR measures how much of the total VaR is attributable to asset $i$. The component VaRs of all assets add up to the total VaR:
+\[
+  \sum_{i=1}^nC_i=z_\alpha\frac{\w\T\Sig\,\w}{\sigma_P}-\w\T\bmu=z_\alpha\,\sigma_P-\w\T\bmu=\VaR_\alpha .
+\]
+This decomposition is useful for the attribution of risk and for the management of portfolios.
+
+\section{Historical simulation}\label{sec:ch10-historical}
+
+\term[historical simulation]{Historical simulation} uses the empirical distribution of past returns to estimate VaR. It assumes that the past is representative of the future, but it makes no assumption about the form of the distribution. It is a \emph{non-parametric} method.
+
+The algorithm has four steps.
+\begin{enumerate}[label=\arabic*.]
+  \item Collect the historical returns $r_1,r_2,\dots,r_T$, for example the daily returns of the past 250 days.
+  \item Convert them into losses $\ell_t=-r_t$ for $t=1,\dots,T$.
+  \item Sort the losses in ascending order, $\ell_{(1)}\le\ell_{(2)}\le\dots\le\ell_{(T)}$.
+  \item Take the empirical $\alpha$-quantile as the estimate,
+  \begin{equation}\label{eq:ch10-historical}
+    \VaR_\alpha=\ell_{(\lceil\alpha T\rceil)} ,
+  \end{equation}
+  where $\lceil x\rceil$ denotes $x$ rounded up to the nearest integer.
+\end{enumerate}
+
+For a 95\% VaR with $T=250$ days, $\lceil0.95\times250\rceil=\lceil237.5\rceil=238$. The estimate is the 238th smallest of the 250 losses, which is the 13th largest.\corr{ch10-rank}
+
+\begin{example}[Historical simulation]\label{ex:ch10-historical}
+Suppose that we have 100 daily returns on a portfolio with the value $V_0=\$2{,}000{,}000$. \Cref{tab:ch10-worst} shows the ten worst returns.
+
+For the 95\% VaR we need the loss $\ell_{(95)}$, the 95th smallest of the 100 losses. Five losses are larger, so it is the sixth largest, and\corr{ch10-historical}
+\[
+  \VaR_{0.95}=3.2\% .
+\]
+For the 99\% VaR we need the loss $\ell_{(99)}$. Only one loss is larger, so it is the second largest, and
+\[
+  \VaR_{0.99}=4.8\% .
+\]
+The dollar values are $\VaR_{0.95}^{\$}=\$2{,}000{,}000\times0.032=\$64{,}000$ and $\VaR_{0.99}^{\$}=\$2{,}000{,}000\times0.048=\$96{,}000$.
+\end{example}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The ten worst of 100 daily returns in \cref{ex:ch10-historical}.}
+  \label{tab:ch10-worst}
+  \begin{tabular}{@{}l*{10}{c}@{}}
+    \toprule
+    Rank & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\
+    \midrule
+    Return (\%) & $-5.2$ & $-4.8$ & $-4.1$ & $-3.7$ & $-3.5$ & $-3.2$ & $-2.9$ & $-2.7$ & $-2.5$ & $-2.3$\\
+    Loss (\%) & $5.2$ & $4.8$ & $4.1$ & $3.7$ & $3.5$ & $3.2$ & $2.9$ & $2.7$ & $2.5$ & $2.3$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Advantages and disadvantages}
+
+Historical simulation has four advantages. It makes no assumption about the distribution and therefore works for any distribution of returns. It captures fat tails, because extreme events in the historical data are reflected in VaR. It is simple to implement: just sort the losses and pick the quantile. And it captures the empirical correlations, so there is no need to estimate a covariance matrix.
+
+It also has five disadvantages.
+\begin{enumerate}[label=\arabic*.]
+  \item The past is not the future. Historical returns may not represent future risks.
+  \item The data are limited. With only $T$ observations we cannot estimate quantiles whose tail probability is smaller than $1/T$. With 250 days of data, for example, we cannot estimate a 99.9\% VaR reliably.
+  \item The estimate jumps. Adding or removing one extreme observation changes VaR discontinuously.
+  \item Current conditions are ignored, because all historical periods are treated equally.
+  \item There are \term[ghost effect]{ghost effects}. An extreme event that happened a year ago still affects VaR today and then suddenly drops out of the sample.
+\end{enumerate}
+
+Two refinements address some of these problems. \emph{Weighted historical simulation} gives more weight to recent observations. \emph{Filtered historical simulation} adjusts the returns for a volatility that varies over time, which is usually described by a model of the GARCH type (generalized autoregressive conditional heteroskedasticity).
+
+\section{Monte Carlo simulation}\label{sec:ch10-montecarlo}
+
+\term[Monte Carlo simulation]{Monte Carlo simulation} generates many possible portfolio returns from a specified model and then computes VaR from the simulated distribution. The algorithm has five steps.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Specify a model for the dynamics of the returns, for example geometric Brownian motion, a GARCH model or a jump-diffusion model.
+  \item Estimate the parameters of the model from historical data.
+  \item Simulate $N$ paths over the horizon $T$, and record the return $r_i$ on the portfolio along each path $i=1,\dots,N$.
+  \item Compute the losses $\ell_i=-r_i$.
+  \item Sort the losses, and take the quantile as in historical simulation.
+\end{enumerate}
+
+A typical choice is $N=10{,}000$ to $N=100{,}000$ simulations.
+
+\begin{example}[Geometric Brownian motion]\label{ex:ch10-gbm}
+Suppose that the value $S_t$ of the portfolio follows a \term{geometric Brownian motion},
+\begin{equation}\label{eq:ch10-gbm}
+  \dd S_t=\mu S_t\,\dd t+\sigma S_t\,\dd W_t .
+\end{equation}
+Here $\mu$ is the expected return per year, $\sigma$ is the volatility per year, and $W_t$ is a \term{Brownian motion}, a random process whose increments $W_{t+\Delta t}-W_t$ are independent of the past and normally distributed with mean zero and variance $\Delta t$. Over a small time step $\Delta t$, the return is approximately
+\[
+  r\approx\mu\,\Delta t+\sigma\sqrt{\Delta t}\,Z,\qquad Z\sim\Nor(0,1).
+\]
+
+For $\mu=0.08$, $\sigma=0.2$ and a horizon of one trading day, $\Delta t=1/252$, we simulate $N=10{,}000$ returns
+\[
+  r_i=0.08\times\frac1{252}+0.2\times\sqrt{\frac1{252}}\times Z_i,\qquad Z_i\sim\Nor(0,1),
+\]
+with independent $Z_1,\dots,Z_N$. We convert them into losses $\ell_i=-r_i$ and sort the losses, $\ell_{(1)}\le\dots\le\ell_{(10{,}000)}$. The 95\% VaR is $\ell_{(9{,}500)}$.
+
+The result is approximately the same as that of the parametric method, because we have assumed normal returns. Monte Carlo simulation shows its strength when the model is not normal or when the portfolio contains options.
+\end{example}
+
+\subsection{Fat tails}
+
+Empirical returns often have heavier tails than the normal distribution, which means that extreme events are more frequent. A popular model for this is \term[Student's t-distribution@Student's $t$-distribution]{Student's $t$-distribution} with $\nu$ \term{degrees of freedom}. We write
+\begin{equation}\label{eq:ch10-t}
+  r=\mu+\sigma Z,\qquad Z\sim t_\nu .
+\end{equation}
+The tails of $t_\nu$ are fatter than those of the normal distribution for every $\nu<\infty$, and for $\nu\to\infty$ the distribution converges to the standard normal distribution. Typical values for financial returns are $\nu=4$ to $\nu=10$. For the simulation we draw $Z_i\sim t_\nu$, compute the returns $r_i=\mu+\sigma Z_i$ and proceed as before.
+
+\begin{example}[Normal and fat tails]\label{ex:ch10-t}
+Let $\mu=0$ and $\sigma=2\%$ for daily returns. With the normal distribution,
+\[
+  \VaR_{0.99}=2\%\times2.326=4.65\% .
+\]
+The 99\% quantile of the $t$-distribution with $\nu=5$ degrees of freedom is about $3.36$, so
+\[
+  \VaR_{0.99}\approx2\%\times3.36=6.72\% .
+\]
+Fat tails increase VaR by about 45\% in this example.
+\end{example}
+
+The parameter $\sigma$ in \cref{eq:ch10-t} is a scale parameter and not the standard deviation, because $t_\nu$ has the variance $\nu/(\nu-2)$ for $\nu>2$.\corr{ch10-tscale} In \cref{ex:ch10-t} the standard deviation of the return is $2\%\times\sqrt{5/3}=2.58\%$, so a part of the increase is due to a higher volatility. If we choose the scale parameter so that the standard deviation is 2\% in both models, the 99\% VaR of the $t$-distribution is $5.21\%$, which is 12\% higher than that of the normal distribution. \Cref{fig:ch10-tails} shows the comparison for all confidence levels. Fat tails matter far out in the tail. At the level of 95\% the VaR of the $t$-distribution with the same standard deviation is even 5\% smaller.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch10-tails}
+  \caption{Normal distribution and $t$-distribution with $\nu=5$ degrees of freedom. Left: densities of daily losses with the same standard deviation of 2\%. Right: VaR as a function of the confidence level, for the normal distribution with $\sigma=2\%$, for the $t$-distribution with the scale parameter 2\%, and for the $t$-distribution with the standard deviation 2\%.}
+  \label{fig:ch10-tails}
+\end{figure}
+
+\subsection{Advantages and disadvantages}
+
+Monte Carlo simulation has several advantages. It is flexible and can include complex dynamics such as jumps, stochastic volatility and changes of regime. It handles nonlinear payoffs and therefore works for portfolios with options and other derivatives. It captures path dependence, for example in barrier options and Asian options. It can simulate specific scenarios for stress tests. And with enough simulations it can estimate any quantile.
+
+It also has disadvantages. It is computationally intensive, because it requires thousands of simulations. It is subject to model risk, because the results depend on the chosen model. Its parameters must be calibrated carefully. Unlike parametric VaR it has no solution in closed form. And its accuracy depends on the number of simulations.
+
+A rule of thumb says that at least about $N=100/(1-\alpha)$ simulations are needed for a reasonable estimate of the $\alpha$-quantile. This gives $N\ge2{,}000$ for a 95\% VaR, $N\ge10{,}000$ for a 99\% VaR and $N\ge100{,}000$ for a 99.9\% VaR.
+
+\subsection{Comparison of the three methods}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Comparison of the three methods for the computation of VaR.}
+  \label{tab:ch10-methods}
+  \begin{tabularx}{\textwidth}{@{}lllL@{}}
+    \toprule
+    Method & Assumption & Advantage & Best use\\
+    \midrule
+    Parametric & Returns are normal. & Fast and analytical & Simple portfolios and stable markets\\
+    Historical & The past is like the future. & No model needed & Concerns about model risk\\
+    Monte Carlo & The model is correct. & Very flexible & Complex portfolios, options and stress tests\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\Cref{tab:ch10-methods} compares the three methods. The practical advice is as follows. Start with parametric VaR, which gives a quick estimate and is a useful baseline. Check it with historical VaR to see whether the assumption of normality is reasonable. Use Monte Carlo simulation for options and other nonlinear payoffs, for distributions with fat tails or skewness, and for portfolios with complex risk factors. Finally, report several estimates of VaR and compare them in order to assess the uncertainty about the model. In practice, sophisticated institutions use all three methods and compare the results.
+
+\section{Limitations and critique}\label{sec:ch10-limits}
+
+VaR is the most widely used risk measure, but it has serious limitations. We discuss six of them.
+
+\subsection{VaR ignores the severity of the tail}
+
+VaR tells us the threshold, but not what happens beyond it. Suppose that two portfolios have the same 99\% VaR of \$1 million. Beyond this threshold, the losses of portfolio A are \$1.1 million, whereas those of portfolio B can reach \$100 million. VaR treats the two portfolios identically, but portfolio B is far riskier. The solution is to average the losses beyond VaR.
+
+\begin{definition}[Expected Shortfall]\label{def:ch10-es}
+The \term{Expected Shortfall} (ES) at the confidence level $\alpha$ is the average of VaR over all confidence levels above $\alpha$:\corr{ch10-es}
+\begin{equation}\label{eq:ch10-es}
+  \operatorname{ES}_\alpha(L)=\frac1{1-\alpha}\int_\alpha^1\VaR_s(L)\,\dd s .
+\end{equation}
+For a continuous distribution this is the expected loss in the cases in which VaR is reached or exceeded, $\operatorname{ES}_\alpha(L)=\E\bigl[L\mid L\ge\VaR_\alpha(L)\bigr]$.
+\end{definition}
+
+\subsection{VaR is not subadditive}
+
+As we have seen, VaR can discourage diversification. This has consequences in practice. A bank with several divisions computes VaR for each of them, and the consolidated VaR of the bank may exceed the sum of the VaRs of its divisions.\corr{ch10-consolidated} Limits for the divisions then do not limit the risk of the bank, and this creates perverse incentives. The Basel~III rules have moved towards Expected Shortfall, mainly because VaR does not capture the risk in the tail.\corr{ch10-basel3} Expected Shortfall is also subadditive.
+
+\subsection{VaR is sensitive to assumptions about the distribution}
+
+Parametric VaR assumes normality. But real returns have fat tails, with more extreme events than the normal distribution predicts. They are skewed, and their volatility changes over time. During the financial crisis of 2008, many banks exceeded their 99\% daily VaR far more often than their models allowed.\corr{ch10-breaches} If VaR were correct, this should happen once in 100 days, or two to three times per year. Parametric VaR can severely underestimate risk during crises.
+
+\subsection{VaR is procyclical}
+
+VaR is \term[procyclicality]{procyclical}, which means that it amplifies the cycles of the market. The mechanism works as follows.
+
+\begin{enumerate}[label=\arabic*.]
+  \item In calm markets the historical volatility is low. VaR is therefore low, and traders take more risk.
+  \item A shock hits the market. Volatility jumps, and VaR increases dramatically.
+  \item Traders must reduce their positions in order to stay within their VaR limits. This is forced deleveraging.
+  \item These \term[fire sale]{fire sales} push prices down and increase volatility further.
+  \item A feedback loop starts: higher volatility leads to a higher VaR, and a higher VaR leads to more sales.
+\end{enumerate}
+
+This happened in 1998 in the crisis of the hedge fund Long-Term Capital Management, in the financial crisis of 2007--2008, and in the COVID-19 sell-off of March 2020. Risk management that is based on VaR can destabilize markets under stress.
+
+\subsection{Model risk}
+
+All methods for the computation of VaR rely on models or assumptions. The parametric method assumes normal returns, historical simulation assumes that the past predicts the future, and Monte Carlo simulation assumes that the specified model is correct. \term[model risk]{Model risk} is the risk that the model is wrong.
+
+In August 2007, quantitative equity funds of Goldman Sachs lost money on several days that were, according to their models, events of 25 standard deviations. Such an event should happen once in $10^{135}$ years \parencite{dowd2008}. The models were wrong.
+
+Model risk can be mitigated in three ways. We can use several models and compare them, we can run stress tests that go beyond VaR, and we can supplement VaR with the analysis of scenarios.
+
+\subsection{Gaming and manipulation}
+
+VaR can be manipulated in four ways.
+
+\begin{enumerate}[label=\arabic*.]
+  \item One can choose a favourable model, namely the method that gives the lowest VaR.
+  \item One can sell options that are far out of the money. This collects a premium and increases VaR only slightly, but it adds extreme tail risk.
+  \item One can use longer horizons. The ten-day VaR is only $\sqrt{10}$ times the one-day VaR and not ten times, so the risk per day looks smaller.
+  \item One can select the data and pick historical periods with low volatility.
+\end{enumerate}
+
+Banks may also engage in \term{regulatory arbitrage}: they optimize their portfolios to minimize the regulatory capital, which is based on VaR, and not to minimize the actual risk. As a consequence, VaR can create a false sense of security.
+
+\subsection{VaR and the financial crisis of 2008}
+
+Before the crisis, banks relied heavily on VaR for their risk management, and their models showed acceptable levels of risk. Mortgage-backed securities and collateralized debt obligations (CDOs) had a low VaR, because they had high credit ratings. During the crisis VaR was exceeded repeatedly, historical correlations broke down, and tail events occurred far more frequently than the models had predicted.
+
+After the crisis a consensus emerged. VaR is necessary but not sufficient. It must be supplemented with stress tests, with the analysis of scenarios, with Expected Shortfall and with a qualitative assessment of risks. The fund manager David Einhorn compared VaR to \enquote{an airbag that works all the time, except when you have a car accident} \parencite{einhorn2008}.\corr{ch10-airbag}
+
+\subsection{Why VaR persists}
+
+Why does VaR remain the standard of the industry? It is simple, because one number summarizes the risk. It is easy to communicate to managers and regulators without technical training. It is standardized and comparable across institutions. It has been accepted and required by the Basel accords. And there is historical momentum, because infrastructure and systems have been built around it.
+
+In modern practice VaR is one tool among many. Good risk managers supplement it with Expected Shortfall, run regular stress tests and maintain adequate capital buffers. They do not optimize their portfolios to minimize VaR; they optimize for the actual risk.
+
+\begin{keyidea}
+VaR is a useful measure of risk, but a dangerous strategy for risk management.
+\end{keyidea}
+
+\section{Summary}\label{sec:ch10-summary}
+
+VaR is a measure of risk that is based on a quantile. $\VaR_\alpha$ is the worst loss that is not exceeded with probability $\alpha$, where $\alpha$ is typically 95\% or 99\%. It focuses exclusively on downside risk.
+
+There are three methods to compute VaR. The parametric method is fast but assumes normal returns. Historical simulation is non-parametric and simple. Monte Carlo simulation is flexible and can handle complex models. For normal returns with a small mean, the parametric formula is
+\[
+  \VaR_\alpha=\sigma z_\alpha-\mu\approx\sigma z_\alpha .
+\]
+
+VaR satisfies some desirable properties. It is positively homogeneous, so it scales correctly. It is translation invariant, so it treats cash correctly. It is monotone, so larger losses lead to a higher VaR. But it is not subadditive, and therefore it is not a coherent risk measure.
+
+VaR has critical limitations. It ignores the severity of the tail beyond the threshold, it may penalize diversification, it is sensitive to assumptions about the distribution, and it is procyclical, so it amplifies stress in the markets. Despite these flaws VaR remains widely used, because it is simple to communicate, has a firm place in regulation, and is useful as one tool among many.
+
+Best practice follows from these points. Do not rely on VaR alone. Supplement it with stress tests and scenario analysis, use Expected Shortfall for the risk in the tail, backtest VaR regularly, and be aware of the limitations of the model.
+
+\begin{keyidea}
+VaR answers the question \enquote{How much can I lose?}, but not the question \enquote{How bad can it get beyond that point?}
+\end{keyidea}
+
+Regulators learned the hard way that VaR is not enough. The natural next step is the theory of coherent risk measures, with Expected Shortfall and the axiomatic foundations of the measurement of risk.\corr{ch10-next}
+
+\section{Exercises}\label{sec:ch10-exercises}
+
+\begin{exercise}[Parametric VaR]\label{exr:ch10-one}
+A portfolio has the expected annual return $\mu=10\%$, the annual volatility $\sigma=25\%$ and the current value $V_0=\$10{,}000{,}000$. Assume that returns are normally distributed.
+\begin{enumerate}
+  \item Calculate the one-year 95\% VaR.
+  \item Calculate the one-year 99\% VaR.
+  \item Calculate the one-day 95\% VaR. Assume that a year has 252 trading days.
+  \item Interpret each result in plain English.
+  \item Which assumptions are critical for these calculations?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[VaR and correlation]\label{exr:ch10-two}
+A portfolio with the value $V_0=\$5{,}000{,}000$ consists of two assets. Asset A has the weight $w_A=70\%$ and the annual volatility $\sigma_A=20\%$. Asset B has the weight $w_B=30\%$ and the annual volatility $\sigma_B=35\%$. The correlation is $\rho=0.3$. Neglect the expected returns.\corr{ch10-extwo}
+\begin{enumerate}
+  \item Calculate the volatility $\sigma_P$ of the portfolio.
+  \item Calculate the one-year 99\% VaR.
+  \item Calculate the VaR again for $\rho=0$, that is, for uncorrelated assets.
+  \item Calculate the VaR again for $\rho=1$, that is, for perfectly correlated assets.
+  \item Discuss how the correlation affects VaR.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Historical simulation]\label{exr:ch10-three}
+You have the following 20 daily returns, in per cent:
+\[
+  \begin{array}{*{10}{r}}
+  1.2 & 0.8 & -0.5 & 2.1 & -1.3 & 0.3 & -2.8 & 1.5 & 0.7 & -0.9\\
+  1.8 & -1.7 & 0.4 & -3.5 & 2.3 & -0.6 & 1.1 & -2.1 & 0.9 & -1.0
+  \end{array}
+\]
+\begin{enumerate}
+  \item Sort the returns from the worst to the best.
+  \item Identify the 95\% VaR, that is, the loss that is exceeded 5\% of the time.\corr{ch10-exthree}
+  \item Identify the 90\% VaR.
+  \item What is the dollar 95\% VaR for a portfolio with a value of \$1{,}000{,}000?
+  \item What are the main limitations of using only 20 observations?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Time scaling]\label{exr:ch10-four}
+A portfolio has a one-day 95\% VaR of \$50{,}000.
+\begin{enumerate}
+  \item Estimate the ten-day 95\% VaR with the square-root-of-time rule.
+  \item Estimate the 95\% VaR for one month, that is, for 21 trading days.
+  \item Estimate the 95\% VaR for one year, that is, for 252 trading days.
+  \item Which assumptions are required for this scaling to be valid?
+  \item Give two examples in which the scaling would fail.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Failure of subadditivity]\label{exr:ch10-five}
+Consider two independent lotteries A and B. Each of them leads to a loss of \$100 with a probability of 3\% and to no loss otherwise.
+\begin{enumerate}
+  \item Calculate $\VaR_{0.95}(A)$ and $\VaR_{0.95}(B)$.
+  \item Calculate the distribution of the losses for the combined position $A+B$.
+  \item Calculate $\VaR_{0.95}(A+B)$.
+  \item Show that $\VaR_{0.95}(A+B)>\VaR_{0.95}(A)+\VaR_{0.95}(B)$.
+  \item Explain intuitively why VaR increases with diversification in this case.
+  \item How would Expected Shortfall treat this example?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[VaR with fat tails]\label{exr:ch10-six}
+The daily returns on a portfolio are described by \cref{eq:ch10-t} with the mean $\mu=0.05\%$, the scale parameter $\sigma=1.5\%$ and $\nu=5$ degrees of freedom.\corr{ch10-exsix} The 99th percentile of $t_5$ is approximately $3.36$.
+\begin{enumerate}
+  \item Calculate the 99\% VaR under the assumption that the returns are normally distributed with mean $\mu$ and standard deviation $\sigma$.
+  \item Calculate the 99\% VaR with the $t$-distribution.
+  \item What is the difference between the two estimates in per cent?
+  \item Explain why fat tails increase VaR.
+  \item What does this imply about a VaR that is based on historical data without periods of crisis?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Backtesting]\label{exr:ch10-seven}
+You have computed a daily 95\% VaR for a portfolio. Over the past 250 trading days, the losses of the portfolio exceeded the VaR on 20 days.
+\begin{enumerate}
+  \item What is the empirical rate of exceedances?
+  \item If VaR is specified correctly, it is exceeded 5\% of the time. Construct a binomial test of this null hypothesis. Are 20 exceedances in 250 days significantly different from 5\%?
+  \item The $p$-value of the one-sided test is approximately $0.027$.\corr{ch10-exseven} What do you conclude?
+  \item List three possible explanations for this result.
+  \item What should the risk manager do?
+\end{enumerate}
+\emph{Hint.} Under the null hypothesis, the number of exceedances has a binomial distribution with $n=250$ and $p=0.05$.
+\end{exercise}
+
+\begin{exercise}[VaR and options]\label{exr:ch10-eight}
+A portfolio consists of a long position in a share with $S_0=\$100$ and $\sigma=30\%$, and of a short position in a put option on this share with the strike $K=\$95$ and the maturity $T=1$ year.
+\begin{enumerate}
+  \item Explain why a parametric VaR that assumes linear returns will underestimate the risk of this portfolio.
+  \item Sketch the distribution of the profit and loss. Is it symmetric?
+  \item Would historical simulation work well if the historical data do not include large falls of the market?
+  \item Which method (parametric, historical or Monte Carlo) is most appropriate here, and why?
+  \item Describe how you would implement a Monte Carlo VaR for this portfolio.
+\end{enumerate}
+\end{exercise}

@@ -1,0 +1,35 @@
+% Title page. The drawing shows a binomial tree whose final distribution approaches the normal distribution (Chapter 13).
+\thispagestyle{plain}%
+\pdfbookmark[0]{Title page}{titlepage}%
+\begingroup
+\centering\sffamily
+\vspace*{14mm}
+{\color{navy}\fontsize{36}{44}\selectfont\bfseries Mathematics for Finance\par}
+\vspace{7mm}
+{\color{navy!50}\rule{70mm}{0.8pt}\par}
+\vspace{7mm}
+{\Large\color{slate}Foundations \textperiodcentered\ Portfolio Theory \textperiodcentered\ Futures and Options\par}
+\vspace{16mm}
+\begin{tikzpicture}[x=9.6mm,y=4.6mm]
+  \def\N{9}
+  \foreach \i in {0,...,8}{\foreach \j in {0,...,\i}{%
+    \pgfmathsetmacro{\o}{0.14+0.62*exp(-((2*\j-\i)^2)/(3.2*(\i+1)))}
+    \draw[navy,opacity=\o,line width=.5pt] (\i,2*\j-\i) -- (\i+1,2*\j-\i+1) (\i,2*\j-\i) -- (\i+1,2*\j-\i-1);}}
+  \draw[ochre,line width=1.5pt,line join=round] (0,0) -- (1,1) -- (2,2) -- (3,1) -- (4,2) -- (5,1) -- (6,0) -- (7,1) -- (8,2) -- (9,3);
+  \foreach \i in {0,...,9}{\foreach \j in {0,...,\i}{%
+    \pgfmathsetmacro{\o}{0.30+0.70*exp(-((2*\j-\i)^2)/(3.2*(\i+1)))}
+    \fill[white] (\i,2*\j-\i) circle[radius=1.5pt]; \fill[navy,opacity=\o] (\i,2*\j-\i) circle[radius=1.5pt];}}
+  \fill[ochre] (9,3) circle[radius=2.2pt];
+  \foreach \c [count=\k from 0] in {1,9,36,84,126,126,84,36,9,1}{%
+    \fill[navy!38] (9.45,2*\k-9-.62) rectangle ++(\c/126*2.5,1.24);}
+  \draw[brick,line width=1.1pt] plot[domain=-10.4:10.4,samples=120,variable=\y] ({9.45+2.56*exp(-\y*\y/18)},\y);
+\end{tikzpicture}\par
+\vspace{16mm}
+{\fontsize{22}{28}\selectfont\color{navy}Sukrit Mittal\par}
+\vfill
+{\normalsize\color{slate}Book edition adapted from the open course text\\[2pt]
+Lecture notes for the open elective course OC6.303 at IIIT Hyderabad\\[2pt]
+December 2026\par}
+\vspace*{4mm}
+\endgroup
+\clearpage

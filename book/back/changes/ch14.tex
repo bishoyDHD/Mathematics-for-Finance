@@ -1,0 +1,13 @@
+\subsection*{\Cref{ch:engineering}}
+\begin{changes}
+\chg{ch14-notation}{Clarification}{The source writes $\Delta S$ both for a change of the share price and for delta times the share price. In this edition changes are written $\delta S$.}
+\chg{ch14-pde}{Clarification}{The source says without a calculation that the Black--Scholes price of a call satisfies the equation, and that so does every closed-form option price met so far. The calculation and a reference for the rigorous derivation have been added, and the statement has been limited to the Black--Scholes prices. The binomial formula of \cref{sec:ch13-crr}, for example, is a closed form that does not satisfy the equation.}
+\chg{ch14-table}{Correction}{The deltas in the table of the source do not belong to the stated parameters. In week~0, for example, the delta is $0.586$ and not $0.522$. All columns except the share prices have been recomputed.}
+\chg{ch14-cost}{Correction}{The source says that the Black--Scholes price assumes \enquote{zero hedging cost}. It assumes that there are no transaction costs; the cost of replication itself is the price.}
+\chg{ch14-simulation}{Clarification}{The simulation and its chart have been added. The source describes the effect only in words.}
+\chg{ch14-gamma-theta}{Correction}{The source uses $\varphi(d_1)=0.3970$ and obtains $0.0318$, $-12.34$, $-15.9$, $6{,}170$ and \$199. The correct density is $0.3937$, and all later numbers have been adjusted. The conclusion is the same. The chart has been added.}
+\chg{ch14-dgv}{Clarification}{The source sets up the system but does not solve it.}
+\chg{ch14-forward}{Correction}{The source says that the gain and the loss of a long forward are unbounded in both directions. The loss is at most $K$.}
+\chg{ch14-straddle}{Correction}{The table in the source gives $2\Theta$ for the straddle. The thetas of the call and the put are different, so the total is $\Theta_C+\Theta_P$.}
+\chg{ch14-exercise}{Correction}{The source asks the reader to verify that $\Theta\approx-\tfrac12\sigma^2S^2\,\Gamma$ holds approximately. With the given numbers the right-hand side is $-4.5$, which is not close to $-15$. The task has been reworded.}
+\end{changes}

@@ -1,0 +1,19 @@
+\subsection*{\Cref{ch:options}}
+\begin{changes}
+\chg{ch12-forward-risk}{Correction}{The source says that both sides of a forward bear unlimited risk. The loss of the long party is bounded by the delivery price; only the loss of the short party is unlimited.}
+\chg{ch12-assumptions}{Clarification}{The source does not state these assumptions. The condition $r\ge0$ is needed for several results, for example for $C=c$.}
+\chg{ch12-profit}{Clarification}{The source does not mention that the interest on the premium is ignored in the profit diagrams.}
+\chg{ch12-threshold}{Correction}{The source says that the right has no value below the breakeven price. Between $K$ and $K+c$ the call still has a positive payoff; only the net result is a loss.}
+\chg{ch12-figure-put}{Correction}{The chart of the put in the source subtracts the discounted intrinsic value $\max(K\ee^{-rT}-S_0,\,0)$, for which the time value is never negative, although its title and caption speak of a negative time value. The chart has been redrawn with the intrinsic value $\max(K-S_0,\,0)$ of the definition.}
+\chg{ch12-lower-proof}{Correction}{The source says that both portfolios are worth $\max(S_T,K)$ at maturity. Portfolio~A is worth more, because its cash has grown to $K\ee^{rT}$. The conclusion is the same.}
+\chg{ch12-strict}{Correction}{The source leaves out the condition $S_0>K\ee^{-rT}$. Otherwise both sides are zero.}
+\chg{ch12-dividend}{Correction}{The source says that the drop on the ex-dividend date does not affect the option holder. It does: the holder of the call bears the drop without receiving the dividend, and this is the reason for early exercise.}
+\chg{ch12-inherit}{Correction}{The source says that American options inherit all European bounds. This is not true for the upper bound of the put, as the source itself shows a little later.}
+\chg{ch12-ceteris}{Clarification}{The source does not say that everything else has to stay the same. Without this condition the statements about $S_0$, $r$ and $\sigma$ do not follow from arbitrage reasoning alone.}
+\chg{ch12-premium}{Correction}{The source says that the early exercise premium widens at lower volatilities. A recomputation gives $0.57$ at $\sigma=70\%$, $0.52$ at $25\%$ and $0.42$ at $5\%$. Only the premium relative to the price of the put is larger at low volatility.}
+\chg{ch12-parity-dividends}{Clarification}{The source states the formula without a reason. A short argument has been added.}
+\chg{ch12-peak}{Correction}{The source measures the time value against the discounted strike in its chart, but says that it peaks at the money and that it disappears deep in the money. With the standard definition, the peak is at $S_0=K$ and the time value of a call deep in the money tends to $K(1-\ee^{-rT})$. With the adjusted definition, the peak is at $S_0=K\ee^{-rT}$ and the limit is zero.}
+\chg{ch12-insurance}{Clarification}{The source names the two components without quantifying the insurance value. Put--call parity gives it exactly.}
+\chg{ch12-negative}{Clarification}{The source gives only the sufficient condition~\eqref{eq:ch12-negative}. The exact condition follows from put--call parity.}
+\chg{ch12-exercise}{Clarification}{The price of $6.00$ is that of the source. The Black--Scholes formula of \cref{ch:pricing} gives $8.26$ for these data. The exercise asks only for the direction of the changes, so the answers do not depend on this.}
+\end{changes}

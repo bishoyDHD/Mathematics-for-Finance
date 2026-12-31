@@ -1,0 +1,553 @@
+\chapter{Time Value of Money}\label{ch:tvm}
+
+A sum of money is not described by its amount alone. It also matters when the money is paid. This chapter develops the tools for comparing payments that are made at different times, and these tools are used in every later chapter.
+
+\section{Introduction and motivation}\label{sec:ch3-intro}
+
+A dollar today is worth more than a dollar tomorrow, for three reasons. The first is \term{opportunity cost}: money that is available today can be invested and will earn a return. The second is \term{inflation}: the purchasing power of money erodes over time. The third is risk: a payment promised for the future is uncertain.
+
+The core question of this chapter is therefore how to compare cash flows that occur at different points in time. The answer is to \emph{discount} future cash flows to their present value, or to \emph{compound} present values to their future equivalents. We have already met a typical example: the forward price of \cref{prop:ch2-forward} is the current share price, compounded to the delivery date.
+
+\begin{example}[Two offers]\label{ex:ch3-offers}
+You may choose between receiving $100$ today and receiving $110$ one year from now. Which offer is better? The answer depends on the interest rate. If you can invest at 12\% per year, then $100$ today grows to $112$ in a year, and you should take the $100$ today. If you can invest only at 8\%, then $100$ today grows to $108$, and you should take the $110$ next year.
+
+There is an interest rate at which you are indifferent. It solves
+\[
+  100\,(1+r)=110 ,\qquad\text{which gives}\qquad r=0.10=10\% .
+\]
+At exactly 10\% the two offers are equivalent.
+\end{example}
+
+The interest rate is the bridge between present and future values.
+
+\section{Simple interest}\label{sec:ch3-simple}
+
+\begin{definition}[Simple interest]\label{def:ch3-simple}
+Let $P$ be the amount that is invested, called the \term{principal}, let $r$ be the interest rate per period, and let $t$ be the number of periods. Under \term[simple interest]{simple interest} the amount at time~$t$ is
+\begin{equation}\label{eq:ch3-simple}
+  A(t)=P\,(1+rt).
+\end{equation}
+\end{definition}
+
+The interest $Prt$ is proportional to the principal, to the rate and to the time. It is earned only on the principal and never on interest that has already accumulated, so the amount grows linearly.
+
+This is also the limitation of simple interest: it ignores the fact that interest can itself earn interest.
+
+\begin{example}\label{ex:ch3-simple}
+A deposit of \$1{,}000 at 8\% simple interest earns \$80 in the first year, \$80 in the second year and \$80 in the third year, so the total after three years is \$1{,}240. But what if the \$80 earned in the first year could be reinvested?
+\end{example}
+
+\subsection{The power of compounding}
+
+Reinvested interest leads to \term{compound interest}. A popular saying of uncertain origin calls compound interest the eighth wonder of the world: those who understand it earn it, and those who do not, pay it.\corr{ch3-quote}
+
+If interest is added to the principal once a year, the amount is multiplied by $1+r$ every year. How long does it take for the money to double? A useful approximation is the \term{rule of 72}: at an annual rate of $r$ per cent, money doubles in about
+\begin{equation}\label{eq:ch3-rule72}
+  t\approx\frac{72}{r}\quad\text{years}\qquad(r\text{ in per cent}).
+\end{equation}
+At 6\% the rule gives $72/6=12$ years, at 8\% it gives $72/8=9$ years, and at 12\% it gives $72/12=6$ years. For the second case we can check that $1.08^9=1.999\approx2$.
+
+The rule comes from solving $(1+r)^t=2$ for $t$, where $r$ is now written as a decimal:
+\begin{equation}\label{eq:ch3-doubling}
+  t=\frac{\ln 2}{\ln(1+r)}\approx\frac{0.693}{r}.
+\end{equation}
+If the rate is expressed in per cent, the approximation becomes $t\approx69.3/r$. The number 72 is easier to divide, and the resulting rule is quite accurate for rates between 6\% and 10\%.
+
+\section{Periodic compounding}\label{sec:ch3-periodic}
+
+\begin{definition}[Periodic compounding]\label{def:ch3-periodic}
+Under \term[compounding!periodic]{periodic compounding} interest is added to the principal at regular intervals, and subsequent interest is earned on the new total. If interest is added $m$ times per year at the annual rate $r$, a principal $P$ grows in $t$ years to
+\begin{equation}\label{eq:ch3-periodic}
+  A(t)=P\left(1+\frac{r}{m}\right)^{mt}.
+\end{equation}
+The rate $r$ is called the \term{annual percentage rate} (APR) or the nominal annual rate.
+\end{definition}
+
+The formula holds because the amount is multiplied by $1+r/m$ in every period. After $mt$ periods,
+\[
+  P\;\longrightarrow\;P\left(1+\frac{r}{m}\right)\;\longrightarrow\;P\left(1+\frac{r}{m}\right)^{2}\;\longrightarrow\;\cdots\;\longrightarrow\;P\left(1+\frac{r}{m}\right)^{mt}.
+\]
+
+The usual frequencies are annual ($m=1$), semi-annual ($m=2$), quarterly ($m=4$), monthly ($m=12$) and daily ($m=365$). As $m$ increases, the final amount increases, but by less and less.
+
+\begin{example}\label{ex:ch3-periodic}
+We invest \$1{,}000 at an annual rate of 8\% for three years. With annual, quarterly and monthly compounding the final amounts are
+\begin{align*}
+  m=1\colon\quad  & 1{,}000\,(1.08)^3=\$1{,}259.71,\\
+  m=4\colon\quad  & 1{,}000\left(1+\frac{0.08}{4}\right)^{12}=1{,}000\,(1.02)^{12}=\$1{,}268.24,\\
+  m=12\colon\quad & 1{,}000\left(1+\frac{0.08}{12}\right)^{36}=\$1{,}270.24.
+\end{align*}
+The step from annual to quarterly compounding adds \$8.53, whereas the step from quarterly to monthly compounding adds only \$2.00. The gains continue to diminish as $m$ increases.
+\end{example}
+
+\subsection{The effective annual rate}
+
+\begin{definition}[Effective annual rate]\label{def:ch3-ear}
+The \term{effective annual rate} (EAR) is the return that is actually earned in one year, including the compounding within the year:
+\begin{equation}\label{eq:ch3-ear}
+  \EAR=\left(1+\frac{r}{m}\right)^m-1 .
+\end{equation}
+\end{definition}
+
+\begin{example}
+An APR of 8\% that is compounded quarterly gives $\EAR=(1.02)^4-1=0.0824=8.24\%$.
+\end{example}
+
+The effective rate exceeds the stated rate whenever $r>0$ and $m>1$. This matters because financial institutions often quote the APR but compound more frequently; the effective rate reveals the true cost or the true return. In many jurisdictions institutions must disclose the effective rate, which is also known as the annual percentage yield (APY), in order to help consumers to compare products.
+
+\begin{exercise}\label{exr:ch3-card}
+A credit card charges an APR of 18\% with daily compounding. What is the effective annual rate?
+\end{exercise}
+
+\section{Continuous compounding}\label{sec:ch3-continuous}
+
+What happens as the compounding becomes more and more frequent? The amount does not grow without bound but approaches a limit.
+
+\begin{proposition}[Continuous compounding]\label{prop:ch3-continuous}
+As $m\to\infty$, the amount under periodic compounding converges:
+\begin{equation}\label{eq:ch3-continuous}
+  A(t)=\lim_{m\to\infty}P\left(1+\frac{r}{m}\right)^{mt}=P\,\ee^{rt}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $r>0$ and put $k=m/r$, so that $m=kr$ and $k\to\infty$ as $m\to\infty$. Then
+\[
+  \lim_{m\to\infty}\left(1+\frac{r}{m}\right)^{mt}
+  =\lim_{k\to\infty}\left[\left(1+\frac1k\right)^{k}\right]^{rt}
+  =\ee^{rt},
+\]
+because $\lim_{k\to\infty}(1+1/k)^k=\ee$.
+\end{proof}
+
+Growth of this kind is called \term[compounding!continuous]{continuous compounding}. Here $\ee\approx2.71828$ is Euler's number, $r$ is the annual rate and $t$ is the time in years. The number $\ee$ arises naturally as the base of every process of continuous growth. \Cref{fig:ch3-growth} compares continuous compounding with simple and annual interest over a longer period.
+
+\begin{example}\label{ex:ch3-continuous}
+An investment of \$1{,}000 at 8\%, compounded continuously for three years, grows to
+\[
+  1{,}000\,\ee^{0.08\times3}=1{,}000\,\ee^{0.24}=\$1{,}271.25 .
+\]
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch03-growth}
+  \caption{The growth of \$1{,}000 at an annual rate of 8\%. Under simple interest the amount grows along a straight line, and under compound interest it grows exponentially. The difference between annual and continuous compounding is small in comparison.}
+  \label{fig:ch3-growth}
+\end{figure}
+
+\subsection{Real and nominal interest rates}
+
+The \term[nominal rate]{nominal interest rate} is the stated rate, which is not adjusted for inflation. The \term[real rate]{real interest rate} is adjusted for inflation and therefore measures the actual increase in purchasing power. If $r_{\mathrm{nom}}$, $r_{\mathrm{real}}$ and $r_{\mathrm{inf}}$ denote the nominal rate, the real rate and the rate of inflation, the three are linked by the \term{Fisher equation}
+\begin{equation}\label{eq:ch3-fisher}
+  1+r_{\mathrm{nom}}=(1+r_{\mathrm{real}})(1+r_{\mathrm{inf}}).
+\end{equation}
+For small rates the product $r_{\mathrm{real}}\,r_{\mathrm{inf}}$ is negligible, which gives the approximation
+\begin{equation}\label{eq:ch3-fisher-approx}
+  r_{\mathrm{real}}\approx r_{\mathrm{nom}}-r_{\mathrm{inf}}.
+\end{equation}
+
+\begin{example}
+You earn 8\% on an investment while inflation is 3\%. The exact real rate is
+\[
+  r_{\mathrm{real}}=\frac{1.08}{1.03}-1=0.0485=4.85\% ,
+\]
+and the approximation gives $8\%-3\%=5\%$.
+\end{example}
+
+When investments are compared across time or between countries, it is the real rates that show the true gains in purchasing power.
+
+\subsection{Present value}
+
+\begin{definition}[Present value]\label{def:ch3-pv}
+The \term{present value} of an amount $A$ that is received at time~$t$ is the amount that must be invested today in order to obtain $A$ at time~$t$. Under continuous compounding it is
+\begin{equation}\label{eq:ch3-pv}
+  P=A\,\ee^{-rt}.
+\end{equation}
+\end{definition}
+
+The formula follows from solving $A=P\,\ee^{rt}$ for $P$. The factor $\ee^{-rt}$ is called the \term{discount factor}. It is the weight that we assign to a future payment, and it decreases exponentially as $t$ or $r$ increases.
+
+\begin{example}\label{ex:ch3-pv}
+The present value of \$1{,}500 to be received in five years, at a continuous rate of 6\%, is\corr{ch3-pv}
+\[
+  P=1{,}500\,\ee^{-0.06\times5}=1{,}500\,\ee^{-0.3}=\$1{,}111.23 .
+\]
+\end{example}
+
+\section{Comparing compounding methods}\label{sec:ch3-comparison}
+
+\Cref{tab:ch3-methods} shows the result of investing \$1{,}000 at 8\% for three years under each method. More frequent compounding yields a higher amount, but the gains diminish.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The value of \$1{,}000 after three years at an annual rate of 8\%.}
+  \label{tab:ch3-methods}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Method & Formula & Amount (\$) \\
+    \midrule
+    Simple interest & $P(1+rt)$ & 1{,}240.00 \\
+    Annual compounding & $P(1+r)^t$ & 1{,}259.71 \\
+    Quarterly compounding & $P(1+r/4)^{4t}$ & 1{,}268.24 \\
+    Monthly compounding & $P(1+r/12)^{12t}$ & 1{,}270.24 \\
+    Daily compounding & $P(1+r/365)^{365t}$ & 1{,}271.22 \\
+    Continuous compounding & $P\,\ee^{rt}$ & 1{,}271.25 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Converting between compounding frequencies}
+
+Two rates are equivalent if they produce the same growth over one year.
+
+\begin{proposition}[Equivalent rates]\label{prop:ch3-conversion}
+Let $r_m$ be a rate that is compounded $m$ times per year, and let $r_c$ be a rate that is compounded continuously. The two rates are equivalent if and only if
+\begin{equation}\label{eq:ch3-conversion}
+  r_c=m\ln\left(1+\frac{r_m}{m}\right),
+  \qquad\text{or, what is the same,}\qquad
+  r_m=m\left(\ee^{r_c/m}-1\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Equal growth over one year means that
+\[
+  \left(1+\frac{r_m}{m}\right)^m=\ee^{r_c}.
+\]
+Taking the natural logarithm gives $m\ln(1+r_m/m)=r_c$, which is the first formula. Raising both sides to the power $1/m$ gives $1+r_m/m=\ee^{r_c/m}$, and solving for $r_m$ gives the second one.
+\end{proof}
+
+\section{Streams of payments}\label{sec:ch3-streams}
+
+So far we have considered a single payment. In practice many financial instruments involve several cash flows over time, such as the coupons of a bond, the instalments of a loan, a stream of dividends or the income of a pensioner. How do we value them?
+
+The answer is to add up the present values of the individual payments. This is possible because the present value is \emph{linear}: for any two cash flows $C_1$ and $C_2$,
+\begin{equation}\label{eq:ch3-additive}
+  \PV(C_1+C_2)=\PV(C_1)+\PV(C_2).
+\end{equation}
+Complex streams of cash flows can therefore be valued by breaking them into their components.
+
+\subsection{The present value of a stream}
+
+Consider cash flows $C_1,C_2,\dots,C_n$ at the times $t_1,t_2,\dots,t_n$. Under continuous compounding at the rate $r$ their present value is
+\begin{equation}\label{eq:ch3-stream-continuous}
+  \PV=\sum_{k=1}^{n}C_k\,\ee^{-rt_k},
+\end{equation}
+and under annual compounding at the rate $r$ it is
+\begin{equation}\label{eq:ch3-stream}
+  \PV=\sum_{k=1}^{n}\frac{C_k}{(1+r)^{t_k}}.
+\end{equation}
+
+\begin{example}\label{ex:ch3-stream}
+Consider payments of \$100 after one year, \$200 after two years and \$150 after three years, and a rate of 5\% with annual compounding. The present value is\corr{ch3-sum}
+\[
+  \PV=\frac{100}{1.05}+\frac{200}{1.05^2}+\frac{150}{1.05^3}
+     =95.238+181.406+129.576=\$406.22 .
+\]
+\end{example}
+
+\subsection{Annuities}
+
+\begin{definition}[Annuity]\label{def:ch3-annuity}
+An \term{annuity} is a sequence of equal payments at regular intervals. In an \term[annuity!ordinary]{ordinary annuity} the payments are made at the end of each period, and in an \term[annuity!due]{annuity due} they are made at the beginning.
+\end{definition}
+
+\Cref{fig:ch3-timeline} shows the difference. We write $C$ for the payment per period, $r$ for the interest rate per period and $n$ for the number of periods.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=17mm,y=1mm,every node/.style={font=\small}]
+    \foreach \y/\lab in {0/Annuity due,-19/Ordinary annuity} {
+      \draw[slate,line width=0.8pt] (0,\y) -- (3.35,\y);
+      \draw[slate,line width=0.8pt,dotted] (3.35,\y) -- (3.95,\y);
+      \draw[slate,line width=0.8pt] (3.95,\y) -- (5.2,\y);
+      \foreach \x/\t in {0/0,1/1,2/2,3/3,4.1/{n-1},5.1/n} {
+        \draw[slate,line width=0.8pt] (\x,\y-1.2) -- (\x,\y+1.2);
+        \node[below,text=slate] at (\x,\y-1.4) {$\t$};}
+      \node[anchor=east,font=\small\sffamily] at (-0.35,\y) {\lab};}
+    \foreach \x in {0,1,2,3,4.1} {\draw[-{Stealth[length=4pt]},navy,line width=1pt] (\x,1.6) -- (\x,7.6); \node[above,navy] at (\x,7.2) {$C$};}
+    \foreach \x in {1,2,3,4.1,5.1} {\draw[-{Stealth[length=4pt]},navy,line width=1pt] (\x,-17.4) -- (\x,-11.4); \node[above,navy] at (\x,-11.8) {$C$};}
+  \end{tikzpicture}
+  \caption{The payments of an annuity due and of an ordinary annuity with $n$ periods.}
+  \label{fig:ch3-timeline}
+\end{figure}
+
+\begin{proposition}[Present value of an ordinary annuity]\label{prop:ch3-annuity-pv}
+An ordinary annuity that pays $C$ at the end of each of $n$ periods has, at the rate $r>0$ per period, the present value
+\begin{equation}\label{eq:ch3-annuity-pv}
+  \PV=C\,\frac{1-(1+r)^{-n}}{r}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The present value is the sum
+\[
+  \PV=\frac{C}{1+r}+\frac{C}{(1+r)^2}+\cdots+\frac{C}{(1+r)^n}
+     =\frac{C}{1+r}\left[1+\frac{1}{1+r}+\cdots+\frac{1}{(1+r)^{n-1}}\right].
+\]
+The bracket is a geometric series with first term $1$, ratio $q=1/(1+r)$ and $n$ terms. Its sum is
+\[
+  \frac{1-q^n}{1-q}=\frac{1-(1+r)^{-n}}{1-\dfrac{1}{1+r}}=\frac{1-(1+r)^{-n}}{\dfrac{r}{1+r}} .
+\]
+Multiplying by $C/(1+r)$ gives the claim.
+\end{proof}
+
+\begin{example}\label{ex:ch3-annuity}
+You will receive \$500 at the end of each year for five years, and the interest rate is 6\%. The present value is\corr{ch3-annuity}
+\[
+  \PV=500\,\frac{1-1.06^{-5}}{0.06}=500\,\frac{1-0.74726}{0.06}=500\times4.21236=\$2{,}106.18 .
+\]
+\end{example}
+
+\begin{proposition}[Future value of an ordinary annuity]\label{prop:ch3-annuity-fv}
+At the time of the last payment, the payments of an ordinary annuity have accumulated to
+\begin{equation}\label{eq:ch3-annuity-fv}
+  \FV=C\,\frac{(1+r)^n-1}{r}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The present value grows for $n$ periods, so
+\[
+  \FV=\PV\,(1+r)^n=C\,\frac{1-(1+r)^{-n}}{r}\,(1+r)^n=C\,\frac{(1+r)^n-1}{r}. \qedhere
+\]
+\end{proof}
+
+\begin{example}\label{ex:ch3-annuity-fv}
+You save \$500 at the end of each year for five years at 6\%. You will have
+\[
+  \FV=500\,\frac{1.06^5-1}{0.06}=500\,\frac{1.338226-1}{0.06}=500\times5.63709=\$2{,}818.55 .
+\]
+The result agrees with \cref{ex:ch3-annuity}, because $\$2{,}106.18\times1.06^5=\$2{,}818.55$ up to rounding.
+\end{example}
+
+\subsubsection{Annuity due}
+
+In an annuity due each payment is made one period earlier, so it earns interest for one additional period. Both values are therefore larger by the factor $1+r$:
+\begin{equation}\label{eq:ch3-due}
+  \PV_{\mathrm{due}}=\PV_{\mathrm{ordinary}}\,(1+r),
+  \qquad
+  \FV_{\mathrm{due}}=\FV_{\mathrm{ordinary}}\,(1+r).
+\end{equation}
+For the present value this follows directly from the definition, because the first payment is made at time~$0$ and not at time~$1$:
+\begin{align*}
+  \PV_{\mathrm{due}}&=C+\frac{C}{1+r}+\frac{C}{(1+r)^2}+\cdots+\frac{C}{(1+r)^{n-1}}\\
+  &=(1+r)\left[\frac{C}{1+r}+\frac{C}{(1+r)^2}+\cdots+\frac{C}{(1+r)^n}\right]
+   =(1+r)\,\PV_{\mathrm{ordinary}} .
+\end{align*}
+
+\begin{example}
+If the five payments of \$500 in \cref{ex:ch3-annuity} are made at the beginning of each year, their present value is $\$2{,}106.18\times1.06=\$2{,}232.55$.
+\end{example}
+
+\subsection{Perpetuities}
+
+A \term{perpetuity} is an annuity that continues for ever. Its present value is the limit of the annuity formula as $n\to\infty$. Since $1+r>1$, the term $(1+r)^{-n}$ tends to zero, and
+\begin{equation}\label{eq:ch3-perpetuity}
+  \PV=\lim_{n\to\infty}C\,\frac{1-(1+r)^{-n}}{r}=\frac{C}{r}.
+\end{equation}
+
+\begin{example}
+A bond that pays \$50 per year for ever is worth $50/0.05=\$1{,}000$ at an interest rate of 5\%. The intuition is clear: at 5\%, an investment of \$1{,}000 yields \$50 every year for ever, which matches the cash flows of the perpetuity exactly.
+\end{example}
+
+\subsection{Growing perpetuities}
+
+In a \term[perpetuity!growing]{growing perpetuity} the payments increase at the rate $g$ in each period. The first payment is $C$, the second is $C(1+g)$, the third is $C(1+g)^2$, and so on.
+
+\begin{proposition}[Growing perpetuity]\label{prop:ch3-growing}
+If $r>g$, the present value of a growing perpetuity is
+\begin{equation}\label{eq:ch3-growing}
+  \PV=\frac{C}{r-g}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The present value is
+\[
+  \PV=\frac{C}{1+r}+\frac{C(1+g)}{(1+r)^2}+\frac{C(1+g)^2}{(1+r)^3}+\cdots
+  =\frac{C}{1+r}\left[1+\frac{1+g}{1+r}+\left(\frac{1+g}{1+r}\right)^2+\cdots\right].
+\]
+This is a geometric series with ratio $q=(1+g)/(1+r)$, which converges because $r>g$ implies $\abs{q}<1$ (for $g>-1$). Its sum is
+\[
+  \frac{1}{1-q}=\frac{1}{1-\dfrac{1+g}{1+r}}=\frac{1+r}{r-g},
+\]
+and multiplication by $C/(1+r)$ gives the claim.
+\end{proof}
+
+\begin{example}
+If the first payment is \$100, the payments grow at 3\% per year and the discount rate is 8\%, then
+\[
+  \PV=\frac{100}{0.08-0.03}=\frac{100}{0.05}=\$2{,}000 .
+\]
+\end{example}
+
+\section{Applications}\label{sec:ch3-applications}
+
+\subsection{Bond valuation}
+
+A bond pays periodic coupons and, at maturity, its face value. By linearity its price is the sum of two present values:
+\begin{equation}\label{eq:ch3-bond}
+  \text{bond price}=\PV(\text{coupons})+\PV(\text{face value}).
+\end{equation}
+
+\begin{example}\label{ex:ch3-bond}
+A three-year bond with a face value of \$1{,}000 pays annual coupons of 6\%, and the market rate is 5\%. The coupons of \$60 per year form an ordinary annuity, and the face value is paid at $t=3$. The price is
+\[
+  60\,\frac{1-1.05^{-3}}{0.05}+\frac{1{,}000}{1.05^3}
+  =60\times2.7232+863.84=163.39+863.84=\$1{,}027.23 .
+\]
+The bond trades at a premium, that is, above its face value, because the coupon rate of 6\% exceeds the market rate of 5\%.
+\end{example}
+
+\subsection{Loans and mortgages}
+
+The instalments of a loan form an annuity. If the amount $L$ is borrowed at the rate $r$ per period and repaid in $n$ equal instalments, the present value of the instalments must equal $L$. Solving \cref{eq:ch3-annuity-pv} for the payment gives
+\begin{equation}\label{eq:ch3-loan}
+  \text{payment}=L\,\frac{r}{1-(1+r)^{-n}} .
+\end{equation}
+This process of repayment is called \term{amortization}.
+
+\begin{example}[A mortgage]\label{ex:ch3-mortgage}
+You borrow \$300{,}000 for 30 years at an annual rate of 4.5\%, compounded monthly. The monthly rate is $r=0.045/12=0.00375$, and the number of payments is $n=30\times12=360$. The monthly payment is\corr{ch3-mortgage}
+\[
+  300{,}000\,\frac{0.00375}{1-1.00375^{-360}}
+  =300{,}000\,\frac{0.00375}{1-0.2599}
+  =300{,}000\times0.005067=\$1{,}520.06 .
+\]
+In total you pay $\$1{,}520.06\times360=\$547{,}221.60$, of which $\$547{,}221.60-\$300{,}000=\$247{,}221.60$ is interest. Over the life of the loan you pay 82\% of the principal in interest.
+
+The first payment shows why. Its interest part is $\$300{,}000\times0.00375=\$1{,}125.00$, so only $\$1{,}520.06-\$1{,}125.00=\$395.06$ goes towards the principal. Early payments are mostly interest, and later payments are mostly principal.
+\end{example}
+
+\subsection{Net present value}
+
+\begin{definition}[Net present value]\label{def:ch3-npv}
+Consider a project that requires an initial investment $C_0$ and generates the cash flows $C_1,\dots,C_n$ in the following $n$ periods. Its \term{net present value} at the discount rate $r$ is the sum of all discounted cash flows, including the initial investment:
+\begin{equation}\label{eq:ch3-npv}
+  \NPV=-C_0+\sum_{t=1}^{n}\frac{C_t}{(1+r)^t}.
+\end{equation}
+\end{definition}
+
+The decision rule is simple. If $\NPV>0$, the project adds value and should be accepted. If $\NPV<0$, it destroys value and should be rejected. If $\NPV=0$, it breaks even, and the investor is indifferent.
+
+\begin{example}\label{ex:ch3-npv}
+A project requires an investment of \$10{,}000 today and generates \$3{,}000, \$4{,}000 and \$5{,}000 at the end of the next three years. At a discount rate of 8\%,
+\begin{align*}
+  \NPV&=-10{,}000+\frac{3{,}000}{1.08}+\frac{4{,}000}{1.08^2}+\frac{5{,}000}{1.08^3}\\
+  &=-10{,}000+2{,}778+3{,}429+3{,}969=\$176 .
+\end{align*}
+The net present value is positive, so the project should be accepted.
+\end{example}
+
+\subsection{Internal rate of return}
+
+\begin{definition}[Internal rate of return]\label{def:ch3-irr}
+The \term{internal rate of return} (IRR) of a project is the discount rate at which its net present value is zero:
+\begin{equation}\label{eq:ch3-irr}
+  0=-C_0+\sum_{t=1}^{n}\frac{C_t}{(1+\IRR)^t}.
+\end{equation}
+\end{definition}
+
+The internal rate of return is the break-even rate of the project. It is compared with a \term{hurdle rate}, which is the return that the investor requires. If the IRR exceeds the hurdle rate, the project is accepted; if it is lower, the project is rejected.
+
+\begin{example}\label{ex:ch3-irr}
+For the project of \cref{ex:ch3-npv} the internal rate of return solves
+\[
+  0=-10{,}000+\frac{3{,}000}{1+\IRR}+\frac{4{,}000}{(1+\IRR)^2}+\frac{5{,}000}{(1+\IRR)^3}.
+\]
+The equation has to be solved numerically, for example by the Newton--Raphson method, and the solution is $\IRR\approx8.90\%$.\corr{ch3-irr} Since this exceeds the discount rate of 8\%, the project is acceptable, which agrees with its positive net present value.
+\end{example}
+
+The internal rate of return has three limitations. The equation can have several solutions if the cash flows change sign more than once. The IRR assumes that all proceeds can be reinvested at the IRR itself, which is often unrealistic. For ranking projects against one another, the net present value is therefore generally preferred.
+
+\section{Duration: a preview}\label{sec:ch3-duration}
+
+The \term[duration!Macaulay]{Macaulay duration} of a stream of cash flows is the weighted average of the times at which the cash flows are received, where each time is weighted by the present value of its cash flow:
+\begin{equation}\label{eq:ch3-duration}
+  D=\frac{\sum_{t=1}^{n}t\,\PV(C_t)}{\sum_{t=1}^{n}\PV(C_t)}
+   =\frac{1}{\PV}\sum_{t=1}^{n}t\,\frac{C_t}{(1+r)^t}.
+\end{equation}
+
+Duration matters because it measures how sensitive the price $P$ of a bond is to a change $\Delta r$ in the interest rate:
+\begin{equation}\label{eq:ch3-duration-sensitivity}
+  \frac{\Delta P}{P}\approx-D\,\frac{\Delta r}{1+r}.
+\end{equation}
+A bond with a duration of seven years, for example, loses roughly 7\% of its value if interest rates rise by one percentage point.
+
+Duration has three uses. In \term{immunization} an investor matches the durations of assets and liabilities in order to hedge interest-rate risk. In portfolio management the duration is adjusted to express a view on interest rates. In risk management it serves to measure and limit the exposure to interest rates. We return to duration in \cref{ch:moneymarket}.\corr{ch3-duration}
+
+\section{Summary}\label{sec:ch3-summary}
+
+The time value of money is fundamental to every financial decision. In practice compound interest dominates simple interest, and continuous compounding is the mathematical limit of periodic compounding. Annuities and perpetuities have valuation formulas in closed form, which are collected in \cref{tab:ch3-formulas}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The formulas of this chapter.}
+  \label{tab:ch3-formulas}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Concept & Formula & Reference \\
+    \midrule
+    Simple interest & $A=P\,(1+rt)$ & \cref{eq:ch3-simple} \\
+    Compound interest & $A=P\,(1+r/m)^{mt}$ & \cref{eq:ch3-periodic} \\
+    Continuous compounding & $A=P\,\ee^{rt}$ & \cref{eq:ch3-continuous} \\
+    \frow Present value of an ordinary annuity & $\PV=C\,\dfrac{1-(1+r)^{-n}}{r}$ & \cref{eq:ch3-annuity-pv} \\
+    \frow Future value of an ordinary annuity & $\FV=C\,\dfrac{(1+r)^n-1}{r}$ & \cref{eq:ch3-annuity-fv} \\
+    \frow Perpetuity & $\PV=\dfrac{C}{r}$ & \cref{eq:ch3-perpetuity} \\
+    \frow Growing perpetuity & $\PV=\dfrac{C}{r-g}$ & \cref{eq:ch3-growing} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{keyidea}
+All valuations reduce to one operation: a value is a sum of discounted cash flows.
+\end{keyidea}
+
+These tools are the foundation for pricing bonds, for valuing shares by their dividends, for pricing derivatives and for capital budgeting.
+
+\section{Exercises}\label{sec:ch3-exercises}
+
+\begin{exercise}[Comparing payout options]\label{exr:ch3-lottery}
+You win a lottery with two payout options. Option~A pays \$500{,}000 today. Option~B pays \$50{,}000 per year for 15 years, with the first payment in one year. At what discount rate are you indifferent between the two options?
+\end{exercise}
+
+\begin{exercise}[Retirement planning]\label{exr:ch3-retirement}
+You want to have \$2~million when you retire in 30 years, and you plan to invest in an account that earns 7\% per year, compounded monthly.
+\begin{enumerate}
+  \item If you make a single deposit today, how much do you need?
+  \item If you make equal monthly deposits, how much must you deposit each month?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Equivalent rates]\label{exr:ch3-rates}
+What rate with semi-annual compounding is equivalent to 6\% compounded continuously?
+\end{exercise}
+
+\begin{exercise}[Growing annuity]\label{exr:ch3-growing}
+A growing annuity pays $C$ in the first period, $C(1+g)$ in the second period, and so on, for $n$ periods in total. Derive the formula
+\[
+  \PV=\frac{C}{r-g}\left[1-\left(\frac{1+g}{1+r}\right)^n\right]
+\]
+for its present value.
+\end{exercise}
+
+\begin{exercise}[Bond pricing]\label{exr:ch3-bond}
+A ten-year bond with a face value of \$1{,}000 pays annual coupons of 8\%. What is its price if the yield is 6\%? What is its price if the yield is 10\%?
+\end{exercise}
+
+\subsection*{Hints}
+
+\emph{\Cref{exr:ch3-lottery}.} Set the present value of option~B equal to \$500{,}000, which gives
+\[
+  500{,}000=50{,}000\,\frac{1-(1+r)^{-15}}{r},
+\]
+and solve for $r$ numerically. The result is $r\approx5.56\%$.\corr{ch3-lottery}
+
+\emph{\Cref{exr:ch3-retirement}.} (a)~The deposit is $2{,}000{,}000/(1+0.07/12)^{360}\approx\$246{,}412$. (b)~Solve
+\[
+  2{,}000{,}000=C\,\frac{(1+0.07/12)^{360}-1}{0.07/12}
+\]
+for the monthly payment, which gives $C\approx\$1{,}639$.\corr{ch3-retirement}
+
+\emph{\Cref{exr:ch3-rates}.} By \cref{eq:ch3-conversion}, $r_2=2\,(\ee^{0.06/2}-1)=2\,(\ee^{0.03}-1)\approx6.09\%$.
+
+\emph{\Cref{exr:ch3-growing}.} Start with the geometric series for the growing perpetuity and subtract its tail.
+
+\emph{\Cref{exr:ch3-bond}.} At a yield of 6\% the price is \$1{,}147.20, and the bond trades at a premium. At a yield of 10\% the price is \$877.11, and the bond trades at a discount. A bond trades at a premium when its coupon rate exceeds the yield, and at a discount when its coupon rate is lower than the yield.

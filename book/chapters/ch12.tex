@@ -1,0 +1,788 @@
+\chapter{Options: General Properties}\label{ch:options}
+
+\section{From forwards to options}\label{sec:ch12-asymmetry}
+
+Options are more familiar than they may seem. Four cases show what they are used for.
+\begin{enumerate}[label=\arabic*.]
+  \item An option works like an insurance policy. It protects its holder against an unpleasant fall in a price.
+  \item An option can generate income. Whoever sells it earns a premium.
+  \item Options help with price discovery. Their market prices reveal information about future volatility and about market sentiment.
+  \item An airline may hold the price of a flight for a day or two, at a premium. The traveller has then bought an option.
+\end{enumerate}
+
+A forward contract \emph{obligates} both parties. The buyer must buy, and the seller must sell. This symmetry has a cost, because both sides carry a large risk: the long party can lose the whole delivery price, and the loss of the short party has no upper limit.\corr{ch12-forward-risk}
+
+An \term{option} breaks the symmetry. One party acquires a \emph{right}, and the other party accepts an \emph{obligation}. This asymmetry is purchased, and its price is the premium. Forwards are free to enter. Options are not.
+
+\begin{keyidea}
+Nothing valuable is free.
+\end{keyidea}
+
+\section{Definitions and notation}\label{sec:ch12-definitions}
+
+\Cref{def:ch2-option} introduced options that can be used only at maturity. There are also options that can be used earlier, so we have to distinguish two styles of exercise.
+
+\begin{definition}[European and American options]\label{def:ch12-styles}
+Let $K$ be a predetermined price, called the \term{strike price} or \term{exercise price}, and let $T$ be a specified date.
+\begin{enumerate}
+  \item A \term{European call option} gives its holder the right, but not the obligation, to \emph{buy} the underlying asset at the price $K$ on the date~$T$.
+  \item A \term{European put option} gives its holder the right, but not the obligation, to \emph{sell} the underlying asset at the price $K$ on the date~$T$.
+  \item An \term{American call option} or an \term{American put option} gives the same right, but it may be exercised at \emph{any time} up to and including the date~$T$.
+\end{enumerate}
+\end{definition}
+
+The distinction between the two styles seems minor. It is not.
+
+\Cref{tab:ch12-notation} lists the notation of this chapter. By convention, lower-case letters stand for European options and upper-case letters for American options. In \cref{ch:market}, where only European options appeared, we wrote $C_0$ and $P_0$ for their prices; from now on we write $c$ and $p$.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Notation for options.}
+  \label{tab:ch12-notation}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Symbol & Meaning\\
+    \midrule
+    $S_0$ & Current price of the underlying asset\\
+    $S_T$ & Price of the underlying asset at maturity\\
+    $K$ & Strike price (exercise price)\\
+    $T$ & Time to maturity in years\\
+    $r$ & Continuously compounded risk-free rate\\
+    $\sigma$ & Volatility of the underlying asset per year\\
+    $c$ & Price (premium) of a European call\\
+    $p$ & Price (premium) of a European put\\
+    $C$ & Price (premium) of an American call\\
+    $P$ & Price (premium) of an American put\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All options in this chapter are written on one share that pays \emph{no dividends} before $T$, unless we say otherwise. We also assume that there are no transaction costs, that the share can be sold short, and that money can be borrowed and lent at the risk-free rate $r\ge0$.\corr{ch12-assumptions}
+
+\subsection{The four basic positions}
+
+Every option trade has two sides, and there are two types of option. This gives the four basic positions of \cref{tab:ch12-positions}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The four basic positions in European options.}
+  \label{tab:ch12-positions}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Position & At time $0$ & At maturity\\
+    \midrule
+    Long call & Pays the premium $c$. & Has the right to buy at $K$.\\
+    Short call & Receives the premium $c$. & Has the obligation to sell at $K$ on demand.\\
+    Long put & Pays the premium $p$. & Has the right to sell at $K$.\\
+    Short put & Receives the premium $p$. & Has the obligation to buy at $K$ on demand.\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The gain of the buyer is the loss of the seller. Options are \term[zero-sum game]{zero-sum contracts} between the two counterparties.
+
+\section{Payoff and profit}\label{sec:ch12-payoff}
+
+\subsection{Payoffs at maturity}
+
+At maturity, the holder of a European call exercises only if $S_T>K$. The holder then buys for $K$ an asset that is worth $S_T$ and gains $S_T-K$. If $S_T\le K$, the holder does not exercise, and the option expires worthless. With the notation $\pos{x}=\max(x,0)$, the payoff of the call is
+\begin{equation}\label{eq:ch12-call-payoff}
+  \text{call payoff}=\max(S_T-K,\,0)=\pos{S_T-K}.
+\end{equation}
+The payoff is never negative. That is the privilege of holding a right.
+
+The holder of a European put exercises only if $S_T<K$. The holder then sells for $K$ an asset that is worth only $S_T$ and gains $K-S_T$. If $S_T\ge K$, the holder does not exercise. The payoff of the put is
+\begin{equation}\label{eq:ch12-put-payoff}
+  \text{put payoff}=\max(K-S_T,\,0)=\pos{K-S_T}.
+\end{equation}
+
+The payoff of a short position is the payoff of the corresponding long position with the opposite sign. \Cref{fig:ch12-payoffs} shows all four.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch12-payoffs}
+  \caption{Payoffs at maturity of the four basic option positions with the strike $K=100$. The payoffs of the long positions are never negative, because a right is never exercised at a loss. The payoffs of the short positions are their mirror images.}
+  \label{fig:ch12-payoffs}
+\end{figure}
+
+\subsection{Profits}
+
+The \term[profit (option)]{profit} also accounts for the premium. We simply subtract the premium from the payoff, and we ignore the interest on the premium between time $0$ and maturity.\corr{ch12-profit} \Cref{tab:ch12-profits} lists the profits of the four positions together with their largest possible gains and losses.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Profits of the four basic positions at maturity.}
+  \label{tab:ch12-profits}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Position & Profit at maturity & Largest gain & Largest loss\\
+    \midrule
+    Long call & $\max(S_T-K,\,0)-c$ & unlimited & $c$\\
+    Long put & $\max(K-S_T,\,0)-p$ & $K-p$ & $p$\\
+    Short call & $c-\max(S_T-K,\,0)$ & $c$ & unlimited\\
+    Short put & $p-\max(K-S_T,\,0)$ & $p$ & $K-p$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A long call has an unlimited upside and a limited downside, because its buyer can lose at most the premium $c$. A long put has a large upside, which reaches $K-p$ if the share price falls to zero, and a limited downside of $p$. A short call has a limited upside, the premium $c$, and an \emph{unlimited} downside, because the share price can rise without bound. A short put has a limited upside, the premium $p$, and a downside that is large but \emph{bounded}, because the loss is at most $K-p$ if the share price falls to zero. The asymmetry is the entire point. \Cref{fig:ch12-profits} makes it visible.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch12-profits}
+  \caption{Profits at maturity of the four basic positions with $K=100$, $c=7$ and $p=5$. Blue areas are profits and red areas are losses. The dashed lines show the premium that is paid or received, and the dotted lines mark the breakeven price of the share.}
+  \label{fig:ch12-profits}
+\end{figure}
+
+\subsection{Breakeven points}
+
+The \term[breakeven price]{breakeven price} is the share price at which the profit is zero:
+\begin{equation}\label{eq:ch12-breakeven}
+  \text{long call: } S_T=K+c,
+  \qquad
+  \text{long put: } S_T=K-p .
+\end{equation}
+The share price must rise above the strike by at least the premium before a call pays for itself. It must fall below the strike by at least the premium before a put does.
+
+\begin{example}[Breakeven of a call]\label{ex:ch12-breakeven}
+A call with $K=100$ and $c=7$ breaks even at $S_T=107$. If $S_T=115$, the profit is $115-100-7=8$. If $S_T=95$, the option expires worthless and the profit is $-7$, which is the loss of the entire premium.
+\end{example}
+
+The premium sets the threshold. Below it, the buyer of a call makes a net loss, although the right still pays something as long as $S_T>K$.\corr{ch12-threshold}
+
+\section{Moneyness, intrinsic value and time value}\label{sec:ch12-moneyness}
+
+Options are classified by the relation between the strike and the current price of the underlying asset. This relation is called \term{moneyness}, and \cref{tab:ch12-moneyness} defines its three cases.\index{in the money}\index{at the money}\index{out of the money}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Moneyness of calls and puts.}
+  \label{tab:ch12-moneyness}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Status & Call & Put\\
+    \midrule
+    In the money (ITM) & $S_0>K$ & $S_0<K$\\
+    At the money (ATM) & $S_0=K$ & $S_0=K$\\
+    Out of the money (OTM) & $S_0<K$ & $S_0>K$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+An option that is in the money would pay something if it were exercised now. An option that is out of the money would not. But such an option is not worthless, because time remains. This suggests that we split the price of an option into two parts.
+
+\begin{definition}[Intrinsic value and time value]\label{def:ch12-intrinsic}
+The \term{intrinsic value} of an option is the payoff that immediate exercise would give. It is $\max(S_0-K,\,0)$ for a call and $\max(K-S_0,\,0)$ for a put.
+
+The \term[time value (option)]{time value} of an option, also called its \term{extrinsic value}, is the excess of its price over its intrinsic value:
+\begin{equation}\label{eq:ch12-timevalue}
+  \text{time value}=\text{option price}-\text{intrinsic value}.
+\end{equation}
+\end{definition}
+
+For European options, the time value is $c-\max(S_0-K,\,0)$ for a call and $p-\max(K-S_0,\,0)$ for a put.
+
+The intrinsic value is never negative. It measures what the option is worth on the basis of the current price alone. The time value reflects the \emph{possibility} that the option will become more valuable before it expires.
+
+\begin{keyidea}
+Possibility has a price.
+\end{keyidea}
+
+\Cref{fig:ch12-timevalue} shows the two parts for European options with a maturity of one year. The prices come from the Black--Scholes formula, which is the subject of \cref{ch:pricing}. For the call, the time value is never negative, and it is largest at the money. For the put, it is negative deep in the money.\corr{ch12-figure-put} This is the cost of being forced to wait instead of exercising now, and \cref{sec:ch12-timevalue} explains it in detail.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch12-timevalue}
+  \caption{Prices of a European call and a European put, split into intrinsic value and time value, as functions of the current share price $S_0$ ($K=100$, $T=1$, $r=5\%$, $\sigma=25\%$). Blue areas show a positive time value. The red area shows the negative time value of the put deep in the money.}
+  \label{fig:ch12-timevalue}
+\end{figure}
+
+\section{Put--call parity for European options}\label{sec:ch12-parity}
+
+The next result is one of the most important in option theory. It requires no model for the share price, and it makes no assumptions about volatility or probability distributions. It needs only the absence of arbitrage.
+
+\begin{theorem}[Put--call parity]\label{thm:ch12-parity}
+Let $c$ and $p$ be the prices of a European call and a European put with the same strike $K$ and the same maturity $T$ on a share without dividends. Then\index{put--call parity}
+\begin{equation}\label{eq:ch12-parity}
+  c+K\ee^{-rT}=p+S_0 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Consider two portfolios that are formed at time $0$. Portfolio~A contains one European call and the cash amount $K\ee^{-rT}$, which is invested at the risk-free rate. Portfolio~B contains one European put and one share. At maturity, the cash in portfolio~A has grown to $K\ee^{-rT}\cdot\ee^{rT}=K$. \Cref{tab:ch12-parity} shows what the two portfolios are worth at that time.
+
+Both portfolios pay $\max(S_T,\,K)$ in every state of the world. By the law of one price, \cref{prop:lop}, they must have the same value today. The value of portfolio~A is $c+K\ee^{-rT}$, and the value of portfolio~B is $p+S_0$.
+\end{proof}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The two portfolios of put--call parity at maturity.}
+  \label{tab:ch12-parity}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Portfolio A} & \multicolumn{2}{c}{Portfolio B}\\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Scenario & Call and cash & Total & Put and share & Total\\
+    \midrule
+    $S_T>K$ & $(S_T-K)+K$ & $S_T$ & $0+S_T$ & $S_T$\\
+    $S_T\le K$ & $0+K$ & $K$ & $(K-S_T)+S_T$ & $K$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+If we rearrange \cref{eq:ch12-parity}, we obtain
+\begin{equation}\label{eq:ch12-parity-difference}
+  c-p=S_0-K\ee^{-rT}.
+\end{equation}
+The difference between the prices of a call and a put with the same strike and the same maturity equals the difference between the share price and the present value of the strike. By \cref{prop:ch11-value}, this is also the value of a long forward contract with the delivery price $K$: a long call and a short put together are a synthetic forward.
+
+Put--call parity has three practical consequences. If we know $c$, we can infer $p$, and vice versa. The relation holds regardless of the model for the share price. And if quoted prices violate it, there is an arbitrage opportunity. Put--call parity is a \emph{consistency condition} that all prices must satisfy.
+
+\subsection{Arbitrage when parity is violated}
+
+Suppose first that
+\[
+  c+K\ee^{-rT}>p+S_0 .
+\]
+Portfolio~A is then overpriced relative to portfolio~B, so we sell portfolio~A and buy portfolio~B. \Cref{tab:ch12-arbitrage} lists the four trades and their cash flows. If $S_T>K$, the call is exercised against us. We deliver our share for $K$ and repay the loan, and the put expires. If $S_T\le K$, the call expires. We exercise the put, sell our share for $K$ and repay the loan. In both cases, the net cash flow at maturity is zero. The amount $c+K\ee^{-rT}-p-S_0$ that we receive at time $0$ is a risk-free profit.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Arbitrage if $c+K\ee^{-rT}>p+S_0$.}
+  \label{tab:ch12-arbitrage}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Cash flow at maturity}\\
+    \cmidrule(l){3-4}
+    Trade & Cash flow at time $0$ & $S_T>K$ & $S_T\le K$\\
+    \midrule
+    Sell the call. & $+c$ & $-(S_T-K)$ & $0$\\
+    Borrow $K\ee^{-rT}$. & $+K\ee^{-rT}$ & $-K$ & $-K$\\
+    Buy the put. & $-p$ & $0$ & $K-S_T$\\
+    Buy the share. & $-S_0$ & $S_T$ & $S_T$\\
+    \midrule
+    Total & $c+K\ee^{-rT}-p-S_0>0$ & $0$ & $0$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+If, in contrast, $c+K\ee^{-rT}<p+S_0$, we reverse every position. The same logic leads to the same conclusion.
+
+\begin{example}[Pricing a put by parity]\label{ex:ch12-parity}
+Let $S_0=100$, $K=105$, $T=0.5$, $r=6\%$ and $c=8.00$. Put--call parity gives the no-arbitrage price of the put:
+\begin{align*}
+  p&=c+K\ee^{-rT}-S_0=8.00+105\,\ee^{-0.06\times0.5}-100\\
+   &=8.00+105\times0.9704-100=8.00+101.90-100=9.90 .
+\end{align*}
+If the market quotes $p=10.50$, the put is overpriced. An arbitrageur sells the put for $10.50$ and buys a \term{synthetic put}: the arbitrageur buys the call for $8.00$, sells the share short for $100$ and lends $K\ee^{-rT}=101.90$. The net cash inflow at time $0$ is $10.50-9.90=0.60$ per share, and all later cash flows cancel.
+\end{example}
+
+\section{Put--call inequalities for American options}\label{sec:ch12-american-parity}
+
+American options can be exercised early. This breaks the clean equality of put--call parity, but inequalities survive.
+
+The proof of \cref{thm:ch12-parity} compares payoffs at maturity. With American options, early exercise creates additional cash flows at intermediate dates, and these depend on the path of the share price. Two portfolios with the same payoff at maturity may therefore differ in value if a part of one of them is exercised early. Equality becomes inequality.
+
+\begin{theorem}[Put--call inequality for American options]\label{thm:ch12-inequality}
+Let $C$ and $P$ be the prices of an American call and an American put with the same strike $K$ and the same maturity $T$ on a share without dividends. Then
+\begin{equation}\label{eq:ch12-inequality}
+  S_0-K\le C-P\le S_0-K\ee^{-rT}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} For a share without dividends, the early exercise of an American call is never optimal, and therefore $C=c$. We prove this in \cref{thm:ch12-early}, without using the present theorem. An American put is worth at least as much as a European put, so $P\ge p$. Together with \cref{eq:ch12-parity-difference}, we obtain
+\[
+  C-P=c-P\le c-p=S_0-K\ee^{-rT}.
+\]
+
+\emph{Lower bound.} Consider two portfolios. Portfolio~A contains one American call and the cash amount $K$, which is invested at the risk-free rate. Portfolio~B contains one American put and one share. The call in portfolio~A is kept until maturity, while the put in portfolio~B may be exercised at any time.
+
+Suppose that the put is exercised early, at a time $\tau<T$. Portfolio~B then delivers its share and is worth $K$. At that moment portfolio~A is worth $C_\tau+K\ee^{r\tau}\ge K$, because $C_\tau\ge0$ and $K\ee^{r\tau}\ge K$.
+
+Suppose now that the put is not exercised early. At maturity, portfolio~B is worth $\max(S_T,\,K)$. The cash in portfolio~A has grown to $K\ee^{rT}\ge K$, so portfolio~A is worth $\pos{S_T-K}+K\ee^{rT}\ge\max(S_T,\,K)$.\corr{ch12-lower-proof}
+
+In all scenarios, portfolio~A is worth at least as much as portfolio~B. The same must hold today, so $C+K\ge P+S_0$, which is the lower bound.
+\end{proof}
+
+\section{Bounds on European option prices}\label{sec:ch12-european-bounds}
+
+Every option price must lie within bounds that are dictated by the absence of arbitrage. These bounds require no model. They are consequences of logic alone.
+
+\begin{proposition}[Bounds for European options]\label{prop:ch12-european}
+For European options on a share without dividends,
+\begin{align}
+  \max\bigl(S_0-K\ee^{-rT},\,0\bigr)&\le c\le S_0, \label{eq:ch12-call-bounds}\\
+  \max\bigl(K\ee^{-rT}-S_0,\,0\bigr)&\le p\le K\ee^{-rT}. \label{eq:ch12-put-bounds}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound for the call.} A call gives the right to buy the share, so it can never be worth more than the share itself. If $c>S_0$, we sell the call, buy the share and keep $c-S_0>0$. At maturity we own the share and owe at most $S_T-K$ if the call is exercised, so we never lose money. This is an arbitrage.
+
+\emph{Upper bound for the put.} A European put pays at most $K$, and only at maturity. Its value cannot exceed $K\ee^{-rT}$. If $p>K\ee^{-rT}$, we sell the put and invest the proceeds at the risk-free rate. At maturity they have grown to $p\,\ee^{rT}>K$, which more than covers the payoff of the put.
+
+\emph{Lower bound for the call.} The price of an option is never negative, because a right that is not worth using can be ignored. It remains to show that $c\ge S_0-K\ee^{-rT}$. Suppose, to the contrary, that $c<S_0-K\ee^{-rT}$. We buy the call for $c$, sell the share short for $S_0$ and invest $K\ee^{-rT}$ at the risk-free rate. The cash flow at time $0$ is $S_0-c-K\ee^{-rT}>0$. At maturity, the investment has grown to $K$.
+\begin{itemize}
+  \item If $S_T>K$, we exercise the call, buy the share for $K$ and return it. The net cash flow is $0$.
+  \item If $S_T\le K$, we let the call expire, buy the share for $S_T$ in the market and return it. The net cash flow is $K-S_T\ge0$.
+\end{itemize}
+A positive cash flow today together with a non-negative cash flow at maturity is an arbitrage. Therefore $c\ge S_0-K\ee^{-rT}$.
+
+\emph{Lower bound for the put.} Suppose that $p<K\ee^{-rT}-S_0$. We buy the put for $p$, buy the share for $S_0$ and borrow $K\ee^{-rT}$ at the risk-free rate. The cash flow at time $0$ is $K\ee^{-rT}-p-S_0>0$. At maturity, we have to repay $K$.
+\begin{itemize}
+  \item If $S_T<K$, we exercise the put, sell the share for $K$ and repay the loan. The net cash flow is $0$.
+  \item If $S_T\ge K$, we let the put expire, sell the share for $S_T$ in the market and repay the loan. The net cash flow is $S_T-K\ge0$.
+\end{itemize}
+Again we have an arbitrage. Therefore $p\ge K\ee^{-rT}-S_0$.
+\end{proof}
+
+These bounds narrow the range of possible option prices without any model. Any quoted price outside the bounds is an arbitrage opportunity. Inside the bounds, we need a model, such as the Black--Scholes model, to pin down the exact price. \Cref{fig:ch12-bounds} shows both the bounds and the prices of this model.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch12-bounds}
+  \caption{No-arbitrage bounds for a European call (left) and a European put (right) as functions of the share price $S_0$ ($K=100$, $T=1$, $r=5\%$). The shaded areas contain all prices that are free of arbitrage. The orange lines show the Black--Scholes prices for $\sigma=25\%$, which run inside the shaded areas.}
+  \label{fig:ch12-bounds}
+\end{figure}
+
+\begin{example}[Bounds for a call and a put]\label{ex:ch12-bounds}
+Let $S_0=50$, $K=48$, $T=0.25$ and $r=5\%$. The present value of the strike is
+\[
+  K\ee^{-rT}=48\,\ee^{-0.05\times0.25}=48\times0.9876=47.40 .
+\]
+The lower bound of the call is $S_0-K\ee^{-rT}=50-47.40=2.60$, and its upper bound is $S_0=50$, so
+\[
+  2.60\le c\le50 .
+\]
+For the put, $K\ee^{-rT}-S_0=47.40-50=-2.60$ is negative, so the lower bound is $\max(-2.60,\,0)=0$. The upper bound is $K\ee^{-rT}=47.40$, so
+\[
+  0\le p\le47.40 .
+\]
+The amount of $2.60$ is the minimum that a rational market would charge for this call.
+\end{example}
+
+\section{European and American calls on shares without dividends}\label{sec:ch12-early}
+
+This section contains one of the most elegant results in option theory.
+
+\begin{theorem}[No early exercise of calls]\label{thm:ch12-early}
+For a share without dividends and a risk-free rate $r\ge0$, it is never better to exercise an American call before maturity than to keep it, and
+\begin{equation}\label{eq:ch12-equal}
+  C=c .
+\end{equation}
+\end{theorem}
+
+An American call on a share without dividends is worth exactly as much as a European call. The right to exercise early has \emph{zero} value. This is counterintuitive, so let us prove it.
+
+\begin{proof}
+At a time $t<T$, early exercise makes sense only if $S_t>K$. If the holder exercises, the holder receives $S_t-K$ immediately. If the holder does not exercise, the holder keeps an option that is worth at least as much as the European call with the same strike and maturity, whose price at time $t$ we denote by $c_t$. The lower bound in \cref{prop:ch12-european}, applied at time $t$, gives
+\begin{equation}\label{eq:ch12-alive}
+  c_t\ge S_t-K\ee^{-r(T-t)}\ge S_t-K,
+\end{equation}
+because $K\ee^{-r(T-t)}\le K$. For $r>0$ the last inequality is strict, so early exercise is even strictly worse than keeping the option.
+
+The holder of an American call therefore loses nothing by keeping it until maturity and exercising it then, or not, exactly like a European call. Hence $C=c$.
+\end{proof}
+
+\begin{keyidea}
+The option alive is worth more than the option dead.
+\end{keyidea}
+
+A holder who waits instead of exercising has two advantages.
+\begin{enumerate}[label=\arabic*.]
+  \item The holder \emph{defers the payment} of $K$, which stays invested at the rate $r$ until maturity.
+  \item The holder \emph{retains the insurance}. If the share price crashes before $T$, the holder can walk away and loses only the premium.
+\end{enumerate}
+Early exercise sacrifices both the time value of money and the value of the insurance. No rational agent does this.
+
+It follows that the American call has the lower bound
+\[
+  C\ge\max\bigl(S_0-K\ee^{-rT},\,0\bigr).
+\]
+If $r>0$, $T>0$ and $S_0>K\ee^{-rT}$, this bound is strictly greater than the intrinsic value $\max(S_0-K,\,0)$.\corr{ch12-strict} An American call on a share without dividends should never be exercised early, and it should never trade below $S_0-K\ee^{-rT}$.
+
+\subsection{What changes with dividends?}
+
+If the share pays dividends before $T$, its price drops on each ex-dividend date. The holder of the call does not receive the dividend, but the call suffers from the drop in the price of the share.\corr{ch12-dividend} This is a cost of waiting. Early exercise may then become optimal, specifically just before an ex-dividend date. Dividends break the result. Without them, it holds for every share price and for every volatility.
+
+\section{Bounds on American option prices}\label{sec:ch12-american-bounds}
+
+An American option can do everything that a European option can do, and more. Early exercise can only \emph{add} value, so
+\begin{equation}\label{eq:ch12-american-european}
+  C\ge c,\qquad P\ge p .
+\end{equation}
+The American premium is at least as large as the European premium. American options therefore inherit the lower bounds of \cref{prop:ch12-european}. They do not inherit all upper bounds, as we shall see for the put.\corr{ch12-inherit}
+
+For an American call on a share without dividends, \cref{thm:ch12-early} gives $C=c$, so the bounds are the same as for the European call:
+\begin{equation}\label{eq:ch12-american-call}
+  \max\bigl(S_0-K\ee^{-rT},\,0\bigr)\le C\le S_0 .
+\end{equation}
+
+\subsection{Early exercise of an American put}
+
+Unlike calls, American puts may be exercised early, even without dividends. An extreme case shows why. Suppose that $S_t=0$, so that the share is worthless. Immediate exercise pays $K$. Waiting until $T$ also pays $K$, but only at maturity, and its present value is $K\ee^{-r(T-t)}<K$. A holder who collects $K$ now can invest it at the risk-free rate and earns $K\bigl(\ee^{r(T-t)}-1\bigr)$ in interest.
+
+Waiting therefore has an \emph{opportunity cost} when the put is deep in the money. The share price cannot fall below zero, so the payoff cannot improve much by waiting, and the option provides little additional insurance.
+
+\begin{proposition}[Bounds for the American put]\label{prop:ch12-american-put}
+For an American put,
+\begin{equation}\label{eq:ch12-american-put}
+  \max(K-S_0,\,0)\le P\le K .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The lower bound contains $K$ and not the present value $K\ee^{-rT}$, because the holder can exercise now and receives $K-S_0$ immediately. If the put cost less, we could buy it, buy the share and exercise at once. The upper bound is $K$ and not $K\ee^{-rT}$, because the put may pay its largest amount, $K$, at any time. If the put cost more than $K$, we could sell it and set the amount $K$ aside, which covers the payoff whenever the put is exercised.
+\end{proof}
+
+\subsection{The early exercise boundary}
+
+Suppose that $r>0$. At any time $t$ there is a critical share price $S^*(t)$ below which immediate exercise is optimal. Let $P_t(S_t)$ denote the value of the put at time $t$ if it is kept alive. The put should be exercised at time $t$ if
+\[
+  K-S_t\ge P_t(S_t),
+\]
+so the critical price satisfies
+\begin{equation}\label{eq:ch12-boundary}
+  K-S^*(t)=P_t\bigl(S^*(t)\bigr).
+\end{equation}
+Below $S^*(t)$, the intrinsic value exceeds the \term{continuation value} $P_t$, and the holder exercises immediately. Above $S^*(t)$, the continuation value, which includes the insurance, exceeds the intrinsic value, and the holder keeps the option. The function $S^*(t)$ is called the \term{early exercise boundary}. It has three properties.
+\begin{enumerate}[label=\arabic*.]
+  \item At maturity, $S^*(T)=K$, because the put is then exercised whenever it is in the money.
+  \item Before maturity, $S^*(t)<K$, because some puts that are in the money should not be exercised yet.
+  \item The boundary $S^*(t)$ increases with $t$ and converges to $K$ as $t\to T$.
+\end{enumerate}
+\Cref{fig:ch12-boundary} shows the boundary for an example. One year before maturity, this put should be exercised only if the share price is below about $74.9$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch12-boundary}
+  \caption{Early exercise boundary $S^*(t)$ of an American put ($K=100$, $T=1$, $r=5\%$, $\sigma=25\%$). Below the curve, the intrinsic value exceeds the continuation value, and the put is exercised immediately. Above the curve, it is optimal to keep the option.}
+  \label{fig:ch12-boundary}
+\end{figure}
+
+The American put is worth more than the European put precisely because of this right. The difference $P-p\ge0$ is called the \term{early exercise premium}. It is strictly positive whenever there is a positive probability that early exercise will be optimal.
+
+\subsection{Summary of the bounds}
+
+\Cref{tab:ch12-bounds} collects the bounds of the last three sections.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{No-arbitrage bounds for options on a share without dividends.}
+  \label{tab:ch12-bounds}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Option & Lower bound & Upper bound\\
+    \midrule
+    European call & $\max(S_0-K\ee^{-rT},\,0)$ & $S_0$\\
+    European put & $\max(K\ee^{-rT}-S_0,\,0)$ & $K\ee^{-rT}$\\
+    American call & $\max(S_0-K\ee^{-rT},\,0)$ & $S_0$\\
+    American put & $\max(K-S_0,\,0)$ & $K$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The two put rows differ in one point. The bounds of the European put contain the present value $K\ee^{-rT}$, because it can pay only at the time $T$. The bounds of the American put contain $K$ itself, because it can be exercised now or at any later time.
+
+\section{What determines the price of an option}\label{sec:ch12-variables}
+
+Six variables affect the price of an option:
+\begin{enumerate}[label=\arabic*.]
+  \item the current share price $S_0$,
+  \item the strike price $K$,
+  \item the time to maturity $T$,
+  \item the risk-free interest rate $r$,
+  \item the volatility $\sigma$ of the share, and
+  \item the dividends that are expected during the life of the option.
+\end{enumerate}
+We do not need a pricing model in order to understand the direction of their effects. Arbitrage reasoning and economic intuition are enough. We change one variable at a time and leave everything else as it is, including the probability distribution of the return of the share.\corr{ch12-ceteris}
+
+\subsection{The share price}
+
+Calls, both European and American, \emph{increase} with $S_0$. A higher share price makes it more likely that the call finishes in the money. The lower bound $S_0-K\ee^{-rT}$ increases with $S_0$ as well.
+
+Puts, both European and American, \emph{decrease} with $S_0$. A higher share price makes it less likely that the put has value at expiry.
+
+These are the most intuitive effects. If you pay for the right to buy, you want the asset to be expensive at maturity, and a higher starting point helps.
+
+\subsection{The strike price}
+
+Calls \emph{decrease} with $K$. A higher strike means that you must pay more upon exercise. The right to buy at $100$ is more valuable than the right to buy at $110$. For two European calls with the strikes $K_1<K_2$,
+\begin{equation}\label{eq:ch12-strike}
+  c(K_1)\ge c(K_2).
+\end{equation}
+The proof is short. At maturity, $\pos{S_T-K_1}\ge\pos{S_T-K_2}$ for all values of $S_T$. In the absence of arbitrage, the larger payoff must have at least as large a value today.
+
+Puts \emph{increase} with $K$. A higher strike means that you can sell at a higher price. The right to sell at $110$ is more valuable than the right to sell at $100$.
+
+\subsection{The time to maturity}
+
+American calls and puts are \emph{non-decreasing} in $T$. An American option with a longer maturity can do everything that an option with a shorter maturity can do. It has the same exercise rights, and more. Therefore
+\begin{equation}\label{eq:ch12-maturity}
+  C(T_2)\ge C(T_1),\qquad P(T_2)\ge P(T_1)\qquad\text{for }T_2>T_1 .
+\end{equation}
+
+For European options, the effect is \emph{generally positive, but not guaranteed}. A European option can be exercised only at maturity, so an option with a longer maturity cannot replicate an option with a shorter one. For European calls on shares without dividends the effect is unambiguous, since $C=c$ and $C$ is non-decreasing in $T$. For European puts, a longer maturity lowers the present value $K\ee^{-rT}$ of the strike. This discounting effect can dominate, and the put can then be worth less although it has more time.
+
+\subsection{The risk-free rate}
+
+Calls, both European and American, \emph{increase} with $r$. A higher rate reduces the present value $K\ee^{-rT}$ of the strike payment. Buying the share through a call defers the payment, and higher rates make the deferral more valuable. The lower bound $c\ge S_0-K\ee^{-rT}$ increases with $r$ as well.
+
+Puts, both European and American, \emph{decrease} with $r$. A higher rate reduces the present value of the strike that is received upon exercise. Selling the share through a put defers the receipt of $K$, and higher rates make this deferral more costly.
+
+\subsection{Volatility}
+
+All options, European and American, calls and puts, \emph{increase} with $\sigma$. Higher volatility means larger potential price swings in both directions. The holder of an option benefits from the favourable swings and is protected from the adverse ones, because the holder can walk away. More volatility means more extreme outcomes, and more extreme outcomes make insurance more valuable. This is the single most important variable in option pricing.
+
+\Cref{fig:ch12-volatility} shows the effect for options at the money. The European call and the American call have the same price. The American put lies above the European put because of the early exercise premium. In this example the premium is close to $0.5$ over most of the range, so it matters most, relative to the price of the put, when volatility is low.\corr{ch12-premium}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch12-volatility}
+  \caption{Prices of options at the money as functions of the volatility $\sigma$ ($S_0=K=100$, $T=1$, $r=5\%$). All prices increase with volatility.}
+  \label{fig:ch12-volatility}
+\end{figure}
+
+\subsection{Dividends}
+
+Dividends reduce the share price on the ex-dividend date. Calls therefore \emph{decrease} with the expected dividends, because a lower share price reduces the expected payoff of a call. Puts \emph{increase} with the expected dividends, because a lower share price increases the expected payoff of a put.
+
+If the share pays known dividends whose present value is $D$ during the life of the options, put--call parity becomes
+\begin{equation}\label{eq:ch12-parity-dividends}
+  c+K\ee^{-rT}=p+S_0-D .
+\end{equation}
+The share price is effectively replaced by $S_0-D$, the share price net of the present value of the dividends. The proof is the one of \cref{thm:ch12-parity}, except that portfolio~B now also borrows the amount $D$ at time $0$ and repays the loan with the dividends.\corr{ch12-parity-dividends}
+
+\subsection{Summary of the effects}
+
+\Cref{tab:ch12-effects} summarizes the effects of the six variables.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Effect on the price of an option when one variable increases and all others stay the same. The sign $+^*$ means that the effect is positive for a share without dividends, and generally positive but not guaranteed otherwise. The question mark means that the effect can go either way, because discounting and optionality work against each other.}
+  \label{tab:ch12-effects}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{European} & \multicolumn{2}{c}{American}\\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Variable that increases & Call $c$ & Put $p$ & Call $C$ & Put $P$\\
+    \midrule
+    Share price $S_0$ & $+$ & $-$ & $+$ & $-$\\
+    Strike price $K$ & $-$ & $+$ & $-$ & $+$\\
+    Time to maturity $T$ & $+^*$ & ? & $+$ & $+$\\
+    Risk-free rate $r$ & $+$ & $-$ & $+$ & $-$\\
+    Volatility $\sigma$ & $+$ & $+$ & $+$ & $+$\\
+    Dividends & $-$ & $+$ & $-$ & $+$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{keyidea}
+Memorizing this table is unnecessary. Understanding the economics behind each entry is sufficient.
+\end{keyidea}
+
+\section{The time value of options}\label{sec:ch12-timevalue}
+
+\subsection{Decomposition}
+
+By \cref{def:ch12-intrinsic}, every option price can be decomposed:
+\[
+  \text{option price}=\text{intrinsic value}+\text{time value}.
+\]
+The definition uses $\max(S_0-K,\,0)$ as the intrinsic value of a call, which is the standard among practitioners. For European options it is more natural to use the \term{adjusted intrinsic value} $\max(S_0-K\ee^{-rT},\,0)$, which accounts for the fact that the strike is paid at maturity and not today:
+\begin{equation}\label{eq:ch12-adjusted}
+  c=\underbrace{\max\bigl(S_0-K\ee^{-rT},\,0\bigr)}_{\text{adjusted intrinsic value}}
+   +\underbrace{\Bigl(c-\max\bigl(S_0-K\ee^{-rT},\,0\bigr)\Bigr)}_{\text{adjusted time value}} .
+\end{equation}
+With this definition, the time value of a European call on a share without dividends is never negative. This follows directly from the lower bound $c\ge S_0-K\ee^{-rT}$. With the standard definition it is not negative either, since $S_0-K\ee^{-rT}\ge S_0-K$ for $r\ge0$. The two definitions agree on the sign. The adjusted version simply gives a tighter decomposition.
+
+\subsection{Time value and moneyness}
+
+Options at the money have the largest time value. An option at the money is poised on the boundary between exercise and non-exercise, and small price movements in either direction decide whether it finishes in the money. This uncertainty is most valuable at the money. To be precise, the standard time value of a call is largest exactly at $S_0=K$, and the adjusted time value is largest at $S_0=K\ee^{-rT}$, slightly below the strike.\corr{ch12-peak}
+
+Options that are deep in the money or deep out of the money have little adjusted time value. A call that is deep in the money will almost certainly be exercised. Its value converges to $S_0-K\ee^{-rT}$, and little optionality remains. A call that is deep out of the money will almost certainly expire worthless. Its value converges to zero, because there is little chance of recovery.
+
+As a function of moneyness, the time value is therefore shaped like a hump. The left panel of \cref{fig:ch12-decay} shows the hump for three maturities. It grows with the time to maturity.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch12-decay}
+  \caption{Time value and time decay of European calls ($K=100$, $r=5\%$, $\sigma=25\%$). Left: the adjusted time value as a function of the share price for three maturities. Right: the price of three calls as the time to expiry shrinks to zero, from left to right. The dots mark the intrinsic values at expiry.}
+  \label{fig:ch12-decay}
+\end{figure}
+
+\subsection{Time decay}
+
+As $T\to0$, the time value decays to zero. At expiry no time is left, and no favourable price movement is possible:
+\[
+  \lim_{T\to0}\text{time value}=0 .
+\]
+The price of an option therefore converges to its intrinsic value at expiry, which is $\max(S_T-K,\,0)$ for a call and $\max(K-S_T,\,0)$ for a put. This \term{time decay} has three key properties.
+\begin{enumerate}[label=\arabic*.]
+  \item Time decay is not linear. For an option at the money, it accelerates as expiry approaches. The call at the money in \cref{fig:ch12-decay} loses $1.91$ in the first three months of its last year and $5.60$ in the last three months.
+  \item Options at the money lose time value fastest as expiry approaches.
+  \item Options that are deep in the money or deep out of the money lose time value slowly, because there is little to lose.
+\end{enumerate}
+
+In options trading, the rate of change of the option price with respect to time is called \term{theta}:
+\begin{equation}\label{eq:ch12-theta}
+  \Theta=\frac{\partial V}{\partial t},
+\end{equation}
+where $V$ is the price of the option and $t$ is the current time. For most long positions $\Theta<0$, so the option loses value as time passes, all else being equal. For a long call on a share without dividends, $\Theta<0$ always holds.
+
+\begin{keyidea}
+Time is generally the enemy of the option buyer. Time is generally the ally of the option seller.
+\end{keyidea}
+
+A European put that is deep in the money is the exception. It will almost certainly be exercised at maturity, so its price at time $t$ is approximately
+\begin{equation}\label{eq:ch12-deep-put}
+  p_t\approx K\ee^{-r(T-t)}-S_t .
+\end{equation}
+As time passes, $T-t$ decreases, the discounting weakens and $K\ee^{-r(T-t)}$ increases. The price of the put therefore \emph{increases} with time, which means that $\Theta>0$. At the same time, $K\ee^{-r(T-t)}<K$ gives
+\[
+  p_t\approx K\ee^{-r(T-t)}-S_t<K-S_t .
+\]
+The option trades below its intrinsic value, so its time value is negative. The two observations are consistent. The passage of time brings the holder closer to collecting $K$, and this is beneficial.
+
+\subsection{Interest value and insurance value}
+
+The lower bound of a European call can be rewritten as
+\begin{equation}\label{eq:ch12-interest}
+  c\ge S_0-K\ee^{-rT}=(S_0-K)+K\bigl(1-\ee^{-rT}\bigr).
+\end{equation}
+The first term is the traditional intrinsic value of a call in the money. The second term, $K(1-\ee^{-rT})$, is the \emph{interest advantage} of deferring the payment of the strike. Even for a call that is deep in the money, the time value thus has two components.
+\begin{enumerate}[label=\arabic*.]
+  \item The \term{insurance value} reflects the possibility that $S_T$ may fall below $K$.
+  \item The \term{interest value} is the benefit of paying $K$ later rather than now.
+\end{enumerate}
+Put--call parity makes this split exact. It says that $c=(S_0-K)+K(1-\ee^{-rT})+p$, so the insurance value is the price of the put with the same strike.\corr{ch12-insurance}
+
+As $T\to0$, both components vanish. There is no time for the share price to move, and there is no time to earn interest on $K$. As $T\to\infty$, the value of the call approaches $S_0$ if $r>0$, since $K\ee^{-rT}\to0$, and the time value converges to $S_0-\max(S_0-K,\,0)=\min(S_0,\,K)$. This is large but bounded. A perpetual call is valuable, but its value never exceeds the share price.
+
+\subsection{The subtlety of the European put}
+
+We have seen that the time value of a European put can be negative. The upper bound of its price shows that this must happen when the share price is low enough. The put satisfies $p\le K\ee^{-rT}$, and the intrinsic value $K-S_0$ exceeds this bound if
+\begin{equation}\label{eq:ch12-negative}
+  K-S_0>K\ee^{-rT}
+  \quad\Longleftrightarrow\quad
+  S_0<K\bigl(1-\ee^{-rT}\bigr).
+\end{equation}
+In this region the European put trades below its intrinsic value in every model. The time value can also be negative at higher share prices. For a put in the money, parity gives $p-(K-S_0)=c-K(1-\ee^{-rT})$, so the time value is negative whenever the call with the same strike is worth less than the interest on the strike.\corr{ch12-negative} In \cref{fig:ch12-timevalue} this is the case for all share prices below about $85.2$.
+
+Why does this happen? The European put cannot be exercised until $T$. Even if the share is nearly worthless, the holder cannot collect $K$ before maturity, and the present value of this delayed payment is only $K\ee^{-rT}<K$. This is precisely the situation in which an \emph{American} put would be exercised early. The holder of the American put collects $K$ now, invests it and avoids the discounting penalty.
+
+A negative time value of a European put is not a paradox.
+
+\begin{keyidea}
+It is the cost of being forced to wait.
+\end{keyidea}
+
+\section{Summary}\label{sec:ch12-summary}
+
+Options introduce asymmetric payoffs. The buyer pays a premium for the right to choose, and receives $\max(S_T-K,\,0)$ from a call or $\max(K-S_T,\,0)$ from a put. Asymmetry is the defining feature that separates options from forwards.
+
+Put--call parity is a consistency condition that does not depend on any model. For European options it reads $c+K\ee^{-rT}=p+S_0$, and every violation implies an arbitrage. American options satisfy the inequalities $S_0-K\le C-P\le S_0-K\ee^{-rT}$ instead.
+
+The absence of arbitrage also bounds option prices without any model: a European call satisfies $\max(S_0-K\ee^{-rT},\,0)\le c\le S_0$, and a European put satisfies $\max(K\ee^{-rT}-S_0,\,0)\le p\le K\ee^{-rT}$. The bounds for American puts differ because of early exercise.
+
+The early exercise of an American call on a share without dividends is never optimal. Therefore $C=c$, and the right to exercise early has zero value. Exercising early would sacrifice both the time value of money and the insurance. Dividends change this conclusion.
+
+American puts, in contrast, may be exercised early. If a put is deep in the money, it is better to collect $K$ now than to wait. An early exercise boundary $S^*(t)$ separates the region of exercise from the region of continuation.
+
+Six variables determine option prices: $S_0$, $K$, $T$, $r$, $\sigma$ and dividends. Volatility is the most important one, and it always increases the value of an option.
+
+The time value reflects optionality and decays to zero at maturity. It is largest at the money and small deep in or out of the money, and its decay accelerates near expiry. European puts can have a negative time value, which is the cost of forced waiting.
+
+\begin{keyidea}
+Parity and bounds hold in every model, because they rest on the absence of arbitrage alone. The exact price of an option between the bounds needs a model.
+\end{keyidea}
+
+The next chapter supplies such a model. It turns to the pricing of options, to the Black--Scholes framework and to the mathematics of replication under uncertainty.
+
+\section{Exercises}\label{sec:ch12-exercises}
+
+\begin{exercise}[Payoffs and profit]\label{exr:ch12-one}
+A European call on the share XYZ has the strike $K=65$ and the premium $c=4.50$.
+\begin{enumerate}
+  \item Compute the payoff and the profit for $S_T\in\{55,\,60,\,65,\,70,\,75,\,80\}$.
+  \item What is the breakeven price of the share?
+  \item What is the maximum loss of the buyer of the call?
+  \item What is the maximum loss of the seller of the call?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Put--call parity]\label{exr:ch12-two}
+A share without dividends has the price $S_0=42$. European options with $K=40$ and $T=0.5$ are available. The risk-free rate is $r=8\%$ (continuously compounded). The European call trades at $c=5.50$.
+\begin{enumerate}
+  \item Use put--call parity to determine the price $p$ of the European put.
+  \item The market quotes $p=2.00$. Describe the arbitrage strategy in detail.
+  \item Compute the arbitrage profit per share.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[European bounds]\label{exr:ch12-three}
+Consider a share without dividends with $S_0=90$, $K=85$, $T=1$ and $r=4\%$.
+\begin{enumerate}
+  \item Compute the lower and the upper bound for the price of the European call.
+  \item Compute the lower and the upper bound for the price of the European put.
+  \item A broker quotes $c=4.00$. Show that this violates the lower bound, and describe the arbitrage.
+  \item Verify that your arbitrage generates a non-negative payoff in every scenario.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Early exercise]\label{exr:ch12-four}
+An American call on a share without dividends has the strike $K=50$ and a maturity of three months. The risk-free rate is $r=10\%$, and the share price is $S_0=62$.
+\begin{enumerate}
+  \item Compute the lower bound for the price of this call.
+  \item What would the holder receive from immediate exercise?
+  \item Show that the lower bound exceeds the value of immediate exercise.
+  \item Explain economically why early exercise is suboptimal.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[American put--call inequality]\label{exr:ch12-five}
+A share without dividends has the price $S_0=55$. For American options with $K=50$ and $T=0.25$, the risk-free rate is $r=6\%$, and the call is priced at $C=8.00$.
+\begin{enumerate}
+  \item State the put--call inequality for American options.
+  \item Compute the upper and the lower bound for $C-P$.
+  \item Determine the range of prices of the American put $P$ that are free of arbitrage.
+  \item If $P=1.50$, is the inequality satisfied?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Variables and option prices]\label{exr:ch12-six}
+A European call on a share without dividends is currently priced at $c=6.00$, with $S_0=100$, $K=100$, $T=0.5$, $r=5\%$ and $\sigma=25\%$.\corr{ch12-exercise} For each of the following changes, taken one at a time, state whether the price of the call increases, decreases or may do either, and explain why.
+\begin{enumerate}
+  \item The share price $S_0$ increases to $105$.
+  \item The strike $K$ increases to $105$.
+  \item The maturity $T$ increases to $1.0$.
+  \item The risk-free rate $r$ increases to $8\%$.
+  \item The volatility $\sigma$ increases to $35\%$.
+  \item The company announces a dividend of \$2 that is payable in three months.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Analysis of the time value]\label{exr:ch12-seven}
+A European put has $K=100$, $T=1$ and $r=6\%$.
+\begin{enumerate}
+  \item Compute the upper bound $K\ee^{-rT}$ for the price of the European put.
+  \item For $S_0=2$, compute the intrinsic value $K-S_0$ and compare it with the upper bound. Is the time value negative?
+  \item For $S_0=98$, close to the money, would you expect the time value to be positive or negative? Explain.
+  \item Explain why the holder of an American put would exercise early in the situation of part~(b).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Proving a bound]\label{exr:ch12-eight}
+Prove that for European calls on a share without dividends with the strikes $K_1<K_2$,
+\[
+  c(K_1)-c(K_2)\le(K_2-K_1)\,\ee^{-rT}.
+\]
+\emph{Hint.} Consider a portfolio that is long one call with the strike $K_1$ and short one call with the strike $K_2$, and analyse its maximum payoff at maturity.
+\begin{enumerate}
+  \item Write down the payoff of this portfolio at maturity for each scenario: $S_T<K_1$, $K_1\le S_T<K_2$ and $S_T\ge K_2$.
+  \item Show that the payoff never exceeds $K_2-K_1$.
+  \item Conclude the bound from the absence of arbitrage.
+  \item Interpret the result. What does it say about how fast call prices decrease with the strike?
+\end{enumerate}
+\end{exercise}

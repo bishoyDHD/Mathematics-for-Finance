@@ -1,0 +1,52 @@
+% ===========================================================================
+%  Mathematics for Finance -- book edition
+%  Adapted from the course text by Sukrit Mittal (MIT licence, see LICENSE)
+%  Build:  latexmk -lualatex main.tex
+% ===========================================================================
+\documentclass[11pt,oneside,openany]{book}
+\input{preamble}
+\hypersetup{
+  pdftitle={Mathematics for Finance},
+  pdfauthor={Sukrit Mittal},
+  pdfsubject={Book edition adapted from the open course text (MIT licence)},
+  pdfkeywords={mathematical finance, no-arbitrage, portfolio theory, CAPM, value at risk, options, Black-Scholes}}
+\begin{document}
+\frontmatter
+\input{front/title}
+\input{front/source-note}
+\input{front/preface}
+\cleardoublepage\pdfbookmark[0]{Contents}{contents}
+\tableofcontents
+\input{front/notation}
+\mainmatter
+\renewcommand{\partintro}{The first part asks how markets can be modelled and what the value of money is. \Cref{ch:systems} introduces mathematical finance and the structure of financial systems. \Cref{ch:market} builds the simplest market model that shows what the absence of arbitrage means. \Cref{ch:tvm} treats the value of money over time: compounding, discounting and streams of payments. \Cref{ch:moneymarket} turns to bonds, discount factors and short-term interest rates.}
+\part{Foundations of Mathematical Finance}
+\input{chapters/ch01}
+\input{chapters/ch02}
+\input{chapters/ch03}
+\input{chapters/ch04}
+\renewcommand{\partintro}{The second part asks how an investor should allocate capital, and how risk can be measured. \Cref{ch:portfolios} defines risk and return and studies portfolios of two securities. \Cref{ch:riskfree} adds a risk-free asset and the preferences of the investor. \Cref{ch:multi} extends the optimization to many assets. \Cref{ch:capm} derives the capital asset pricing model and separates systematic from idiosyncratic risk. \Cref{ch:utility} explains decisions under uncertainty with expected utility. \Cref{ch:var} measures downside risk with quantiles of the loss distribution.}
+\part{Portfolio Theory}
+\input{chapters/ch05}
+\input{chapters/ch06}
+\input{chapters/ch07}
+\input{chapters/ch08}
+\input{chapters/ch09}
+\input{chapters/ch10}
+\renewcommand{\partintro}{The third part prices contracts whose value derives from other assets, and puts them to use. \Cref{ch:forwards} covers forwards and futures: contracts, prices, margins and hedging. \Cref{ch:options} describes options, their payoffs and their general properties. \Cref{ch:pricing} prices options in the binomial model and in the Black--Scholes model, including American options. \Cref{ch:engineering} applies derivatives to delta hedging, to the management of the Greeks, to the hedging of business risk, and to speculation.}
+\part{Futures and Options}
+\input{chapters/ch11}
+\input{chapters/ch12}
+\input{chapters/ch13}
+\input{chapters/ch14}
+\appendix
+\input{back/recap}
+\input{back/problemset1}
+\input{back/problemset2}
+\input{back/projects}
+\input{back/changes}
+\input{back/licence}
+\backmatter
+\input{back/bibliography}
+\input{back/index}
+\end{document}

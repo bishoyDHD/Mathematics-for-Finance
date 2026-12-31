@@ -1,0 +1,248 @@
+\chapter{Introduction to Portfolios}\label{ch:portfolios}
+
+\section{Risk and return: the core trade-off}\label{sec:ch5-tradeoff}
+
+Finance is not about maximizing return. It is about choosing how much risk you are willing to tolerate for a given return. Without risk there is no reward, but there are no free lunches either. This trade-off has been understood for centuries, and the mathematics came later.\corr{ch5-riskreturn}
+
+We begin with return, which answers a simple question: how much did my investment change in value? Even simple questions deserve precise definitions, because ambiguity at this point infects everything that follows.
+
+\section{Measuring return}\label{sec:ch5-return}
+
+Let $V_0$ be the initial value of an investment and let $V_T$ be its value at the end of the period. As in \cref{ch:market}, we work with the simple return, and from now on we write $R_P$ for the return on a portfolio:
+\begin{equation}\label{eq:ch5-return}
+  R_P=\frac{V_T-V_0}{V_0}.
+\end{equation}
+
+The future value $V_T$ is unknown today, and so is the return. We therefore model the return as a random variable. This is not pessimism. It is intellectual honesty.
+
+\section{Expected return}\label{sec:ch5-expected}
+
+\begin{definition}[Expected return]\label{def:ch5-expected}
+Suppose that $R_P$ takes the values $r_1,\dots,r_n$ with the probabilities $p_1,\dots,p_n$. The \term{expected return} is the average of the possible outcomes, weighted by their probabilities:
+\begin{equation}\label{eq:ch5-expected}
+  \E[R_P]=\sum_{i=1}^{n}p_i\,r_i .
+\end{equation}
+\end{definition}
+
+The expected return summarizes the centre of the distribution of returns. It is not a guaranteed outcome, and it need not be the most likely one. It is the average that emerges in the long run when the same experiment is repeated many times. Markets do not promise outcomes. They only offer distributions.
+
+\section{Measuring risk: variance}\label{sec:ch5-variance}
+
+Risk is about dispersion and not about direction. The classical measure of dispersion is the variance.
+
+\begin{definition}[Variance and standard deviation]\label{def:ch5-variance}
+The \term{variance} of the return is its mean squared deviation from the expected return,
+\begin{equation}\label{eq:ch5-variance}
+  \Var(R_P)=\E\bigl[(R_P-\E[R_P])^2\bigr],
+\end{equation}
+and its square root,
+\begin{equation}\label{eq:ch5-sd}
+  \sigma_P=\sqrt{\Var(R_P)},
+\end{equation}
+is the \term{standard deviation}. In finance the standard deviation of a return is also called its \term{volatility}.
+\end{definition}
+
+Large deviations increase the variance, whether they are upwards or downwards. The standard deviation has the same units as the return itself, which makes it easier to interpret and to compare.
+
+\subsection{A criticism of variance}
+
+The variance treats upside surprises and downside disasters as equally undesirable. Investors rarely agree with that philosophy. The criticism is old, and it is justified.
+
+\section{Downside risk and semi-variance}\label{sec:ch5-semivariance}
+
+\begin{definition}[Semi-variance]\label{def:ch5-semivariance}
+Let $b$ be a benchmark, which is often zero or the expected return. The \term{semi-variance} of the return relative to $b$ is
+\begin{equation}\label{eq:ch5-semivariance}
+  \operatorname{SemiVar}(R_P)=\E\bigl[\max(0,\,b-R_P)^2\bigr].
+\end{equation}
+\end{definition}
+
+Only deviations below the benchmark count, so the semi-variance focuses on losses. It is nevertheless less popular than the variance. It is harder to compute, it is harder to optimize, and it breaks some elegant mathematics. Conceptually, however, it is closer to the way in which people think about risk. Beauty and realism rarely coexist.
+
+\section{Portfolios of two securities}\label{sec:ch5-two}
+
+\subsection{Return}
+
+Consider two securities with returns $R_1$ and $R_2$, and a portfolio with weights $w_1$ and $w_2$, where $w_1+w_2=1$. By \cref{eq:ch2-weights} the return on the portfolio is
+\begin{equation}\label{eq:ch5-two-return}
+  R_P=w_1R_1+w_2R_2 .
+\end{equation}
+Let $\mu_1$ and $\mu_2$ denote the expected returns on the two securities. By the linearity of the expectation, the expected return on the portfolio is
+\begin{equation}\label{eq:ch5-two-mean}
+  \mu_P=w_1\mu_1+w_2\mu_2 .
+\end{equation}
+This relationship is linear and intuitive.
+
+\subsection{Risk}
+
+Let $\sigma_1$ and $\sigma_2$ denote the standard deviations of the two returns, both of them positive, and let $\rho$ denote their \term{correlation}, so that $\Cov(R_1,R_2)=\rho\,\sigma_1\sigma_2$. The variance of the portfolio is
+\begin{align}
+  \sigma_P^2&=w_1^2\sigma_1^2+w_2^2\sigma_2^2+2w_1w_2\Cov(R_1,R_2)\notag\\
+  &=w_1^2\sigma_1^2+w_2^2\sigma_2^2+2w_1w_2\,\rho\,\sigma_1\sigma_2 .\label{eq:ch5-two-variance}
+\end{align}
+
+\begin{keyidea}
+Risk depends on how assets move together, and not on their individual volatilities alone.
+\end{keyidea}
+
+\Cref{fig:ch5-correlated} illustrates the point with three simulated price paths. Two of the assets rise and fall together, so holding both of them removes little risk. The third asset moves differently, and it is this difference that makes a combination valuable.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch05-correlated}
+  \caption{Simulated prices of three assets. The daily returns of assets~A and~B have a correlation of $0.8$, and each of them has a correlation of $-0.3$ with the returns of asset~C.}
+  \label{fig:ch5-correlated}
+\end{figure}
+
+\subsection{The mechanism of diversification}
+
+\begin{proposition}[Diversification]\label{prop:ch5-diversification}
+If $\rho<1$, then every portfolio with $0<w_1<1$ has less risk than the weighted average of the risks of its components:
+\begin{equation}\label{eq:ch5-diversification}
+  \sigma_P<w_1\sigma_1+w_2\sigma_2 .
+\end{equation}
+The smaller the correlation, the greater the reduction.
+\end{proposition}
+\begin{proof}
+By \cref{eq:ch5-two-variance},
+\[
+  (w_1\sigma_1+w_2\sigma_2)^2-\sigma_P^2=2w_1w_2\,(1-\rho)\,\sigma_1\sigma_2 .
+\]
+The right-hand side is positive because $w_1,w_2>0$ and $\rho<1$, and it increases as $\rho$ falls.
+\end{proof}
+
+The benefit is greatest when the correlation is negative. Even if both assets are risky by themselves, their combination can then be less risky than either of them; \cref{thm:ch5-conditions} below says exactly when this happens.\corr{ch5-reduction} This insight goes back to \textcite{markowitz1952} and earned Harry Markowitz a share of the Nobel Prize in economics in 1990.\corr{ch5-photo} Diversification has a limit, however. It cannot eliminate \term{systematic risk}, which is the risk that affects the whole market.
+
+\section{Two-asset theory}\label{sec:ch5-theory}
+
+Consider now all portfolios of two risky assets. Four facts describe them.\corr{ch5-curve}
+
+\begin{enumerate}[label=\arabic*.]
+  \item In a diagram with the standard deviation $\sigma$ on the horizontal axis and the expected return $\mu$ on the vertical axis, all portfolios of the two assets lie on one curve. If $\mu_1\ne\mu_2$ and $\abs{\rho}<1$, the curve is smooth and is a branch of a hyperbola.
+  \item If the variance is plotted against the weight of one asset, the curve is a parabola.
+  \item An investor who can choose only between these two assets picks a point on the curve, and the choice depends on the investor's attitude to risk.
+  \item Without short selling, every portfolio is a convex combination of the two assets, which means that both weights lie between zero and one. With short selling one of the weights may be negative.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch05-frontier}
+  \caption{All portfolios of two risky assets with $\mu_1=8\%$, $\sigma_1=15\%$, $\mu_2=14\%$, $\sigma_2=25\%$ and $\rho=0.2$. The upper branch is the efficient frontier. A low risk goes together with a low expected return, and a high risk with a high expected return.}
+  \label{fig:ch5-frontier}
+\end{figure}
+
+\subsection{The efficient frontier}
+
+Let $w$ be the weight of asset~1, so that $1-w$ is the weight of asset~2. As $w$ varies, the expected return and the variance of the portfolio trace out the curve given by
+\begin{align}
+  \mu(w)&=w\,\mu_1+(1-w)\,\mu_2,\label{eq:ch5-mu-w}\\
+  \sigma^2(w)&=w^2\sigma_1^2+(1-w)^2\sigma_2^2+2w(1-w)\,\rho\,\sigma_1\sigma_2 .\label{eq:ch5-sigma-w}
+\end{align}
+
+\begin{definition}[Efficient frontier]\label{def:ch5-frontier}
+A portfolio is \term[efficient portfolio]{efficient} if no other portfolio has the same or a lower risk together with a higher expected return, or the same expected return together with a lower risk. The set of efficient portfolios is called the \term{efficient frontier}.
+\end{definition}
+
+For two assets the efficient frontier is the upper branch of the curve, as \cref{fig:ch5-frontier} shows. Its portfolios offer the highest expected return for a given level of risk. The portfolios on the lower branch are dominated, because a better choice with the same risk always exists. Each point of the curve corresponds to one value of $w$. The points that represent the assets themselves correspond to holding 100\% of one asset, and diversification, that is, a choice of $0<w<1$, improves the trade-off between risk and return compared with holding a single asset.
+
+\section{The minimum-variance portfolio}\label{sec:ch5-mvp}
+
+\begin{definition}[Minimum-variance portfolio]\label{def:ch5-mvp}
+The \term{minimum-variance portfolio} (MVP) of a given set of assets is the portfolio with the lowest possible variance.
+\end{definition}
+
+\begin{theorem}[Minimum-variance portfolio of two assets]\label{thm:ch5-mvp}
+Let $\sigma_1^2+\sigma_2^2-2\rho\,\sigma_1\sigma_2>0$. The minimum-variance portfolio is then unique, and its weights are
+\begin{equation}\label{eq:ch5-mvp}
+  w_1^{*}=\frac{\sigma_2^2-\rho\,\sigma_1\sigma_2}{\sigma_1^2+\sigma_2^2-2\rho\,\sigma_1\sigma_2},
+  \qquad
+  w_2^{*}=\frac{\sigma_1^2-\rho\,\sigma_1\sigma_2}{\sigma_1^2+\sigma_2^2-2\rho\,\sigma_1\sigma_2}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+We minimize $\sigma_P^2$ subject to $w_1+w_2=1$. Substituting $w_2=1-w_1$ turns this into a problem in one variable without a constraint:\corr{ch5-lagrange}
+\[
+  \sigma_P^2=w_1^2\sigma_1^2+(1-w_1)^2\sigma_2^2+2w_1(1-w_1)\,\rho\,\sigma_1\sigma_2 .
+\]
+We set the derivative with respect to $w_1$ equal to zero:
+\[
+  2w_1\sigma_1^2-2(1-w_1)\sigma_2^2+2(1-2w_1)\,\rho\,\sigma_1\sigma_2=0 .
+\]
+Collecting the terms that contain $w_1$ gives
+\[
+  2w_1\left(\sigma_1^2+\sigma_2^2-2\rho\,\sigma_1\sigma_2\right)=2\sigma_2^2-2\rho\,\sigma_1\sigma_2 ,
+\]
+and division by the bracket gives $w_1^{*}$. The formula for $w_2^{*}=1-w_1^{*}$ follows.
+
+It remains to show that the critical point is a minimum. The second derivative is
+\begin{equation}\label{eq:ch5-second}
+  \frac{\dd^2\sigma_P^2}{\dd w_1^2}=2\left(\sigma_1^2+\sigma_2^2-2\rho\,\sigma_1\sigma_2\right),
+\end{equation}
+which is positive by assumption. Hence $\sigma_P^2$ is a strictly convex function of $w_1$, and the critical point is its unique minimum.
+\end{proof}
+
+The assumption of the theorem is harmless. Because $\rho\le1$, the expression $\sigma_1^2+\sigma_2^2-2\rho\,\sigma_1\sigma_2$ is at least $(\sigma_1-\sigma_2)^2\ge0$. It vanishes only if the assets are perfectly correlated, $\rho=1$, and have identical volatilities, $\sigma_1=\sigma_2$. In that case all portfolios have the same risk.
+
+\begin{remark}[Lagrange multipliers]\label{rem:ch5-lagrange}
+The same weights can be found with a Lagrange multiplier $\lambda$ for the constraint. This method will be needed in \cref{ch:multi}, where there are too many weights to eliminate them one by one. The Lagrangian is
+\[
+  \mathcal{L}(w_1,w_2,\lambda)=w_1^2\sigma_1^2+w_2^2\sigma_2^2+2w_1w_2\,\rho\,\sigma_1\sigma_2-\lambda\,(w_1+w_2-1).
+\]
+Setting its derivatives with respect to $w_1$ and $w_2$ equal to zero gives
+\[
+  2w_1\sigma_1^2+2w_2\,\rho\,\sigma_1\sigma_2=\lambda
+  \qquad\text{and}\qquad
+  2w_2\sigma_2^2+2w_1\,\rho\,\sigma_1\sigma_2=\lambda .
+\]
+Equating the two left-hand sides gives $w_1(\sigma_1^2-\rho\,\sigma_1\sigma_2)=w_2(\sigma_2^2-\rho\,\sigma_1\sigma_2)$, and together with $w_1+w_2=1$ this yields \cref{eq:ch5-mvp} again.
+\end{remark}
+
+\section{When does diversification reduce risk?}\label{sec:ch5-conditions}
+
+When can a second, riskier asset push the risk of a portfolio below that of the less risky asset? The answer depends on the correlation and on whether short selling is allowed.
+
+\begin{theorem}[Conditions for risk reduction]\label{thm:ch5-conditions}
+Let asset~1 be the less risky asset, so that $\sigma_1<\sigma_2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $-1\le\rho<\sigma_1/\sigma_2$, there is a portfolio without short selling whose risk satisfies $\sigma_P<\sigma_1$.
+  \item If $\rho=\sigma_1/\sigma_2$, every portfolio satisfies $\sigma_P\ge\sigma_1$.
+  \item If $\sigma_1/\sigma_2<\rho\le1$, there is a portfolio with $\sigma_P<\sigma_1$, but it requires short selling. Every portfolio without short selling satisfies $\sigma_P\ge\sigma_1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $\sigma_1<\sigma_2$, the common denominator in \cref{eq:ch5-mvp} is positive. The first numerator, $\sigma_2^2-\rho\,\sigma_1\sigma_2=\sigma_2(\sigma_2-\rho\,\sigma_1)$, is positive as well, because $\rho\le1<\sigma_2/\sigma_1$. Asset~1 therefore always has a positive weight in the minimum-variance portfolio. The second numerator, $\sigma_1^2-\rho\,\sigma_1\sigma_2=\sigma_1(\sigma_1-\rho\,\sigma_2)$, is positive, zero or negative according to whether $\rho$ is smaller than, equal to or greater than $\sigma_1/\sigma_2$, and $w_2^{*}$ has the same sign.
+
+Regard $\sigma_P^2$ as a function of $w_2$. It is a strictly convex parabola, it takes the value $\sigma_1^2$ at $w_2=0$, and its minimum is at $w_2^{*}$. In case~(i) the minimum lies at $w_2^{*}>0$, where $\sigma_P<\sigma_1$, and since $w_1^{*}>0$ no short selling is needed. In case~(ii) the minimum lies at $w_2=0$, so no portfolio has a risk below $\sigma_1$. In case~(iii) the minimum lies at $w_2^{*}<0$, which requires asset~2 to be sold short. For $w_2\ge0$ the parabola is increasing, so $\sigma_P\ge\sigma_1$.
+\end{proof}
+
+\Cref{fig:ch5-rho} shows the possible shapes. Line~1 corresponds to $\rho=1$ and line~5 to $\rho=-1$; in these two cases the curve consists of straight lines, and for $\rho=-1$ a suitable portfolio has no risk at all. Lines~1 and~2 belong to case~(iii), line~3 to case~(ii), and lines~4 and~5 to case~(i).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch05-rho}
+  \caption{Portfolios of two assets for five values of the correlation: $\rho=1$ (line~1), $\rho=0.8$ (line~2), $\rho=\sigma_1/\sigma_2=0.5$ (line~3), $\rho=-0.2$ (line~4) and $\rho=-1$ (line~5). The thick parts of the lines are portfolios without short selling, and the thin parts require it.}
+  \label{fig:ch5-rho}
+\end{figure}
+
+\section{The equation of the frontier}\label{sec:ch5-equation}
+
+We can describe the curve without the parameter $w$. Assume that $\mu_1\ne\mu_2$.\corr{ch5-equation} Solving \cref{eq:ch5-mu-w} for $w$ gives
+\begin{equation}\label{eq:ch5-w-mu}
+  w=\frac{\mu-\mu_2}{\mu_1-\mu_2},
+  \qquad
+  1-w=\frac{\mu_1-\mu}{\mu_1-\mu_2},
+\end{equation}
+and substituting this into \cref{eq:ch5-sigma-w} gives
+\begin{equation}\label{eq:ch5-frontier}
+  \sigma^2(\mu)=\left(\frac{\mu-\mu_2}{\mu_1-\mu_2}\right)^{2}\sigma_1^2
+  +\left(\frac{\mu_1-\mu}{\mu_1-\mu_2}\right)^{2}\sigma_2^2
+  +2\left(\frac{\mu-\mu_2}{\mu_1-\mu_2}\right)\left(\frac{\mu_1-\mu}{\mu_1-\mu_2}\right)\rho\,\sigma_1\sigma_2 .
+\end{equation}
+
+This quadratic equation describes all possible portfolios of the two assets. For each target $\mu$ of the expected return it gives the only possible, and therefore the smallest, risk $\sigma$. The upper branch of the curve, which has the highest $\mu$ for each $\sigma$, is the efficient frontier.
+
+\section{Summary}\label{sec:ch5-summary}
+
+Risk and return are inseparable, because every investment decision balances a potential reward against uncertainty. Expected return is simple, but risk is subtle: the expected return on a portfolio is a linear combination of the expected returns on its components, whereas its risk depends on how the components interact. The variance is a useful but imperfect measure of risk. It captures dispersion, but it treats gains and losses alike.
+
+Diversification is powered by correlation. Combining assets that are less than perfectly correlated reduces risk. Two assets are enough to reveal the mathematics and the intuition of modern portfolio theory, and they prepare the ground for the more complex portfolios and the full efficient frontier of the next two chapters.

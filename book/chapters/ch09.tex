@@ -1,0 +1,809 @@
+\chapter{Utility Functions and Risk Aversion}\label{ch:utility}
+
+\section{Six lotteries}\label{sec:ch9-lotteries}
+
+Suppose that you have \$100. \Cref{fig:ch9-lotteries} shows six lotteries. Each of them has one hundred tickets, and every stroke in the figure stands for one ticket. In lottery (a), for example, one ticket wins \$200, two tickets win \$187, and 31 tickets win \$70, which is the lowest prize.
+
+Consider three questions before you read on. Would you invest your \$100 in lottery (a)? If you had to choose between the lotteries (a) and (b), which of them would you take? And which of the six lotteries do you like best?
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-lotteries}
+  \caption{Six lotteries with one hundred tickets each. The numbers are prizes in dollars, and each stroke is one ticket. The lotteries come from the experiments described by \textcite{lopes1987}.}
+  \label{fig:ch9-lotteries}
+\end{figure}
+
+The expected prize is about \$100 in all six lotteries. The lotteries (a) and (b) even have the same standard deviation, \$32.\corr{ch9-lotteries} Yet hardly anyone is indifferent among them, and different people make different choices. Neither the expected value nor the variance explains what people choose. We need a theory of preferences.
+
+\section{Why utility?}\label{sec:ch9-why}
+
+Up to now we have used mean--variance preferences, which are convenient but restrictive. Utility theory answers a deeper question: what does it mean to choose rationally under uncertainty?
+
+\subsection{The limits of mean--variance preferences}
+
+Recall the mean--variance utility $U(\mu,\sigma^2)=\mu-\frac{\gamma}{2}\sigma^2$ of \cref{def:ch6-utility}. It works well when returns are normally distributed. It captures, however, only the first two moments of the distribution of returns. It ignores skewness, kurtosis and the risk in the tails, and unless returns are normal it presupposes quadratic preferences, which are problematic, as we shall see below.
+
+\begin{example}\label{ex:ch9-mv-fails}
+Consider two investments that both have the expected return $\mu=10\%$ and the standard deviation $\sigma=15\%$. The returns on investment~A are normally distributed. The returns on investment~B are skewed: small gains are frequent, and catastrophic losses are rare but possible. Mean--variance preferences treat the two investments as identical. Most investors would not.
+\end{example}
+
+\subsection{What utility theory provides}
+
+Utility theory offers four things. It is general, because it works for any distribution of returns. It has a foundation, because it rests on axioms for rational choice. It is flexible, because it can take higher moments such as skewness into account. And it is connected to asset pricing, to the CAPM and beyond. Utility theory is the rigorous foundation beneath portfolio theory.
+
+\subsection{What utility is not}
+
+Utility is not money, because more money does not always mean more utility. Utility is not happiness, because it is not psychology. Nor is it satisfaction in a psychological sense, because it is a mathematical construct. Utility is a \emph{numerical representation of preferences}.
+
+Under certainty, utility is \term[utility!ordinal and cardinal]{ordinal}. If $u(W_1)>u(W_2)$ for two levels of wealth $W_1$ and $W_2$, we know only that $W_1$ is preferred to $W_2$. The magnitude of the difference has no intrinsic meaning. When lotteries are ranked by expected utility, utility is \emph{cardinal} up to a positive affine transformation, as \cref{prop:ch9-affine} will show.
+
+In \cref{sec:ch6-indifference} we represented preferences by the indifference curves $\mu=\bar U+\frac{\gamma}{2}\sigma^2$. This was a special case of utility theory. Now we generalize.
+
+\section{Preferences and choice}\label{sec:ch9-preferences}
+
+Consider uncertain outcomes, which we call \term[lottery]{lotteries}. We assume that an investor can rank them. We write $A\succ B$ if $A$ is preferred to $B$, and $A\sim B$ if the investor is indifferent between $A$ and $B$. We write $A\succeq B$ if $A$ is preferred to $B$ or the investor is indifferent. A utility function assigns numbers that are consistent with such a ranking.
+
+\begin{example}\label{ex:ch9-ranking}
+Consider three possibilities: \$100 for certain; lottery~1, which gives \$0 or \$200 with a probability of 50\% each; and lottery~2, which gives \$80 with a probability of 60\% and \$150 with a probability of 40\%. An investor ranks them in the order
+\[
+  \text{lottery 2}\ \succ\ \text{\$100 for certain}\ \succ\ \text{lottery 1}.
+\]
+The expected value of lottery~1 is $0.5\times0+0.5\times200=\$100$, and that of lottery~2 is $0.6\times80+0.4\times150=\$108$. Although lottery~1 has the same expected value as the certain \$100, the investor prefers the certain amount. This reveals risk aversion.
+\end{example}
+
+\subsection{Rationality as consistency}
+
+Rationality does not mean intelligence. It means that choices are consistent, so that there are no cycles in the preferences, and that preferences are stable, so that the choices of today are consistent with those of tomorrow.
+
+An example shows what this rules out. Suppose that an investor states the preferences $A\succ B$, $B\succ C$ and $C\succ A$. These preferences are irrational, because they form a cycle. An investor who owns $A$ would pay a small amount to exchange it for $C$, since $C\succ A$. The investor would then pay to exchange $C$ for $B$, since $B\succ C$, and pay once more to exchange $B$ for $A$, since $A\succ B$. After three trades the investor is back at the start, but poorer. Such a sequence of trades is called a \term{money pump}.
+
+\section{The axioms of expected utility}\label{sec:ch9-axioms}
+
+To represent preferences by expected utility, we assume four axioms. They were formalized by \textcite{vnm1944}, and this axiomatization became foundational in modern economics and finance. For two lotteries $A$ and $B$ and a probability $p$, we write $pA+(1-p)B$ for the compound lottery that gives the lottery $A$ with probability $p$ and the lottery $B$ with probability $1-p$.
+
+\begin{axiom}[Completeness]\label{ax:ch9-completeness}
+For any two lotteries $A$ and $B$, exactly one of the following statements holds: $A\succ B$, $B\succ A$, or $A\sim B$.
+\end{axiom}
+
+The investor can always compare and rank alternatives, and there are no incomparable pairs. This is a strong assumption, because in practice people often face choices that are hard to compare.
+
+\begin{axiom}[Transitivity]\label{ax:ch9-transitivity}
+If $A\succeq B$ and $B\succeq C$, then $A\succeq C$.
+\end{axiom}
+
+Preferences are consistent, and there are no cycles.\corr{ch9-transitivity} Without this axiom the investor is exposed to the money pump described above. The axiom is reasonable, and violations indicate incoherent preferences.
+
+\begin{axiom}[Continuity]\label{ax:ch9-continuity}
+If $A\succ B\succ C$, there is a probability $p\in(0,1)$ such that $B\sim pA+(1-p)C$.
+\end{axiom}
+
+No outcome is infinitely better or infinitely worse than another. Suppose, for example, that $A$ is a gain of \$1 million, $B$ is a gain of \$100,000, and $C$ is a gain of nothing. Continuity says that there is a probability $p$ at which you are indifferent between a guaranteed \$100,000 and a lottery that gives \$1 million with probability $p$ and nothing with probability $1-p$. For a risk-neutral investor this probability is $p=0.10$, because $0.10\times\$1{,}000{,}000=\$100{,}000$. A risk-averse investor requires a higher probability.\corr{ch9-continuity} The axiom is philosophically controversial, but it is mathematically necessary for a representation by a utility function.
+
+\begin{axiom}[Independence]\label{ax:ch9-independence}
+If $A\succ B$, then $pA+(1-p)C\succ pB+(1-p)C$ for every lottery $C$ and every $p\in(0,1)$.
+\end{axiom}
+
+Mixing two lotteries with the same third lottery preserves their ranking. Suppose, for example, that $A$ is \$100 for certain, $B$ gives \$200 or nothing with equal probabilities, and $C$ is \$50 for certain. If you prefer $A$ to $B$, you must also prefer a lottery that gives $A$ or $C$ with equal probabilities to a lottery that gives $B$ or $C$ with equal probabilities. This is the most controversial axiom. Many subjects in experiments violate it, most famously in the \term{Allais paradox} \parencite{allais1953}. It is nevertheless necessary for a representation by expected utility.
+
+\begin{theorem}[Expected utility theorem of von Neumann and Morgenstern]\label{thm:ch9-vnm}
+Preferences satisfy \cref{ax:ch9-completeness,ax:ch9-transitivity,ax:ch9-continuity,ax:ch9-independence} if and only if there is a utility function $u$ such that lotteries are ranked by their expected utility:
+\[
+  A\succeq B\quad\Longleftrightarrow\quad\E[u(W_A)]\ge\E[u(W_B)] ,
+\]
+where $W_A$ and $W_B$ are the random outcomes of the two lotteries. For a lottery with the outcomes $W_1,\dots,W_n$ and the probabilities $p_1,\dots,p_n$, the expected utility is
+\begin{equation}\label{eq:ch9-eu}
+  \E[u(W)]=\sum_{i=1}^n p_i\,u(W_i).
+\end{equation}
+\end{theorem}
+
+We do not prove this theorem here; a proof can be found in \textcite{vnm1944}. It is a representation result. Preferences can be summarized by a single function $u$, and choice reduces to the maximization of expected utility.
+
+\subsection{Why the theorem matters}
+
+The theorem tells us that preferences that satisfy the axioms are equivalent to the maximization of expected utility. We can therefore model the behaviour of investors as the problem of maximizing $\E[u(W)]$, and every problem of portfolio choice reduces to the search for the best distribution of wealth.
+
+The theorem has a limitation. It guarantees only that $u$ exists. It does not tell us what $u$ looks like. That requires additional assumptions or estimation.
+
+\section{Expected utility maximization}\label{sec:ch9-maximization}
+
+Let the random variable $W$ be the future wealth of an investor. The investor chooses the portfolio that maximizes
+\begin{equation}\label{eq:ch9-objective}
+  \E[u(W)]
+\end{equation}
+subject to the budget constraint. This is a very general formulation of choice under uncertainty.
+
+In \cref{ch:riskfree,ch:multi} we found optimal portfolios by mean--variance optimization, that is, by solving
+\[
+  \max_{\w}\ \w\T\bmu-\frac{\gamma}{2}\,\w\T\Sig\,\w .
+\]
+For an arbitrary utility function $u$ and the initial wealth $W_0$, the problem becomes\corr{ch9-objective}
+\begin{equation}\label{eq:ch9-portfolio}
+  \max_{\w}\ \E\bigl[u\bigl(W_0(1+\w\T\bm R)\bigr)\bigr],
+\end{equation}
+where $\bm R$ is the vector of returns. The first problem assumes quadratic utility or normal returns. The second one works for any distribution of returns and for any utility function.
+
+\begin{example}[Portfolio choice with exponential utility]\label{ex:ch9-exponential}
+There is a risk-free asset with the return $R_f=5\%$ and a risky asset whose return $R_S$ is normally distributed with the expected value $\mu=12\%$ and the standard deviation $\sigma=20\%$. The investor has the utility function $u(W)=-\ee^{-\gamma W}$ with $\gamma=0.01$ and the initial wealth $W_0=100$. If $w$ is the weight of the risky asset, the final wealth is $W=W_0\bigl[1+wR_S+(1-w)R_f\bigr]$, and the problem is
+\[
+  \max_{w}\ \E\Bigl[-\ee^{-\gamma W_0[1+wR_S+(1-w)R_f]}\Bigr].
+\]
+The final wealth is normally distributed. By \cref{eq:ch9-cara-mv} below, the investor maximizes
+\[
+  \E[W]-\frac{\gamma}{2}\Var(W)=W_0\bigl[1+R_f+w(\mu-R_f)\bigr]-\frac{\gamma}{2}\,W_0^2\,w^2\sigma^2 ,
+\]
+and the first-order condition gives
+\begin{equation}\label{eq:ch9-cara-weight}
+  w^{*}=\frac{\mu-R_f}{\gamma\,\sigma^2\,W_0}.
+\end{equation}
+With the numbers of the example,
+\[
+  w^{*}=\frac{0.12-0.05}{0.01\times0.04\times100}=\frac{0.07}{0.04}=1.75 .
+\]
+The investor puts 175\% of the wealth into the risky asset and borrows 75\% at the risk-free rate.
+\end{example}
+
+\subsection{Affine transformations}
+
+\begin{proposition}[Affine transformations]\label{prop:ch9-affine}
+If $u$ represents the preferences of an investor, then so does $\tilde u=a\,u+b$ for all constants $a>0$ and $b$.
+\end{proposition}
+\begin{proof}
+Suppose that $A$ is preferred to $B$ under $u$, so that $\E[u(W_A)]>\E[u(W_B)]$. Since $a>0$,
+\[
+  \E[\tilde u(W_A)]=a\,\E[u(W_A)]+b>a\,\E[u(W_B)]+b=\E[\tilde u(W_B)] ,
+\]
+and the ranking is preserved.
+\end{proof}
+
+If $u(W)=\ln W$ represents your preferences, for example, then $\tilde u(W)=10\ln W+5$ and $\hat u(W)=0.5\ln W-3$ represent them as well. Only the shape of the utility function matters, not its scale or its location.
+
+\section{Common utility functions}\label{sec:ch9-functions}
+
+Three families of utility functions dominate the theory and the practice of finance. Each of them has strengths and weaknesses, and none of them is universally correct. \Cref{tab:ch9-why} says why they are popular, and \cref{fig:ch9-shapes} shows their shapes.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Why three families of utility functions dominate.}
+  \label{tab:ch9-why}
+  \begin{tabularx}{\textwidth}{@{}P{27mm}LL@{}}
+    \toprule
+    Utility function & Main features & Typical uses\\
+    \midrule
+    Quadratic & It is analytically tractable, it justifies mean--variance analysis, and it is connected to the CAPM. & Mean--variance analysis and the CAPM\\
+    Exponential (CARA) & It is tractable when wealth is normally distributed, and it has constant absolute risk aversion. & Pricing of derivatives and theoretical models\\
+    Power (CRRA) & It is empirically more realistic, and it is the standard in macroeconomics. & Asset pricing and macroeconomics\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-shapes}
+  \caption{The shapes of the common utility functions. Since only the shape matters, all functions have been shifted and scaled so that they have the value 0 and the slope 1 at $W=100$. The quadratic function has $\gamma=1/150$ and reaches its satiation point at $W=150$. The exponential function has $\gamma=0.02$.}
+  \label{fig:ch9-shapes}
+\end{figure}
+
+\subsection{Quadratic utility}
+
+The \term[utility function!quadratic]{quadratic utility function} is
+\begin{equation}\label{eq:ch9-quadratic}
+  u(W)=W-\frac{\gamma}{2}\,W^2,\qquad\gamma>0 .
+\end{equation}
+Its first derivative $u'(W)=1-\gamma W$ is positive for $W<1/\gamma$, so the function is increasing up to this point. Its second derivative $u''(W)=-\gamma$ is negative, so the function is concave.
+
+Quadratic utility is closely connected to mean--variance analysis. Let the random wealth $W$ have the expected value $\mu_W$ and the variance $\sigma_W^2$. We expand $W^2$ about the mean,
+\[
+  W^2=\bigl((W-\mu_W)+\mu_W\bigr)^2=(W-\mu_W)^2+2\mu_W(W-\mu_W)+\mu_W^2 ,
+\]
+and take expectations. Since $\E[W-\mu_W]=0$, this gives $\E[W^2]=\sigma_W^2+\mu_W^2$. Hence
+\begin{equation}\label{eq:ch9-quadratic-mv}
+  \E[u(W)]=\E[W]-\frac{\gamma}{2}\,\E[W^2]=\mu_W-\frac{\gamma}{2}\,\sigma_W^2-\frac{\gamma}{2}\,\mu_W^2 .
+\end{equation}
+Expected utility depends only on the mean and the variance of wealth, whatever its distribution may be. If the last term varies little among the portfolios under comparison, it can be neglected, and the investor approximately maximizes the mean--variance utility $\mu_W-\frac{\gamma}{2}\sigma_W^2$.\corr{ch9-quadratic}
+
+Quadratic utility has three problems.
+
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Satiation.} The marginal utility $u'(W)=1-\gamma W$ becomes negative for $W>1/\gamma$. Beyond this level of wealth, more money makes the investor worse off, which is not economically plausible. With $\gamma=0.01$, for example, marginal utility is negative for $W>100$. No one refuses wealth above \$100.
+  \item \emph{Increasing absolute risk aversion} (IARA). As wealth increases, the investor becomes more risk-averse in absolute terms. This is empirically false, because wealthy people take on more risk in absolute dollars.
+  \item \emph{No preference for skewness.} Deviations from the mean are penalized in the same way whether they are gains or losses, and all moments beyond the variance are ignored.\corr{ch9-symmetry}
+\end{enumerate}
+
+Despite these flaws quadratic utility is used, because it delivers mean--variance analysis, which is tractable and which the CAPM requires. This reflects a trade-off between tractability and realism.
+
+\begin{example}\label{ex:ch9-quadratic}
+Let $\gamma=0.01$. The utilities of three levels of wealth are
+\begin{align*}
+  u(50)&=50-0.005\times2{,}500=50-12.5=37.5 ,\\
+  u(100)&=100-0.005\times10{,}000=100-50=50 ,\\
+  u(150)&=150-0.005\times22{,}500=150-112.5=37.5 .
+\end{align*}
+Doubling the wealth from 50 to 100 increases utility by $50-37.5=12.5$. Increasing it further from 100 to 150 changes utility by $37.5-50=-12.5$. Utility decreases, which illustrates the problem of satiation.
+\end{example}
+
+\subsection{Exponential utility}
+
+The \term[utility function!exponential]{exponential utility function} is
+\begin{equation}\label{eq:ch9-exponential}
+  u(W)=-\ee^{-\gamma W},\qquad\gamma>0 ,
+\end{equation}
+or, after a positive affine transformation, $u(W)=-\frac1\gamma\,\ee^{-\gamma W}$. It is always increasing, because $u'(W)=\gamma\,\ee^{-\gamma W}>0$, and it is concave, because $u''(W)=-\gamma^2\ee^{-\gamma W}<0$. It has no satiation point, and it is defined for all real numbers $W$. It is also called CARA utility, for \emph{constant absolute risk aversion}. We shall see why in \cref{sec:ch9-arrow-pratt}.
+
+The first advantage of exponential utility is that it is tractable under normality. For $W\sim\Nor(\mu_W,\sigma_W^2)$ the moment generating function is
+\[
+  \E\bigl[\ee^{tW}\bigr]=\ee^{t\mu_W+\frac12t^2\sigma_W^2} .
+\]
+With $t=-\gamma$ we obtain
+\begin{equation}\label{eq:ch9-cara-eu}
+  \E[u(W)]=-\ee^{-\gamma\mu_W+\frac12\gamma^2\sigma_W^2}=-\exp\Bigl(-\gamma\Bigl[\mu_W-\frac{\gamma}{2}\sigma_W^2\Bigr]\Bigr).
+\end{equation}
+This is an increasing function of the expression in square brackets, so
+\begin{equation}\label{eq:ch9-cara-mv}
+  \max\ \E[u(W)]\quad\Longleftrightarrow\quad\max\ \Bigl[\mu_W-\frac{\gamma}{2}\,\sigma_W^2\Bigr].
+\end{equation}
+This is mean--variance optimization again, but now without the problem of satiation. The second advantage is that attitudes to risk do not depend on wealth. This simplifies many models.
+
+The main problem is that constant absolute risk aversion is empirically false. Consider a gamble in which one wins or loses \$1,000 with equal probabilities. A poor investor with a wealth of \$10,000 probably rejects it. A wealthy investor with \$10,000,000 probably accepts it, or a slightly more favourable version of it. Exponential utility predicts that both make the same choice, because risk aversion depends only on $\gamma$ and not on $W$. This is inconsistent with most empirical evidence, since wealthy people take larger risks in dollar terms than poor people do. Despite this flaw, exponential utility is widely used in models of option pricing, in portfolio optimization under normality and in theoretical analysis, because it is tractable.
+
+\begin{example}\label{ex:ch9-cara}
+Let $\gamma=0.0001$. The utilities of three levels of wealth are
+\begin{align*}
+  u(50{,}000)&=-\ee^{-5}\approx-0.00674 ,\\
+  u(100{,}000)&=-\ee^{-10}\approx-0.0000454 ,\\
+  u(1{,}000{,}000)&=-\ee^{-100}\approx0 .
+\end{align*}
+The marginal utilities at the first two levels are\corr{ch9-marginal}
+\[
+  u'(50{,}000)=0.0001\,\ee^{-5}\approx6.74\times10^{-7}
+  \qquad\text{and}\qquad
+  u'(100{,}000)=0.0001\,\ee^{-10}\approx4.54\times10^{-9} .
+\]
+Marginal utility decreases as wealth increases, but the ratio $-u''(W)/u'(W)=\gamma$ remains constant.
+\end{example}
+
+\subsection{Power utility}
+
+The \term[utility function!power]{power utility function} is
+\begin{equation}\label{eq:ch9-power}
+  u(W)=\frac{W^{1-\gamma}}{1-\gamma},\qquad\gamma>0,\ \gamma\ne1,
+  \qquad\text{and}\qquad u(W)=\ln W\quad\text{for }\gamma=1 .
+\end{equation}
+The logarithm belongs to this family because $(W^{1-\gamma}-1)/(1-\gamma)$ tends to $\ln W$ as $\gamma\to1$. Power utility is always increasing, because $u'(W)=W^{-\gamma}>0$, and concave, because $u''(W)=-\gamma W^{-\gamma-1}<0$. It has no satiation point, and it is defined only for $W>0$. If $\gamma\ge1$, then $u(W)\to-\infty$ as $W\to0$, which means that bankruptcy is infinitely bad.\corr{ch9-bankruptcy} Power utility is also called CRRA utility, for \emph{constant relative risk aversion}.
+
+It has three advantages. The first is \term{scale invariance}.
+
+\begin{proposition}[Scale invariance]\label{prop:ch9-scale}
+Under power utility the ranking of lotteries does not change if all payoffs are multiplied by the same constant $\lambda>0$.
+\end{proposition}
+\begin{proof}
+For a lottery with the random payoff $W_A$ and for $\gamma\ne1$,
+\[
+  \E[u(\lambda W_A)]=\E\biggl[\frac{(\lambda W_A)^{1-\gamma}}{1-\gamma}\biggr]=\lambda^{1-\gamma}\,\E\biggl[\frac{W_A^{1-\gamma}}{1-\gamma}\biggr]=\lambda^{1-\gamma}\,\E[u(W_A)] .
+\]
+The same factor $\lambda^{1-\gamma}>0$ appears for every other lottery and cancels in the comparison. For $\gamma=1$ the constant $\ln\lambda$ is added to every expected utility, which does not change the ranking either.
+\end{proof}
+
+If all prices and all wealth double, behaviour is unchanged. This matches observation: rich people do not become infinitely risk-averse. The second advantage is that power utility is empirically realistic. Studies suggest values of $\gamma$ between 1 and 10 for most investors, and logarithmic utility with $\gamma=1$ is a common benchmark. The third advantage is its use in asset pricing. Power utility appears in the consumption CAPM, in models of long-run risk and in models of habit formation. It is the workhorse of modern macro-finance.
+
+\begin{example}\label{ex:ch9-power}
+For $\gamma=2$ power utility is $u(W)=W^{-1}/(-1)=-1/W$. Then $u(50)=-0.02$, $u(100)=-0.01$, $u(200)=-0.005$ and $u(1{,}000)=-0.001$. Doubling the wealth from 50 to 100 increases utility by $0.01$, and doubling it again from 100 to 200 increases utility by only $0.005$. The gain from doubling decreases. The relative risk aversion, which we define in \cref{sec:ch9-arrow-pratt}, is nevertheless constant and equal to $\gamma$.
+\end{example}
+
+\subsubsection{Logarithmic utility}
+
+For $\gamma=1$ we have $u(W)=\ln W$, $u'(W)=1/W$ and $u''(W)=-1/W^2$. This is the simplest function of the family, and it is often used as a benchmark. It has a remarkable connection to the \term{Kelly criterion}. Maximizing $\E[\ln W]$ is equivalent to maximizing the long-run geometric growth rate of wealth, which is the foundation of the betting strategy of Kelly.
+
+As an example, $\ln50\approx3.912$, $\ln100\approx4.605$ and $\ln200\approx5.298$. The gain in utility from doubling is always $\ln2\approx0.693$, regardless of the starting point.
+
+\subsection{Comparison}
+
+\Cref{tab:ch9-comparison} compares the three families. The abbreviation DARA stands for decreasing absolute risk aversion.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Comparison of the three families of utility functions.}
+  \label{tab:ch9-comparison}
+  \begin{tabularx}{\textwidth}{@{}P{35mm}LLL@{}}
+    \toprule
+    Feature & Quadratic & Exponential & Power\\
+    \midrule
+    \rule[-2.2ex]{0pt}{5.6ex}Form & $W-\frac{\gamma}{2}W^2$ & $-\ee^{-\gamma W}$ & $\dfrac{W^{1-\gamma}}{1-\gamma}$\\
+    Domain & $W<1/\gamma$ & all real $W$ & $W>0$\\
+    Satiation & Yes (a major flaw) & No & No\\
+    Mean--variance form & Exact & Under normality & No\\
+    Absolute risk aversion & Increasing (IARA) & Constant (CARA) & Decreasing (DARA)\\
+    Relative risk aversion & Increasing & Increasing & Constant (CRRA)\\
+    Scale invariance & No & No & Yes\\
+    Empirical realism & Poor & Poor & Good\\
+    Tractability & High & High & Medium\\
+    Main use & Portfolio theory & Pricing of derivatives & Asset pricing, macroeconomics\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The practical advice is simple. Use quadratic utility only when mean--variance analysis is required, as in the CAPM. Use exponential utility for tractability under normality. Use power utility when realism matters more than tractability. Most modern research uses power utility.
+
+\section{Risk aversion}\label{sec:ch9-aversion}
+
+Risk aversion captures the dislike of uncertainty.
+
+\begin{definition}[Attitudes to risk]\label{def:ch9-attitudes}
+An investor with the utility function $u$ is \term[risk aversion]{risk-averse} if they prefer the expected value of a lottery to the lottery itself:
+\begin{equation}\label{eq:ch9-averse}
+  u\bigl(\E[W]\bigr)\ge\E[u(W)]\qquad\text{for every random wealth } W .
+\end{equation}
+The investor is \term{risk-neutral} if equality always holds, and \term{risk-loving} if the inequality is always reversed.
+\end{definition}
+
+A risk-averse investor values certainty more than risk. Most investors belong to this group. A risk-neutral investor is indifferent between a certain amount and a fair gamble. This is rare in practice, and it corresponds to a linear utility function $u(W)=aW+b$ with $a>0$. A risk-loving investor prefers risk to certainty, as gamblers and some entrepreneurs do, and has a convex utility function. From here on we focus on risk-averse investors.
+
+\begin{example}\label{ex:ch9-attitudes}
+Option A gives \$50 for certain. Option B gives \$100 or nothing with equal probabilities. The expected value of both options is \$50. A risk-averse investor chooses option A, a risk-neutral investor is indifferent, and a risk-loving investor chooses option B. Most people choose option A, which is evidence of risk aversion.
+\end{example}
+
+\subsection{Concavity and risk aversion}
+
+\begin{theorem}[Risk aversion and concavity]\label{thm:ch9-concavity}
+An investor is risk-averse if and only if the utility function $u$ is concave. If $u$ is twice differentiable, this means that $u''(W)\le0$.
+\end{theorem}
+\begin{proof}
+Suppose first that $u$ is concave. Then \term{Jensen's inequality} says that $u(\E[W])\ge\E[u(W)]$ for every random variable $W$. This is exactly the definition of risk aversion.
+
+Suppose now that $u(\E[W])\ge\E[u(W)]$ for every $W$. Consider a lottery that gives $W_1$ with probability $p$ and $W_2$ with probability $1-p$. The assumption then says
+\[
+  u\bigl(pW_1+(1-p)W_2\bigr)\ge p\,u(W_1)+(1-p)\,u(W_2).
+\]
+Since this holds for all $W_1$, $W_2$ and all $p\in[0,1]$, the function $u$ is concave by definition.\corr{ch9-concavity}
+\end{proof}
+
+For a concave function the marginal utility $u'(W)$ is decreasing, so additional wealth provides less and less additional satisfaction. Losing \$10 hurts more than gaining \$10 feels good. This asymmetry explains risk aversion.
+
+\subsection{Certainty equivalent and risk premium}
+
+\begin{definition}[Certainty equivalent and risk premium]\label{def:ch9-ce}
+The \term{certainty equivalent} $\CE$ of a lottery with the random outcome $W$ is the certain amount that gives the same utility as the lottery:
+\begin{equation}\label{eq:ch9-ce}
+  u(\CE)=\E[u(W)].
+\end{equation}
+The \term{risk premium} is the difference
+\begin{equation}\label{eq:ch9-rp}
+  \RP=\E[W]-\CE .
+\end{equation}
+\end{definition}
+
+The risk premium is the amount that an investor would give up, on average, to avoid the risk. It is non-negative for a risk-averse investor, zero for a risk-neutral investor, and negative or zero for a risk-loving investor. \Cref{fig:ch9-concavity} shows both quantities. The investor is indifferent between the lottery and its certainty equivalent.\corr{ch9-indifferent}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-concavity}
+  \caption{Risk aversion for $u(W)=\ln W$ and a lottery that gives \$50 or \$150 with equal probabilities. The utility of the expected wealth, $u(\E[W])$, exceeds the expected utility $\E[u(W)]$. The certainty equivalent is \$86.60, and the risk premium is \$13.40.}
+  \label{fig:ch9-concavity}
+\end{figure}
+
+\begin{example}\label{ex:ch9-ce}
+An investor with $u(W)=\ln W$ faces a lottery that gives \$100 or \$25 with equal probabilities. The expected value is $\E[W]=0.5\times100+0.5\times25=62.5$, and the expected utility is
+\[
+  \E[u(W)]=0.5\ln100+0.5\ln25=0.5\times4.605+0.5\times3.219=3.912 .
+\]
+The certainty equivalent solves $\ln\CE=3.912$, which gives $\CE=\ee^{3.912}=50$. The risk premium is $\RP=62.5-50=12.5$. The investor is willing to give up \$12.50 of expected wealth to avoid the risk: \$50 for certain is worth as much as a gamble with an expected value of \$62.50.
+\end{example}
+
+\subsection{Diminishing marginal utility}
+
+The first dollar is more valuable than the millionth dollar. This observation is the foundation of risk aversion. \Cref{fig:ch9-marginal} shows it for the logarithm and compares the marginal utilities of the common utility functions. All concave functions have a decreasing marginal utility, but it decreases at different rates.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-marginal}
+  \caption{Diminishing marginal utility. Left: under logarithmic utility every additional \$40 of wealth adds less utility than the previous one. Right: the marginal utilities of the functions in \cref{fig:ch9-shapes}, scaled so that $u'(100)=1$.}
+  \label{fig:ch9-marginal}
+\end{figure}
+
+\section{The Arrow--Pratt measures of risk aversion}\label{sec:ch9-arrow-pratt}
+
+How risk-averse is an investor? Two measures answer this question. They were developed independently by \textcite{arrow1965} and \textcite{pratt1964}.
+
+\begin{definition}[Absolute and relative risk aversion]\label{def:ch9-arrow-pratt}
+The \term[risk aversion!absolute]{absolute risk aversion} and the \term[risk aversion!relative]{relative risk aversion} of an investor with the utility function $u$ at the wealth $W$ are
+\begin{equation}\label{eq:ch9-arrow-pratt}
+  A(W)=-\frac{u''(W)}{u'(W)}
+  \qquad\text{and}\qquad
+  R(W)=-W\,\frac{u''(W)}{u'(W)}=W\,A(W).
+\end{equation}
+\end{definition}
+
+\subsection{Absolute risk aversion}
+
+The function $A(W)$ measures risk aversion in absolute terms, that is, in dollars. A higher value means that the investor is more risk-averse, and the measure determines the optimal allocation of the portfolio. The following argument explains the formula.
+
+Consider a small risk $\tilde\varepsilon$ with $\E[\tilde\varepsilon]=0$ and $\Var(\tilde\varepsilon)=\sigma^2$. A second-order Taylor expansion about the current wealth $W$ gives
+\[
+  u(W+\tilde\varepsilon)\approx u(W)+u'(W)\,\tilde\varepsilon+\frac12\,u''(W)\,\tilde\varepsilon^2 .
+\]
+We take expectations and use $\E[\tilde\varepsilon]=0$ and $\E[\tilde\varepsilon^2]=\sigma^2$:
+\[
+  \E[u(W+\tilde\varepsilon)]\approx u(W)+\frac12\,u''(W)\,\sigma^2 .
+\]
+The certainty equivalent satisfies $u(\CE)=\E[u(W+\tilde\varepsilon)]$, and by definition $\CE=W-\RP$. For a small risk premium, a first-order expansion of the left-hand side gives
+\[
+  u(W-\RP)\approx u(W)-u'(W)\,\RP .
+\]
+Equating the two expressions, we find
+\begin{equation}\label{eq:ch9-rp-approx}
+  \RP\approx-\frac{u''(W)}{2\,u'(W)}\,\sigma^2=\frac12\,A(W)\,\sigma^2 .
+\end{equation}
+Absolute risk aversion therefore determines directly how willing an investor is to bear small risks.
+
+\subsection{Relative risk aversion}
+
+The function $R(W)$ measures risk aversion in relative terms, that is, in percentages of wealth. It is more intuitive for comparisons between different levels of wealth, and it is the standard measure in asset pricing.
+
+The factor $W$ appears because $R(W)$ measures the aversion to \emph{proportional} risks. How do attitudes to risk change if wealth doubles? If $A(W)$ is constant, the investor tolerates the same risk in dollars as before. If $R(W)$ is constant, the investor tolerates twice the risk in dollars. The second case is more realistic.
+
+\subsection{The measures for the common functions}
+
+\emph{Quadratic utility.} For $u(W)=W-\frac{\gamma}{2}W^2$ we obtain
+\begin{equation}\label{eq:ch9-ap-quadratic}
+  A(W)=\frac{\gamma}{1-\gamma W}
+  \qquad\text{and}\qquad
+  R(W)=\frac{\gamma W}{1-\gamma W} .
+\end{equation}
+Both measures increase with wealth. This is unrealistic, because it suggests that rich people are more risk-averse.
+
+\emph{Exponential utility.} For $u(W)=-\ee^{-\gamma W}$ we obtain
+\begin{equation}\label{eq:ch9-ap-exponential}
+  A(W)=\frac{\gamma^2\ee^{-\gamma W}}{\gamma\,\ee^{-\gamma W}}=\gamma
+  \qquad\text{and}\qquad
+  R(W)=\gamma W .
+\end{equation}
+Absolute risk aversion is constant, as the name CARA suggests, but relative risk aversion increases linearly with wealth. The function is tractable but not realistic.
+
+\emph{Power utility.} For $u(W)=W^{1-\gamma}/(1-\gamma)$, and for $u(W)=\ln W$ with $\gamma=1$, we obtain
+\begin{equation}\label{eq:ch9-ap-power}
+  A(W)=\frac{\gamma W^{-\gamma-1}}{W^{-\gamma}}=\frac{\gamma}{W}
+  \qquad\text{and}\qquad
+  R(W)=\gamma .
+\end{equation}
+Absolute risk aversion decreases with wealth, which is realistic, and relative risk aversion is constant, as the name CRRA suggests. Power utility has the best empirical properties. Logarithmic utility has a relative risk aversion of one, which is often considered a moderate level. \Cref{fig:ch9-measures} shows the measures for all functions.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-measures}
+  \caption{Absolute risk aversion (left) and relative risk aversion (right) for quadratic utility with $\gamma=0.004$, exponential utility with $\gamma=0.01$, power utility with $\gamma=2$ and logarithmic utility.}
+  \label{fig:ch9-measures}
+\end{figure}
+
+\begin{example}\label{ex:ch9-measures}
+\Cref{tab:ch9-measures} compares four investors, first at the wealth $W=100$ and then at $W=200$.\corr{ch9-table} Only the investors with power and logarithmic utility keep their relative risk aversion when their wealth changes. This is consistent with the observation that rich people invest a roughly constant \emph{fraction} of their wealth in risky assets.
+\end{example}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Absolute and relative risk aversion at two levels of wealth.}
+  \label{tab:ch9-measures}
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    & \multicolumn{2}{c}{$W=100$} & \multicolumn{2}{c}{$W=200$} & \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Utility function & $A(W)$ & $R(W)$ & $A(W)$ & $R(W)$ & Change when wealth doubles\\
+    \midrule
+    Quadratic, $\gamma=0.004$ & 0.0067 & 0.67 & 0.020 & 4 & Both measures increase.\\
+    Exponential, $\gamma=0.01$ & 0.010\phantom{0} & 1 & 0.010 & 2 & $A$ is constant, $R$ doubles.\\
+    Power, $\gamma=2$ & 0.020\phantom{0} & 2 & 0.010 & 2 & $A$ halves, $R$ is constant.\\
+    Logarithmic & 0.010\phantom{0} & 1 & 0.005 & 1 & $A$ halves, $R$ is constant.\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Typical values of relative risk aversion}
+
+\Cref{tab:ch9-gamma} lists values that empirical studies and calibration exercises suggest.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Typical values of the coefficient of relative risk aversion $\gamma$.}
+  \label{tab:ch9-gamma}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Value of $\gamma$ & Risk aversion & Typical investor\\
+    \midrule
+    Below 1 & Low & Aggressive, young investors\\
+    1 (logarithmic utility) & Moderate & Benchmark\\
+    2 to 4 & Moderate to high & Typical household\\
+    5 to 10 & High & Conservative investors\\
+    Above 10 & Very high & Very cautious investors, close to retirement\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Some models of asset pricing require $\gamma>10$ to match historical returns on shares. This is the \term{equity premium puzzle} of \textcite{mehraprescott1985}. For portfolio choice when returns have heavier tails than the normal distribution, see \textcite{rosenzweig2021}.
+
+A higher $\gamma$ leads to a higher risk premium. \Cref{fig:ch9-premium} shows this for the lottery of \cref{fig:ch9-concavity}.\corr{ch9-premium} The investor with $\gamma=3$ demands much more compensation for the risk than the investor with $\gamma=0.5$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-premium}
+  \caption{The risk premium of a lottery that gives \$50 or \$150 with equal probabilities, for investors with power utility.}
+  \label{fig:ch9-premium}
+\end{figure}
+
+\section{Utility, mean--variance analysis, and the CAPM}\label{sec:ch9-capm}
+
+Mean--variance optimization and the CAPM assume that investors care only about $\mu$ and $\sigma^2$. When is this justified? Two conditions are sufficient. Either the investor has quadratic utility, or returns are normally distributed and the investor has a concave utility function. Under either condition, expected utility depends only on the mean and the variance.
+
+\subsection{First condition: quadratic utility}
+
+By \cref{eq:ch9-quadratic-mv}, the expected value of a quadratic utility function is
+\[
+  \E[u(W)]=\mu_W-\frac{\gamma}{2}\bigl(\sigma_W^2+\mu_W^2\bigr).
+\]
+It depends only on the mean and the variance, and among portfolios with similar means the term $\mu_W^2$ is approximately constant. The limitation is that quadratic utility has serious flaws, namely satiation and increasing absolute risk aversion. We therefore need an alternative justification.
+
+\subsection{Second condition: normal returns}
+
+\begin{theorem}[Mean--variance analysis under normality]\label{thm:ch9-normal}
+Suppose that the return $R_P$ on every portfolio is normally distributed with the mean $\mu_P$ and the variance $\sigma_P^2$. Let $u$ be an increasing and concave utility function that is defined for all real numbers, and let all expected utilities be finite. Then $\E[u(W)]$ depends on the portfolio only through $\mu_P$ and $\sigma_P$. It increases with $\mu_P$, and it does not increase with $\sigma_P$.
+\end{theorem}
+\begin{proof}
+The final wealth is $W=W_0(1+R_P)$, so $W\sim\Nor\bigl(W_0(1+\mu_P),\,W_0^2\sigma_P^2\bigr)$, and for $\sigma_P>0$
+\begin{equation}\label{eq:ch9-normal-eu}
+  \E[u(W)]=\int_{-\infty}^{\infty}u\bigl(W_0(1+r)\bigr)\,\frac{1}{\sqrt{2\pi\sigma_P^2}}\,\ee^{-\frac{(r-\mu_P)^2}{2\sigma_P^2}}\,\dd r .
+\end{equation}
+A normal distribution is fully characterized by its mean and its variance, so the integral depends on nothing else. A higher mean shifts wealth upwards in every state, which increases expected utility. A higher variance has the same effect as adding an independent risk with mean zero, and by Jensen's inequality this cannot increase the expected utility of a risk-averse investor.
+\end{proof}
+
+Every risk-averse investor therefore behaves as if they had preferences over $\mu_P$ and $\sigma_P$, and these preferences can be represented by indifference curves in the $(\sigma,\mu)$ plane, as in \cref{sec:ch6-indifference}. This justification does not require quadratic utility. It applies to exponential utility and to every other concave function that is defined for all real numbers. Power and logarithmic utility are not defined for negative wealth, which a normal distribution allows. For them the result is an approximation, which is good as long as the probability of losing everything is negligible.\corr{ch9-normal}
+
+\subsection{Are returns normal?}
+
+Empirically, returns are not perfectly normal. There are three main deviations. First, the distributions have \term{fat tails}: extreme events such as crashes and crises, which are sometimes called \enquote{black swans}, are more common than the normal distribution predicts. Second, the distributions are often \emph{skewed}. Some assets have a positive skewness, with payoffs like those of a lottery, and others have a negative skewness, which means that they carry the risk of a crash. Third, \emph{volatility varies over time}, and periods of high volatility cluster.
+
+Despite these violations the normal approximation is often good enough for portfolio optimization, for the measurement of risk over moderate horizons, and as a baseline for asset pricing. For the risk in the tails, for the pricing of derivatives and in periods of crisis, normality fails badly.
+
+\Cref{fig:ch9-skew} shows what mean--variance analysis misses.\corr{ch9-skew} The three distributions have the same mean of 10\% and the same standard deviation of 20\%, so a mean--variance investor is indifferent among them. An investor with power utility is not. For $\gamma=3$ the certainty equivalent of the normally distributed return is 3.9\%. It is 5.2\% if the distribution is skewed to the right, and only 1.3\% if it is skewed to the left.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-skew}
+  \caption{Left: three distributions of returns with the same mean and the same variance. Right: the certainty equivalent of the return for investors with power utility. (All distributions are cut off at a return of $-90\%$, so that wealth remains positive.)}
+  \label{fig:ch9-skew}
+\end{figure}
+
+\subsection{Utility and the CAPM}
+
+The first assumption of the CAPM in \cref{ass:ch8-capm} is that all investors are mean--variance optimizers. We now see that this assumption is justified by quadratic utility or by normal returns. Without either of these conditions, mean--variance optimization is just a heuristic. With one of them, it is \emph{optimal} behaviour.
+
+In the CAPM all investors hold the market portfolio and the risk-free asset. The mix depends on their risk aversion through
+\[
+  w^{*}=\frac{\mu_M-R_f}{\gamma\,\sigma_M^2},
+\]
+which is \cref{eq:ch6-optimal} for the market portfolio. Market clearing requires that the market portfolio is optimal for the \enquote{representative investor}, and this determines the relationship between expected returns and betas. If all investors maximize expected utility and one of the two conditions is satisfied, the CAPM holds in equilibrium.
+
+\subsection{What if returns are not normal?}
+
+The CAPM breaks down when returns have fat tails and when investors care about skewness, kurtosis and other higher moments. There are several extensions. Higher-moment versions of the CAPM include skewness and kurtosis in the pricing relation. Models of downside risk focus on the left tail, for example with the semi-variance or with Value at Risk. Factor models such as that of \textcite{famafrench1993} allow for several sources of systematic risk. These generalizations move beyond mean--variance analysis, but they lose the elegance and the tractability of the CAPM.
+
+\subsection{What changes with general utility?}
+
+Four things change when we replace the tractable case by the realistic one.
+
+\begin{enumerate}[label=\arabic*.]
+  \item The market portfolio need not be mean--variance efficient. With non-normal returns and power utility, investors care about skewness. Optimal portfolios tilt towards positive skewness and away from negative skewness, and the market portfolio reflects these preferences.
+  \item Pricing relations become nonlinear. Beta alone no longer determines the expected return. Co-skewness and co-kurtosis may matter, and factor models with several dimensions of risk are needed.
+  \item Heterogeneous preferences complicate equilibrium. Investors with different utility functions disagree about the ranking of portfolios, there is no single optimal risky portfolio, and aggregation is complex.
+  \item Preferences may depend on time and on the state of the world. Examples are models of habit formation, Epstein--Zin preferences, which separate risk aversion from intertemporal substitution, and state-dependent risk aversion.
+\end{enumerate}
+
+Modern asset pricing uses general utility functions, often power utility, to explain the equity premium puzzle, the volatility puzzle and the predictability of returns.
+
+\subsection{Wealth and portfolio choice}
+
+\Cref{fig:ch9-allocation} compares the portfolio choices of the two tractable families when wealth changes. By \cref{eq:ch9-cara-weight}, an investor with exponential utility invests a constant number of dollars in the risky asset, so the fraction decreases with wealth. An investor with power utility invests the same fraction at every level of wealth: doubling the wealth doubles the number of dollars in the risky asset. Power utility matches observed behaviour better. Rich people invest more dollars in risky assets, but they hold similar fractions of their portfolios in them as poorer investors do.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch09-allocation}
+  \caption{Portfolio choice and wealth for $\mu=15\%$, $\sigma=30\%$ and $R_f=5\%$. Left: the fraction of wealth in the risky asset. Right: the number of dollars in the risky asset. The weights under power utility are calculated with the approximation $w^{*}=(\mu-R_f)/(\gamma\sigma^2)$.}
+  \label{fig:ch9-allocation}
+\end{figure}
+
+\section{Summary}\label{sec:ch9-summary}
+
+Utility formalizes rational choice under uncertainty. The axioms of von Neumann and Morgenstern provide the foundation, expected utility is the criterion that follows from them, and a utility function is determined only up to a positive affine transformation.
+
+Risk aversion is equivalent to concavity. The condition $u''(W)<0$ captures the dislike of risk, and the Arrow--Pratt measures quantify it in absolute and in relative terms.
+
+Three families of utility functions dominate practice. Quadratic utility delivers mean--variance analysis but is flawed. Exponential utility is tractable and has constant absolute risk aversion. Power utility is empirically realistic and has constant relative risk aversion.
+
+Mean--variance analysis is a special case of expected utility. \Cref{tab:ch9-foundations} shows how the preceding chapters fit into the picture. They assumed mean--variance preferences without justification, and this chapter has provided the foundation. Mean--variance analysis is not arbitrary. It is optimal under specific conditions: quadratic utility, which is flawed but convenient, or normal returns, which are approximately realistic but fail in the tails. When these conditions fail, we need richer models, because skewness, kurtosis and tail risk matter. But mean--variance analysis remains the benchmark. Utility theory clarifies both the strengths and the limits of the CAPM.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The foundations of portfolio theory in utility theory.}
+  \label{tab:ch9-foundations}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Chapter & Framework & Assumption about preferences\\
+    \midrule
+    \cref{ch:riskfree} & Risk-free and risky assets, capital allocation line & Mean--variance (implicit)\\
+    \cref{ch:multi} & Many assets, minimum-variance portfolio & Mean--variance (implicit)\\
+    \cref{ch:capm} & CAPM and pricing with beta & Quadratic utility or normal returns\\
+    \cref{ch:utility} & General expected utility & Concave utility (risk aversion)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{keyidea}
+Utility theory is not psychology. It is a mathematical framework for consistent choice under uncertainty.
+\end{keyidea}
+
+Investors care about downside risk and not just about volatility. The next chapter therefore turns to a measure of risk that looks only at losses, Value at Risk.
+
+\section{Exercises}\label{sec:ch9-exercises}
+
+\begin{exercise}[Risk aversion and concavity]\label{exr:ch9-one}
+Let $u$ be a utility function.
+\begin{enumerate}
+  \item Show with Jensen's inequality that the concavity of $u$ implies risk aversion.
+  \item Give an example of a risk-averse investor who rejects a fair gamble.
+\end{enumerate}
+\end{exercise}
+\begin{solution}
+(a)~By Jensen's inequality, a concave function $u$ and a random variable $W$ satisfy $u(\E[W])\ge\E[u(W)]$. This is exactly the definition of risk aversion: the investor prefers the certain expected value to the risky lottery.
+
+(b)~Let $u(W)=\ln W$ and $W_0=100$. Consider a fair gamble in which the investor wins or loses \$20 with equal probabilities. The expected wealth is $\E[W]=0.5\times120+0.5\times80=100$. The expected utility of the gamble is
+\[
+  \E[u(W)]=0.5\ln120+0.5\ln80\approx0.5\times4.787+0.5\times4.382=4.585 ,
+\]
+and the utility of the certain amount is $u(100)=\ln100\approx4.605$. Since $4.605>4.585$, the investor rejects the fair gamble.
+\end{solution}
+
+\begin{exercise}[Arrow--Pratt measures]\label{exr:ch9-two}
+Use the measures of \cref{def:ch9-arrow-pratt}.
+\begin{enumerate}
+  \item Compute the absolute and the relative risk aversion of the exponential utility function $u(W)=-\ee^{-\gamma W}$.
+  \item Explain why this function is said to have constant absolute risk aversion.
+  \item Show that the power utility function $u(W)=W^{1-\gamma}/(1-\gamma)$ has constant relative risk aversion.
+\end{enumerate}
+\end{exercise}
+\begin{solution}
+(a)~The derivatives are $u'(W)=\gamma\,\ee^{-\gamma W}$ and $u''(W)=-\gamma^2\ee^{-\gamma W}$. Hence
+\[
+  A(W)=-\frac{u''(W)}{u'(W)}=\frac{\gamma^2\ee^{-\gamma W}}{\gamma\,\ee^{-\gamma W}}=\gamma
+  \qquad\text{and}\qquad R(W)=W\,A(W)=\gamma W .
+\]
+
+(b)~The absolute risk aversion $A(W)=\gamma$ does not depend on the level of wealth. A risk of \$1,000 is equally undesirable whether you have \$10,000 or \$1,000,000. This is empirically unrealistic but mathematically convenient.
+
+(c)~The derivatives are $u'(W)=W^{-\gamma}$ and $u''(W)=-\gamma W^{-\gamma-1}$, so $R(W)$ is constant in $W$:
+\[
+  R(W)=-W\,\frac{u''(W)}{u'(W)}=W\,\frac{\gamma W^{-\gamma-1}}{W^{-\gamma}}=\gamma .
+\]
+\end{solution}
+
+\begin{exercise}[Certainty equivalent and risk premium]\label{exr:ch9-three}
+An investor with $u(W)=W^{0.5}$, which corresponds to power utility with $\gamma=0.5$, faces a lottery that gives \$100 with a probability of 60\% and \$25 with a probability of 40\%.
+\begin{enumerate}
+  \item Compute the expected value of the lottery.
+  \item Compute the certainty equivalent.
+  \item Compute the risk premium.
+  \item Would the risk premium be higher or lower if the investor had the utility function $u(W)=\ln W$? Explain the result intuitively.
+\end{enumerate}
+\end{exercise}
+\begin{solution}
+(a)~The expected value is $\E[W]=0.6\times100+0.4\times25=60+10=70$.
+
+(b)~The expected utility is $\E[u(W)]=0.6\sqrt{100}+0.4\sqrt{25}=6+2=8$. The certainty equivalent solves $\sqrt{\CE}=8$, so $\CE=64$.
+
+(c)~The risk premium is $\RP=70-64=6$.
+
+(d)~For $u(W)=\ln W$ we have $\E[\ln W]=0.6\ln100+0.4\ln25\approx0.6\times4.605+0.4\times3.219=4.051$. The certainty equivalent is $\ee^{4.051}\approx57.4$, and the risk premium is $\RP=70-57.4=12.6$. It is higher, because logarithmic utility ($\gamma=1$) is more risk-averse than square-root utility ($\gamma=0.5$).
+\end{solution}
+
+\begin{exercise}[Mean--variance analysis and normal returns]\label{exr:ch9-four}
+Suppose that the return is normally distributed, $R\sim\Nor(0.12,\,0.04)$, so that $\mu=12\%$ and $\sigma^2=0.04$.
+\begin{enumerate}
+  \item Consider an investor with the exponential utility $u(W)=-\ee^{-\gamma W}$, the coefficient $\gamma=0.01$ and the initial wealth $W_0$. Show that maximizing expected utility is equivalent to maximizing $\mu-\frac{\gamma W_0}{2}\sigma^2$.
+  \item Compute the certainty equivalent return of this investor for $W_0=100$.
+  \item Would an investor with the quadratic utility $u(W)=W-0.005\,W^2$ and the same initial wealth rank portfolios differently? Explain.
+\end{enumerate}
+\end{exercise}
+\begin{solution}
+(a)~For a normally distributed return the moment generating function gives
+\[
+  \E\bigl[\ee^{-\gamma W_0(1+R)}\bigr]=\ee^{-\gamma W_0(1+\mu)+\frac12\gamma^2W_0^2\sigma^2} .
+\]
+Maximizing $\E[-\ee^{-\gamma W}]$ is equivalent to minimizing the exponent, and dividing the exponent by $-\gamma W_0$ shows that this is equivalent to maximizing $\mu-\frac{\gamma W_0}{2}\sigma^2$. For a fixed $W_0$ this is mean--variance optimization.
+
+(b)~The certainty equivalent return $r_{\CE}$ satisfies $-\ee^{-\gamma W_0(1+r_{\CE})}=\E\bigl[-\ee^{-\gamma W_0(1+R)}\bigr]$, so
+\[
+  r_{\CE}=\mu-\frac{\gamma W_0}{2}\,\sigma^2=0.12-\frac{0.01\times100}{2}\times0.04=0.12-0.02=0.10=10\%.
+\]
+
+(c)~Yes. The expected value of the quadratic utility is
+\[
+  \E\bigl[W-0.005\,W^2\bigr]=W_0(1+\mu)-0.005\,W_0^2\bigl[(1+\mu)^2+\sigma^2\bigr].
+\]
+It also depends only on $\mu$ and $\sigma^2$, so this investor is a mean--variance optimizer as well, but the trade-off is a different one. For $W_0=100$ the expression simplifies to $50-50\,(\mu^2+\sigma^2)$. The investor is already at the satiation point $W=100$ and prefers a certain return of zero to every risky investment, whereas the investor with exponential utility values the risky return as highly as a certain return of 10\%. The two investors do not rank portfolios identically.\corr{ch9-rank}
+\end{solution}
+
+\begin{exercise}[Skewed returns]\label{exr:ch9-five}
+Consider two investments with the same mean $\mu=10\%$ and the same variance $\sigma^2=0.04$. Investment~A is symmetric and returns $-10\%$ or $+30\%$ with equal probabilities. Investment~B is skewed to the right and returns $0\%$ with a probability of 80\% and $+50\%$ with a probability of 20\%.
+\begin{enumerate}
+  \item Verify that both investments have $\mu=10\%$ and $\sigma^2=0.04$.
+  \item Compute the expected utility of both investments for an investor with $u(W)=\ln W$ and $W_0=100$.
+  \item Which investment does the investor prefer? Why does mean--variance analysis fail here?
+\end{enumerate}
+\end{exercise}
+\begin{solution}
+(a)~For investment~A,
+\begin{align*}
+  \mu_A&=0.5\times(-0.10)+0.5\times0.30=0.10 ,\\
+  \sigma_A^2&=0.5\times(-0.10-0.10)^2+0.5\times(0.30-0.10)^2=0.5\times0.04+0.5\times0.04=0.04 .
+\end{align*}
+For investment~B,
+\begin{align*}
+  \mu_B&=0.8\times0.00+0.2\times0.50=0.10 ,\\
+  \sigma_B^2&=0.8\times(0.00-0.10)^2+0.2\times(0.50-0.10)^2=0.8\times0.01+0.2\times0.16=0.04 .
+\end{align*}
+The means and the variances are identical, but the skewness is different.
+
+(b)~Investment~A leads to a wealth of 90 or 130, and investment~B to a wealth of 100 or 150. The expected utilities are
+\begin{align*}
+  \E[\ln W_A]&=0.5\ln90+0.5\ln130\approx4.684 ,\\
+  \E[\ln W_B]&=0.8\ln100+0.2\ln150\approx4.686 .
+\end{align*}
+
+(c)~The investor prefers investment~B, because $4.686>4.684$. Mean--variance analysis fails because it uses only $\mu$ and $\sigma^2$ and ignores higher moments, here the skewness. Expected utility is sensitive to the full shape of the distribution.
+\end{solution}
+
+\begin{exercise}[Portfolio choice with power utility]\label{exr:ch9-six}
+An investor with $u(W)=W^{1-\gamma}/(1-\gamma)$, $\gamma=2$ and the initial wealth $W_0=100$ can invest in a risk-free asset with $R_f=5\%$ and in a risky asset with $\mu=15\%$ and $\sigma=30\%$.
+\begin{enumerate}
+  \item Write down the optimization problem.
+  \item For power utility and normally distributed returns the optimal weight of the risky asset is approximately\corr{ch9-merton}
+  \[
+    w^{*}=\frac{\mu-R_f}{\gamma\,\sigma^2}.
+  \]
+  Compute $w^{*}$.
+  \item Compare the result with that of an investor who has exponential utility with $\gamma=0.02$ and the same initial wealth. Which of the two takes more risk in absolute dollars?
+\end{enumerate}
+\end{exercise}
+\begin{solution}
+(a)~With the weight $w$ of the risky asset and its return $R_S$, the problem is
+\[
+  \max_w\ \E\Biggl[\frac{\bigl(W_0\,[\,w(1+R_S)+(1-w)(1+R_f)\,]\bigr)^{1-\gamma}}{1-\gamma}\Biggr],
+\]
+subject to $0\le w\le1$ if neither leverage nor short selling is allowed.
+
+(b)~The optimal weight is
+\[
+  w^{*}=\frac{0.15-0.05}{2\times0.09}=\frac{0.10}{0.18}\approx0.556 .
+\]
+The investor puts 55.6\% into the risky asset and 44.4\% into the risk-free asset.
+
+(c)~For exponential utility \cref{eq:ch9-cara-weight} gives
+\[
+  w^{*}=\frac{\mu-R_f}{\gamma\,\sigma^2\,W_0}=\frac{0.10}{0.02\times0.09\times100}=\frac{0.10}{0.18}\approx0.556 .
+\]
+The optimal weight is the same, and both investors put the same number of dollars into the risky asset. This is a special case in which the parameters happen to agree. In general, the weight does not depend on $W_0$ under power utility, whereas it decreases with $W_0$ under exponential utility, so that richer people take less risk as a fraction of their wealth.
+\end{solution}
+
+\begin{exercise}[Comparison of utility functions]\label{exr:ch9-seven}
+Consider the utility functions $u_1(W)=\sqrt W$, $u_2(W)=\ln W$ and $u_3(W)=-1/W$.
+\begin{enumerate}
+  \item Calculate $A(100)$ and $R(100)$ for each function, and rank the functions by their risk aversion at $W=100$.
+  \item Which of them have constant relative risk aversion? Identify the parameter $\gamma$.
+  \item Show that $u_3$ is the power utility function with $\gamma=2$.
+\end{enumerate}
+\end{exercise}
+\begin{solution}
+(a)~By \cref{eq:ch9-ap-power}, $A(W)=\gamma/W$ and $R(W)=\gamma$ for power utility. The function $u_1(W)=W^{0.5}$ has $\gamma=0.5$, so $A(100)=0.005$ and $R(100)=0.5$. The function $u_2(W)=\ln W$ has $\gamma=1$, so $A(100)=0.01$ and $R(100)=1$. The function $u_3(W)=-W^{-1}$ has $\gamma=2$, so $A(100)=0.02$ and $R(100)=2$. The most risk-averse function is $u_3$, followed by $u_2$ and $u_1$.
+
+(b)~All three functions have constant relative risk aversion, with $\gamma=0.5$, $\gamma=1$ and $\gamma=2$ respectively.
+
+(c)~Setting $\gamma=2$ in the power utility function gives
+\[
+  u(W)=\frac{W^{1-2}}{1-2}=\frac{W^{-1}}{-1}=-\frac1W=u_3(W).
+\]
+\end{solution}

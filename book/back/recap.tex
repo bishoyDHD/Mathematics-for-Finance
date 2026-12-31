@@ -1,0 +1,129 @@
+\chapter{Recap of Chapters 1 to 11}\label{app:recap}
+
+This appendix looks back at the first eleven chapters. It shows where we have been, and why it matters for the chapters on options.
+
+\section{The big picture}\label{sec:recap-picture}
+
+We have built a toolkit, layer by layer, for understanding how financial markets work mathematically. \Cref{tab:recap-blocks} shows its four blocks. Each block answers a question on which the next block depends.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The four blocks of the first eleven chapters.}
+  \label{tab:recap-blocks}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Block & Chapters & Core question\\
+    \midrule
+    Foundations & \ref{ch:systems} to \ref{ch:moneymarket} & How do we model markets and the value of money?\\
+    Portfolio theory & \ref{ch:portfolios} to \ref{ch:capm} & How should an investor allocate capital?\\
+    Risk measurement & \ref{ch:utility} and \ref{ch:var} & How do we quantify and manage risk?\\
+    Derivatives & \ref{ch:forwards} & How do we price contracts whose value derives from other assets?\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Foundations}\label{sec:recap-foundations}
+
+\subsubsection{\Cref{ch:systems}: financial systems}
+What is a financial market, mathematically? We defined the objects of study, which are assets, prices, time and uncertainty. We established that finance is not storytelling. It is \emph{structure and abstraction}.
+
+\subsubsection{\Cref{ch:market}: a simple market model}
+What is the simplest non-trivial market? It is the one-step binomial model. It has two states and one period, yet it is rich enough to introduce the \emph{absence of arbitrage}, the single most important principle in all of mathematical finance.
+
+\subsubsection{\Cref{ch:tvm}: the time value of money}
+Why is \$1 today worth more than \$1 tomorrow? The reasons are opportunity cost, inflation and risk. We moved from simple interest to periodic compounding and on to \emph{continuous compounding}, the language in which derivatives are priced.
+
+\subsubsection{\Cref{ch:moneymarket}: the money market}
+How do we price time itself? We used bonds, discount factors and the term structure of interest rates. The \emph{yield curve} encodes the collective view of the market on the future cost of money.
+
+\section{Portfolio theory}\label{sec:recap-portfolios}
+
+\subsubsection{\Cref{ch:portfolios}: introduction to portfolios}
+How do risk and return trade off? We defined the return, took its variance as the measure of risk,\corr{recap-methods} and met the fundamental insight of the theory: \emph{you cannot earn more without accepting more risk}. But you can be smart about \emph{which} risks you take.
+
+\subsubsection{\Cref{ch:riskfree}: the risk-free asset and optimization}
+What happens when you can lend and borrow at a risk-free rate? The answer is the \emph{capital allocation line}. Every efficient portfolio is a mix of the risk-free asset and one optimal risky portfolio.
+
+\subsubsection{\Cref{ch:multi}: portfolios of many assets}
+How does diversification work with many assets? We wrote the problem with vectors and matrices and solved it with Lagrange multipliers. The minimum-variance frontier is a hyperbola, and its upper branch is the \emph{efficient frontier}. Diversification does not just reduce risk. It reshapes the entire opportunity set.
+
+\subsubsection{\Cref{ch:capm}: the CAPM}
+How are assets priced in equilibrium? If all investors optimize, the market portfolio \emph{is} the optimal risky portfolio. The risk premium of an asset depends only on its \emph{systematic risk}, which is measured by beta, and not on its total risk.
+
+\section{Risk measurement}\label{sec:recap-risk}
+
+\subsubsection{\Cref{ch:utility}: utility functions}
+Why do different investors hold different portfolios? Expected utility theory formalizes \emph{risk aversion}. Utility functions encode preferences, and their concavity measures how much an investor dislikes uncertainty. This is the theoretical backbone of mean--variance analysis.
+
+\subsubsection{\Cref{ch:var}: Value at Risk}
+How bad can it get? Value at Risk asks: \enquote{What is my maximum loss at a given confidence level?} We computed it with three methods, which are the parametric method, historical simulation and Monte Carlo simulation. VaR is powerful but limited. It says nothing about \emph{how bad} losses can be beyond the threshold.
+
+\section{Derivatives}\label{sec:recap-derivatives}
+
+\subsubsection{\Cref{ch:forwards}: forwards and futures}
+How do you lock in a price today for a transaction tomorrow? Forward contracts are \emph{symmetric} obligations. They are priced by \emph{replication}: we construct a portfolio that exactly mimics the payoff, and the price follows from the absence of arbitrage. Futures add daily margining in order to manage counterparty risk.
+
+\begin{keyidea}
+The forward price is not a forecast. It is the unique price that prevents free money.
+\end{keyidea}
+
+\section{One idea per chapter}\label{sec:recap-ideas}
+
+If you remember only one thing from each chapter, it should be the sentence in \cref{tab:recap-ideas}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The one thing to remember from each chapter.}
+  \label{tab:recap-ideas}
+  \begin{tabular}{@{}rll@{}}
+    \toprule
+    & Chapter & The one thing to remember\\
+    \midrule
+    \ref{ch:systems} & Financial systems & Finance is mathematical structure, not intuition.\\
+    \ref{ch:market} & A simple market model & The absence of arbitrage is the anchor of all pricing.\\
+    \ref{ch:tvm} & Time value of money & Continuous compounding is the natural language.\\
+    \ref{ch:moneymarket} & Money market & The yield curve prices time.\\
+    \ref{ch:portfolios} & Introduction to portfolios & Risk and return are a trade-off, not a choice.\\
+    \ref{ch:riskfree} & Risk-free asset and optimization & There is one optimal risky portfolio for everyone.\\
+    \ref{ch:multi} & Portfolios of many assets & Diversification reshapes opportunity.\\
+    \ref{ch:capm} & CAPM & Only systematic risk is rewarded.\\
+    \ref{ch:utility} & Utility functions & Preferences explain behaviour.\\
+    \ref{ch:var} & Value at Risk & Quantify the downside, but respect the limits of the measure.\\
+    \ref{ch:forwards} & Forwards and futures & Price by replication, not by prediction.\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{The story so far}\label{sec:recap-story}
+
+\Cref{fig:recap-story} shows how the steps follow from each other.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small,node distance=7mm and 9mm,
+    st/.style={draw=navy,fill=boxblue,rounded corners=2pt,minimum height=11mm,text width=33mm,align=center,line width=.6pt},
+    ar/.style={-{Stealth[length=2.2mm]},color=navy,line width=.8pt}]
+    \node[st] (a) {Model a market};
+    \node[st,right=of a] (b) {Price time\\ (bonds)};
+    \node[st,right=of b] (c) {Combine assets\\ (portfolios)};
+    \node[st,below=11mm of b.south west,anchor=north,xshift=-4.5mm] (d) {Quantify risk\\ (utility, VaR)};
+    \node[st,right=of d] (e) {Price derivatives\\ (forwards)};
+    \draw[ar] (a) -- (b); \draw[ar] (b) -- (c);
+    \draw[ar] (c.south) -- ++(0,-5.5mm) -| (d.north);
+    \draw[ar] (d) -- (e);
+  \end{tikzpicture}
+  \caption{The five steps of the first eleven chapters.}
+  \label{fig:recap-story}
+\end{figure}
+
+Two principles carry the whole story.\corr{recap-principles} The first is the \emph{absence of arbitrage}. We used it to price bonds in \cref{ch:moneymarket} and forwards in \cref{ch:forwards}. The second is \emph{optimal choice}: investors weigh expected return against risk. Together with market equilibrium, it gave us the CAPM in \cref{ch:capm}.
+
+What if we want a contract that gives us the \emph{right, but not the obligation}, to trade?
+
+\section{Looking ahead to options}\label{sec:recap-options}
+
+A forward contract is a \emph{symmetric} bet. Both sides are bound by it, and the gain of one side is the loss of the other.\corr{recap-forward} But what if you could keep the upside and \emph{cut off the downside}?
+
+This is an option, and its asymmetric payoff changes everything. Payoffs are no longer linear, so replication is harder. The right to walk away has a price, the premium. New relationships emerge, such as put--call parity, bounds on option prices, and the interplay of time, volatility and moneyness.
+
+The absence of arbitrage still rules, but the arguments become richer. They are the subject of \cref{ch:options,ch:pricing,ch:engineering}.

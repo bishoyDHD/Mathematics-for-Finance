@@ -1,0 +1,7 @@
+\subsection*{\Cref{ch:capm}}
+\begin{changes}
+\chg{ch8-beta}{Correction}{The source says that an asset with $\beta_i>1$ is \enquote{more volatile than the market} and that one with $\beta_i<1$ is less volatile. Beta measures the sensitivity to the market and not the total volatility: by \cref{eq:ch8-total-variance}, an asset with a small beta can be very volatile.}
+\chg{ch8-derivative}{Correction}{The derivative of the variance has wrong signs and factors in the source: $2\alpha\sigma_i^2+2(1-2\alpha)\sigma_M^2-2(1-2\alpha)\Cov(R_i,R_M)$. The value at $\alpha=0$ that follows it is right.}
+\chg{ch8-reduction}{Correction}{The source gives a reduction of 22\%, which was calculated from rounded numbers. The exact value is 22.6\%. In the source's figure for this section volatilities are added; \cref{fig:ch8-decomposition} uses variances, because only variances add up.}
+\chg{ch8-ols}{Clarification}{The source writes the estimator in terms of total returns, which is the same only if the risk-free rate is constant. The formula for $\hat\alpha_i$ has been added. The $t$-statistic of alpha in the source's figure was divided by the standard error of beta and has been removed.}
+\end{changes}

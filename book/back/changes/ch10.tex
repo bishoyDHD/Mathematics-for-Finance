@@ -1,0 +1,26 @@
+\subsection*{\Cref{ch:var}}
+\begin{changes}
+\chg{ch10-basel}{Correction}{The source dates the adoption of VaR by the Basel Committee to Basel~II in 2004. VaR entered the capital rules with the Market Risk Amendment of January 1996.}
+\chg{ch10-inverse}{Clarification}{The source uses the inverse of the distribution function without conditions. It exists only for a continuous and strictly increasing distribution function, and the condition has been added here and in \cref{def:ch10-quantile}.}
+\chg{ch10-proofs}{Clarification}{The source proves the first two properties for continuous distributions. The proofs have been rewritten so that they hold for all distributions, including the bonds of \cref{ex:ch10-bonds}.}
+\chg{ch10-bonds}{Clarification}{The source compares two bonds with one bond, which is not the same amount of money. The comparison of two ways to invest \$200 has been added.}
+\chg{ch10-onebond}{Correction}{The source says \enquote{95\% of the time}. With a default probability of 4\%, the bond pays in full 96\% of the time.}
+\chg{ch10-elliptical}{Correction}{The source writes the VaR of the return $\w\T\bm R$ as $\w\T\bmu+z_\alpha\sqrt{\w\T\Sig\,\w}$. For a loss, the mean enters with a negative sign. The condition $\alpha>\frac12$ and the definition of elliptical distributions have been added.}
+\chg{ch10-annual}{Correction}{The source says \enquote{roughly 12\%}. With 252 trading days the value is $252\times0.05\%=12.6\%$.}
+\chg{ch10-twoasset}{Correction}{The source gives $0.0036$ for the last term of the variance, which is half of the correct value $0.0072$. Its results are therefore too small: a variance of $0.0217$, a volatility of 14.73\%, a VaR of 26.27\% and a dollar VaR of \$1{,}313{,}500.}
+\chg{ch10-scaling}{Correction}{The source does not mention that the rule also requires a mean of zero. The formula for a mean that is not zero has been added.}
+\chg{ch10-component}{Clarification}{The source writes $\mathrm{CVaR}_i$ for the component VaR. This abbreviation usually means conditional VaR, which is another name for Expected Shortfall, so the symbol $C_i$ is used here.}
+\chg{ch10-rank}{Correction}{The source calls this \enquote{the 238th worst loss}. It is the 238th smallest loss and the 13th worst.}
+\chg{ch10-historical}{Correction}{The source takes the fifth worst return and obtains 3.5\% and \$70{,}000. The 95th smallest of 100 losses is the sixth worst.}
+\chg{ch10-tscale}{Clarification}{The source calls $\sigma$ a volatility in both models. The explanation and the comparison with equal standard deviations have been added.}
+\chg{ch10-es}{Clarification}{The source describes Expected Shortfall only in words. The formula has been added.}
+\chg{ch10-consolidated}{Correction}{The source says that the sum of the divisional VaRs may exceed the consolidated VaR. This is the normal effect of diversification. The failure of subadditivity means the opposite.}
+\chg{ch10-basel3}{Correction}{The source says that Basel~III moved to Expected Shortfall because VaR is not subadditive. The reason that the Basel Committee gave is that VaR does not capture tail risk.}
+\chg{ch10-breaches}{Clarification}{The source says \enquote{multiple times per week}. This could not be confirmed. According to press reports, UBS had 16 exceptions and Credit Suisse had 7 exceptions in the third quarter of 2008.}
+\chg{ch10-airbag}{Correction}{The source attributes this comparison, in slightly different words, to Nassim Taleb. It comes from David Einhorn.}
+\chg{ch10-next}{Clarification}{The source announces this topic for the next lecture. The repository does not contain such a lecture, and the next topic is forwards and futures.}
+\chg{ch10-extwo}{Clarification}{The source gives no expected returns for this exercise, so the instruction to neglect them has been added.}
+\chg{ch10-exthree}{Correction}{The source says \enquote{the return that is exceeded 5\% of the time}, which would be a gain. VaR is the loss that is exceeded 5\% of the time.}
+\chg{ch10-exsix}{Correction}{The source calls $\sigma=1.5\%$ the standard deviation. With the given quantile of $3.36$ it must be the scale parameter; the standard deviation is then $1.5\%\times\sqrt{5/3}=1.94\%$.}
+\chg{ch10-exseven}{Correction}{The source gives a $p$-value of about $0.005$. The exact one-sided $p$-value is $0.027$, and the two-sided value is $0.040$.}
+\end{changes}

@@ -1,0 +1,89 @@
+\chapter{Problem Set: Foundations of Mathematical Finance}\label{app:ps1}
+\markboth{\thechapter\quad Problem set: foundations}{}
+
+This set contains two realistic problems\corr{ps1-count} of the kind that professionals in the industry have to solve. They draw on the first part of the book. Amounts in Indian rupees are often stated in crore, where one crore is ten million.
+
+\section{Structured product design at an investment bank}\label{sec:ps1-product}
+
+\subsubsection{The scenario}
+
+You work in the product development team of a major investment bank. A wealthy client comes to you with an interesting request.
+
+\begin{quote}
+\enquote{I want to invest $\Rs 1$~crore in a one-year structured product. I am worried about downside risk: if the market crashes, I want a cushion. But I also want to participate in any upside. Can you design something that costs exactly $\Rs 1$~crore today?}
+\end{quote}
+
+Your team has identified a risky bond that is a suitable underlying for this product.
+
+\subsubsection{What you know}
+
+\begin{itemize}
+  \item The bond currently trades at $\Rs 100$. A market analysis shows that in one year it could be worth $\Rs 130$ if conditions improve, or $\Rs 70$ if they deteriorate.
+  \item The risk-free rate is 5\% per year.
+  \item One unit of the product must cost exactly $\Rs 100$, so that it sells at par.
+  \item The client wants protection on the downside and participation on the upside.
+\end{itemize}
+
+\subsubsection{Your task}
+
+Your manager walks into your office and says:
+
+\begin{quote}
+\enquote{Design a payoff structure that satisfies the client. Figure out which guarantees we can offer and how much of the upside the client can capture. Then verify that your design actually works, and make sure that there is no hidden arbitrage. Use pricing theory, not guesses.}
+\end{quote}
+
+\begin{enumerate}
+  \item Propose a payoff structure with a specific strike price and participation rate.
+  \item Prove that your design is free of arbitrage.
+  \item Verify that the price of your product is exactly $\Rs 100$.
+  \item Explain to the client, briefly and without technical terms, why they cannot have 100\% downside protection and 100\% upside participation at the same time.
+\end{enumerate}
+
+\section{Currency hedging for a multinational corporation}\label{sec:ps1-currency}
+
+\subsubsection{The scenario}
+
+You are the treasurer of a multinational corporation. Your company has just acquired subsidiaries in three countries and has taken over their bond holdings.\corr{ps1-assets} You now manage the portfolio of \cref{tab:ps1-bonds}, which contains bonds in three currencies.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The bond portfolio of the corporation.}
+  \label{tab:ps1-bonds}
+  \begin{tabular}{@{}llllc@{}}
+    \toprule
+    Currency & Asset & Amount & Coupon & Maturity\\
+    \midrule
+    INR (domestic) & Government bond & $\Rs 100$ crore & 5\% per year & 2 years\\
+    USD (foreign) & Treasury note & \$30 million & 3\% per year & 2 years\\
+    EUR (foreign) & Corporate bond & \texteuro20 million & 4\% per year & 2 years\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Your CFO has just sent you this message:
+
+\begin{quote}
+\enquote{We have foreign currency risk now. Our shareholders are in India, so our profit and loss is measured in INR. Every time the rupee strengthens, we lose on our USD and EUR bonds. Every time it weakens, we gain. This is unpredictable. Should we hedge? What is our true economic exposure? And how much would hedging cost us?}
+\end{quote}
+
+The current interest rates are 5.5\% in INR, 2.5\% in USD and 3.0\% in EUR, all with continuous compounding.\corr{ps1-rates} The spot exchange rates are 83~INR per USD and 90~INR per EUR.
+
+\subsubsection{Your task}
+
+\begin{enumerate}
+  \item \emph{Value the portfolio.} Convert everything to INR. What is the total value today?
+  \item \emph{Identify the exposure.} What does interest rate parity tell you about the expected movements of the currencies? Is the rupee likely to appreciate or to depreciate?
+  \item \emph{Calculate the cost of hedging.} If you use forward contracts to lock in exchange rates, which rates would you lock in? How do they compare with the current spot rates?
+  \item \emph{Analyse two scenarios.} What happens to your portfolio if interest rates in INR jump by 100 basis points while foreign rates stay the same? What happens if the rupee suddenly strengthens by 2.4\% against the dollar?
+  \item \emph{Recommend a decision.} Based on your analysis, should the corporation hedge its foreign exposure? What are the trade-offs between hedging and not hedging?
+\end{enumerate}
+
+Deliver the current value of the portfolio in INR, the forward exchange rates that are free of arbitrage, a sensitivity analysis for the different scenarios, and a memo to the CFO that recommends whether to hedge and gives clear reasons.
+
+\section{Why these problems matter}\label{sec:ps1-why}
+
+The first problem teaches the essence of derivatives pricing: how to design financial products that satisfy constraints on the cost and on the payoff while they respect the absence of arbitrage.
+
+The second problem reveals why multinational corporations exist in a web of currency risks. Every foreign investment is also a bet on a currency. Interest rate parity and forward pricing are therefore central to corporate finance.
+
+Both problems ask you to think like a finance professional: diagnose the problem, apply the theory, calculate precisely, and communicate the results to decision-makers. Welcome to real-world finance!

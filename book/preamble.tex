@@ -1,0 +1,254 @@
+% ---------------------------------------------------------------------------
+%  Preamble for the book edition of "Mathematics for Finance"
+%  Engine: LuaLaTeX
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,left=30mm,right=30mm,top=28mm,bottom=30mm,
+            headheight=16pt,headsep=8mm,footskip=13mm]{geometry}
+
+% --- mathematics (loaded before fontspec so that the maths fonts stay put) --
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage[no-math]{fontspec}
+\usepackage{libertinust1math}
+\usepackage{amssymb}
+\usepackage{bm}
+
+\usepackage{etoolbox}
+% --- text fonts --------------------------------------------------------------
+\setmainfont{LibertinusSerif}[
+  Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldItalic,
+  Numbers=Lining, Ligatures=TeX]
+\setsansfont{LibertinusSans}[
+  Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic, BoldFont=*-Bold,
+  Numbers=Lining, Ligatures=TeX]
+\setmonofont{LibertinusMono}[Extension=.otf, UprightFont=*-Regular, Scale=0.92]
+
+\usepackage{microtype}
+\usepackage[british]{babel}
+\usepackage[autostyle=true]{csquotes}
+
+% --- colours -----------------------------------------------------------------
+\usepackage[table]{xcolor}
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{link}{HTML}{1F4E8C}
+\definecolor{brick}{HTML}{A23B2A}
+\definecolor{forest}{HTML}{2E6B4F}
+\definecolor{ochre}{HTML}{B7791F}
+\definecolor{slate}{HTML}{5B6770}
+\definecolor{SkyBar}{HTML}{8FB0D3}
+\definecolor{boxblue}{HTML}{F2F5F9}
+\definecolor{boxsand}{HTML}{FAF6EC}
+\definecolor{boxgreen}{HTML}{F1F6F3}
+
+% --- tables, figures, lists --------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,array,tabularx,longtable,multirow,makecell}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[font=small,labelfont={bf,color=navy},labelsep=quad,
+            justification=justified,singlelinecheck=true,skip=8pt]{caption}
+\usepackage{enumitem}
+\setlist{leftmargin=2.2em,itemsep=0.35em,topsep=0.5em,parsep=0pt}
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+\usepackage{needspace}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage{seqsplit}
+
+% --- page style --------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{navy!45}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\color{slate}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{slate}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\color{slate}\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\small\color{slate}\thepage}}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+
+% --- headings ----------------------------------------------------------------
+\usepackage[explicit]{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\color{navy}}
+  {\large\bfseries\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {6pt}{\Huge\bfseries\raggedright\hyphenpenalty=10000 #1}
+  [\vspace{6pt}{\color{navy!50}\titlerule[0.8pt]}]
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\sffamily\color{navy}}{}{0pt}{\Huge\bfseries\raggedright\hyphenpenalty=10000 #1}
+  [\vspace{6pt}{\color{navy!50}\titlerule[0.8pt]}]
+\titlespacing*{\chapter}{0pt}{6pt}{26pt}
+% part pages: title, rule, and a short introduction stored in \partintro
+\newcommand{\partintro}{}
+\titleclass{\part}{page}
+\assignpagestyle{\part}{plain}
+\titleformat{\part}[display]
+  {\normalfont\sffamily\color{navy}}
+  {\LARGE\bfseries\MakeUppercase{\partname}\ \thepart}
+  {12pt}{\fontsize{30}{36}\selectfont\bfseries\raggedright\hyphenpenalty=10000 #1}
+  [\vspace{8pt}{\color{navy!50}\titlerule[0.8pt]}\vspace{20pt}\normalfont\normalsize\color{black}\partintro]
+\titlespacing*{\part}{0pt}{40mm}{0pt}
+\titleformat{\section}{\normalfont\sffamily\Large\bfseries\color{navy}\RaggedRight}
+  {\thesection}{0.7em}{#1}
+\titleformat{\subsection}{\normalfont\sffamily\large\bfseries\color{navy!88!black}\RaggedRight}
+  {\thesubsection}{0.7em}{#1}
+\titleformat{\subsubsection}{\normalfont\sffamily\normalsize\bfseries\color{navy!80!black}\RaggedRight}
+  {}{0pt}{#1}
+\titlespacing*{\section}{0pt}{3.2ex plus 1ex minus .3ex}{1.4ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{2.6ex plus .8ex minus .2ex}{1.0ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{2.0ex plus .6ex minus .2ex}{0.7ex plus .1ex}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\makeatletter
+% wider number boxes for sections such as 14.10, and one running head in the front matter
+\renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{2.9em}}
+\def\@mkboth#1#2{\markboth{#1}{}}
+\makeatother
+
+% --- index of defined terms --------------------------------------------------
+\usepackage{imakeidx}
+\makeindex[columns=2,intoc=false,options={-s index.ist}]
+
+% --- bibliography ------------------------------------------------------------
+\usepackage[backend=biber,style=authoryear,maxcitenames=3,maxbibnames=6,
+            giveninits=true,uniquename=false,useprefix=true,dashed=false,urldate=long]{biblatex}
+\addbibresource{references.bib}
+\renewcommand*{\bibfont}{\small}
+\setlength{\bibitemsep}{5pt}
+\DeclareFieldFormat{url}{\url{#1}}
+\defbibnote{bibnote}{\small The list contains the works that the source cites, completed with full bibliographic details, and the works that were used for corrections in this edition.\par\medskip}
+
+% --- links (hyperref late, cleveref last) ------------------------------------
+\usepackage[unicode,colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+            bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1,
+            pdfpagelabels=true,plainpages=false,hypertexnames=false]{hyperref}
+\usepackage{bookmark}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+% --- theorem-like environments -----------------------------------------------
+\numberwithin{equation}{chapter}
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}
+\newtheoremstyle{bookplain}{0pt}{0pt}{\itshape}{0pt}{\normalfont\sffamily\bfseries\color{navy}}{.}{0.6em}{}
+\newtheoremstyle{bookdef}{0pt}{0pt}{\normalfont}{0pt}{\normalfont\sffamily\bfseries\color{navy}}{.}{0.6em}{}
+\newtheoremstyle{bookrem}{6pt plus 2pt}{6pt plus 2pt}{\normalfont}{0pt}{\normalfont\sffamily\itshape\color{navy}}{.}{0.6em}{}
+\theoremstyle{bookplain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{bookdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{principle}[theorem]{Principle}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{bookrem}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{principle}{Principle}{Principles}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{axiom}{Axiom}{Axioms}
+\crefname{exercise}{Exercise}{Exercises}
+
+\usepackage[most]{tcolorbox}
+\tcbset{bookbox/.style={enhanced,breakable,sharp corners,boxrule=0pt,frame hidden,
+  left=9pt,right=9pt,top=7pt,bottom=7pt,before skip=11pt plus 3pt minus 2pt,
+  after skip=11pt plus 3pt minus 2pt,parbox=false}}
+% Definitions, theorems and key ideas stay in one piece; examples may run over a page.
+\tcbset{onepiece/.style={bookbox,breakable=false}}
+\tcolorboxenvironment{definition}{onepiece,colback=boxblue,borderline west={2.2pt}{0pt}{navy}}
+\tcolorboxenvironment{principle}{onepiece,colback=boxblue,borderline west={2.2pt}{0pt}{navy}}
+\tcolorboxenvironment{assumption}{onepiece,colback=boxblue,borderline west={2.2pt}{0pt}{navy}}
+\tcolorboxenvironment{axiom}{onepiece,colback=boxblue,borderline west={2.2pt}{0pt}{navy}}
+\tcolorboxenvironment{theorem}{onepiece,colback=boxgreen,borderline west={2.2pt}{0pt}{forest}}
+\tcolorboxenvironment{proposition}{onepiece,colback=boxgreen,borderline west={2.2pt}{0pt}{forest}}
+\tcolorboxenvironment{lemma}{onepiece,colback=boxgreen,borderline west={2.2pt}{0pt}{forest}}
+\tcolorboxenvironment{corollary}{onepiece,colback=boxgreen,borderline west={2.2pt}{0pt}{forest}}
+\tcolorboxenvironment{example}{bookbox,colback=white,borderline west={1.2pt}{0pt}{slate!55},
+  top=2pt,bottom=2pt,lines before break=4}
+\newtcolorbox{keyidea}{onepiece,colback=boxsand,borderline west={2.2pt}{0pt}{ochre}}
+\tcolorboxenvironment{exercise}{bookbox,colback=white,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=0pt,lines before break=3,
+  before skip=9pt plus 3pt minus 1pt,after skip=9pt plus 3pt minus 1pt}
+
+% program code
+\newtcolorbox{codebox}{bookbox,colback=boxblue,fontupper=\footnotesize,top=1pt,bottom=1pt}
+
+% proofs
+\renewcommand{\proofname}{Proof}
+\renewcommand{\qedsymbol}{\textcolor{forest}{\ensuremath{\blacksquare}}}
+
+% --- terms, corrections, notes -------------------------------------------------
+\newcommand{\term}[2][]{\textbf{\textit{#2}}\ifstrempty{#1}{\index{#2}}{\index{#1}}}
+
+% \corr{key}: superscript link to the numbered entry in the list of corrections
+\newcommand{\corr}[1]{\phantomsection\label{corrloc:#1}%
+  \textsuperscript{\hyperref[corr:#1]{\textcolor{brick}{[\ref*{corr:#1}]}}}}
+\newcounter{corrno}
+\newcommand{\corrlabel}[1]{\refstepcounter{corrno}\label{corr:#1}\thecorrno}
+
+% list of changes in the appendix: \chg{key}{Correction|Clarification}{text}
+\newenvironment{changes}{\begin{list}{}{\small\setlength{\labelwidth}{5.6em}%
+  \setlength{\labelsep}{0.8em}\setlength{\leftmargin}{6.4em}\setlength{\itemsep}{0.45em}%
+  \setlength{\parsep}{0pt}\setlength{\topsep}{0.4em}}}{\end{list}}
+\newcommand{\chg}[3]{\item[{\makebox[5.6em][l]{\textsf{\bfseries\color{brick}\corrlabel{#1}}\enspace
+  \textsf{p.~\pageref{corrloc:#1}}}}]\textsf{\color{navy}#2.}\enspace #3}
+
+% worked solutions that the source provides
+\newenvironment{solution}{\par\addvspace{6pt}\noindent
+  \textsf{\textit{\color{navy}Solution.}}\enspace\ignorespaces}{\par\addvspace{8pt}}
+
+% strut for table rows that contain a displayed fraction
+\newcommand{\frow}{\rule[-2.7ex]{0pt}{6.8ex}}
+
+% --- mathematical shorthand ---------------------------------------------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Nor}{\mathcal{N}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Corr}{Corr}
+\DeclareMathOperator{\VaR}{VaR}
+\DeclareMathOperator{\CVaR}{CVaR}
+\DeclareMathOperator{\NPV}{NPV}
+\DeclareMathOperator{\IRR}{IRR}
+\DeclareMathOperator{\PV}{PV}
+\DeclareMathOperator{\FV}{FV}
+\DeclareMathOperator{\EAR}{EAR}
+\DeclareMathOperator{\CE}{CE}
+\DeclareMathOperator{\RP}{RP}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\T}{^{\top}}
+\newcommand{\one}{\bm{1}}
+\newcommand{\w}{\bm{w}}
+\newcommand{\bmu}{\bm{\mu}}
+\newcommand{\Sig}{\bm{\varSigma}}
+\newcommand{\Rs}{\text{₹}}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\DeclarePairedDelimiter{\pos}{(}{)^{+}}
+% floats: keep text on pages with figures; pages with floats only start at the top
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+\allowdisplaybreaks[2]
+\emergencystretch=1.5em
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=5000
+\raggedbottom

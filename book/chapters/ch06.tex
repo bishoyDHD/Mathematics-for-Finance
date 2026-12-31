@@ -1,0 +1,272 @@
+\chapter{Risk-Free Asset, Preferences, and Optimization}\label{ch:riskfree}
+
+\section{Why add a risk-free asset?}\label{sec:ch6-why}
+
+So far all portfolios have consisted of risky assets only. That world is incomplete. In reality investors can always keep money safely, for example in Treasury bills or in government bonds, and they can borrow and lend at rates that are approximately risk-free. Ignoring this option distorts everything. The risk-free asset is not an abstraction. It is a foundational building block of modern finance.
+
+\section{One risky asset and one risk-free asset}\label{sec:ch6-one}
+
+Let $R_f$ be the return on the risk-free asset, which is a constant, and let $R$ be the return on a risky asset, which is a random variable with expected value $\mu=\E[R]$ and standard deviation $\sigma>0$. An investor puts the fraction $w$ of the available wealth into the risky asset and the fraction $1-w$ into the risk-free asset. The return on this portfolio is
+\begin{equation}\label{eq:ch6-return}
+  R_P=w\,R+(1-w)\,R_f .
+\end{equation}
+This is the simplest mixed portfolio, yet it already contains profound insights.
+
+\subsection{Expected return}
+
+Taking expectations in \cref{eq:ch6-return} gives $\mu_P=w\,\mu+(1-w)\,R_f$, which can be rearranged as
+\begin{equation}\label{eq:ch6-mean}
+  \mu_P=R_f+w\,(\mu-R_f).
+\end{equation}
+The first term is the base return, which is certain. The second term is the risk premium, which is proportional to the exposure $w$. The investor earns a premium only for bearing risk. The relationship is linear in $w$, and nothing about it is surprising yet.
+
+\subsection{Risk}
+
+Since $R_f$ is a constant, its variance is zero, and
+\[
+  \sigma_P^2=\Var\bigl(w\,R+(1-w)\,R_f\bigr)=w^2\Var(R)=w^2\sigma^2 .
+\]
+The standard deviation of the portfolio is therefore
+\begin{equation}\label{eq:ch6-risk}
+  \sigma_P=\abs{w}\,\sigma .
+\end{equation}
+All of the risk comes from the risky asset. The risk-free asset contributes nothing to the volatility of the portfolio, and risk scales linearly with the exposure.
+
+\subsection{The meaning of the weight}
+
+The weight $w$ can take any value, and four cases should be distinguished.
+
+\begin{description}[style=unboxed,leftmargin=1.2em]
+  \item[Lending ($0<w<1$).] The investor puts a part of the wealth into the risky asset and lends the rest at the rate $R_f$. This is a conservative strategy.
+  \item[Fully invested ($w=1$).] All wealth is in the risky asset, and the investor neither borrows nor lends.
+  \item[Borrowing ($w>1$).] The investor borrows at the rate $R_f$ and invests more than the initial wealth in the risky asset. This is a levered strategy.
+  \item[Short position ($w<0$).] The investor sells the risky asset short and invests the proceeds in the risk-free asset. This is a bet that the risky asset will fall. If $\mu>R_f$, it is an inefficient one, because the expected return is lower than $R_f$ although the portfolio carries risk.\corr{ch6-short}
+\end{description}
+
+\section{The capital allocation line}\label{sec:ch6-cal}
+
+\begin{proposition}[Capital allocation line]\label{prop:ch6-cal}
+The portfolios of the risk-free asset and the risky asset with $w\ge0$ satisfy
+\begin{equation}\label{eq:ch6-cal}
+  \mu_P=R_f+\frac{\mu-R_f}{\sigma}\,\sigma_P .
+\end{equation}
+\end{proposition}
+\begin{proof}
+For $w\ge0$, \cref{eq:ch6-risk} gives $w=\sigma_P/\sigma$. Substituting this into \cref{eq:ch6-mean} gives the claim.
+\end{proof}
+
+This equation describes a straight line in the $(\sigma,\mu)$ plane, which is called the \term{capital allocation line} (CAL). Its intercept is the risk-free rate $R_f$, and its slope is the reward per unit of risk.
+
+\begin{definition}[Sharpe ratio]\label{def:ch6-sharpe}
+The \term{Sharpe ratio} of a risky asset or portfolio with expected return $\mu$ and standard deviation $\sigma$ is
+\begin{equation}\label{eq:ch6-sharpe}
+  S=\frac{\mu-R_f}{\sigma}.
+\end{equation}
+\end{definition}
+
+The Sharpe ratio measures the excess return per unit of volatility. A higher ratio means a better performance after adjustment for risk, and the ratio is used universally to compare investment strategies. Markets reward efficiency, not bravery.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch06-cal}
+  \caption{The capital allocation line for $R_f=3\%$, $\mu=10\%$ and $\sigma=20\%$, with a Sharpe ratio of $0.35$. The dashed line shows portfolios with a short position in the risky asset.}
+  \label{fig:ch6-cal}
+\end{figure}
+
+\Cref{fig:ch6-cal} shows the line. Every point on it is a portfolio that combines the risk-free asset with the risky asset. Points below the line are \emph{dominated}, because the line offers a higher expected return for the same risk. Points above the line are \emph{unattainable} with the given assets. The line starts at the risk-free asset, where $\sigma_P=0$, and extends without bound to the right, because the investor may use leverage. Portfolios with a short position in the risky asset lie on a second line, which starts at the same point and has the slope $-(\mu-R_f)/\sigma$; they are dominated as well.\corr{ch6-direction} The investor's problem is to choose a point on the capital allocation line.
+
+\subsection{Why the line is straight}
+
+The capital allocation line is straight for three reasons. The expected return $\mu_P$ is linear in the weight $w$. The risk $\sigma_P$ is also linear in $w$, as long as $w\ge0$. Eliminating $w$ from two linear equations again gives a linear equation. This contrasts with portfolios of risky assets only, because two risky assets form a hyperbola in the $(\sigma,\mu)$ plane. Adding a risk-free asset straightens the efficient frontier, and this geometric simplification is what makes the risk-free asset so powerful.
+
+\section{Many risky assets and a risk-free asset}\label{sec:ch6-many}
+
+When several risky assets exist, the investor proceeds in two steps. In the first step, the investor forms the optimal risky portfolio $M$ from all risky assets. It has the expected return $\mu_M$ and the risk $\sigma_M$, and it lies on the efficient frontier of the risky assets. In the second step, the investor combines $M$ with the risk-free asset by choosing the weight $w$ of $M$ and the weight $1-w$ of the risk-free asset. The capital allocation line becomes
+\begin{equation}\label{eq:ch6-cal-many}
+  \mu_P=R_f+\frac{\mu_M-R_f}{\sigma_M}\,\sigma_P ,
+\end{equation}
+and it is tangent to the efficient frontier of the risky assets, as \cref{fig:ch6-tangency} shows. For this reason $M$ is also called the \term{tangency portfolio}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch06-tangency}
+  \caption{The tangency portfolio for the two risky assets of \cref{fig:ch5-frontier} and a risk-free rate of 3\%. It holds 52\% of asset~1 and 48\% of asset~2, and it has an expected return of 10.9\% and a standard deviation of 15.5\%.}
+  \label{fig:ch6-tangency}
+\end{figure}
+
+\begin{theorem}[Two-fund separation]\label{thm:ch6-separation}
+Suppose that all investors agree on the expected returns, variances and covariances of the risky assets, that they can borrow and lend at the same rate $R_f$, and that for a given risk they prefer a higher expected return.\corr{ch6-separation} Let $M$ be the portfolio with the highest Sharpe ratio among all portfolios of risky assets, and let this ratio be positive. Then every investor holds
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the same optimal risky portfolio $M$, and
+  \item some amount of the risk-free asset.
+\end{enumerate}
+Only the mix $(w,1-w)$ differs from one investor to another.
+\end{theorem}
+\begin{proof}
+Suppose that an investor holds a risky portfolio $Q$ with weight $w\ge0$ and the risk-free asset with weight $1-w$. By \cref{prop:ch6-cal} the expected return is $R_f+S_Q\,\sigma_P$, where $S_Q$ is the Sharpe ratio of $Q$. Replacing $Q$ by $M$ and choosing the weight so that the risk $\sigma_P$ stays the same gives the expected return $R_f+S_M\,\sigma_P$, which is at least as high because $S_M\ge S_Q$. The combination with $M$ is therefore the best choice at every level of risk. (The general case, in which arbitrary positions in the risky assets are allowed, follows from \cref{thm:ch7-market}.)
+\end{proof}
+
+The implications are far-reaching. Preferences determine how much risk an investor takes, but they do not determine which risky assets the investor holds. All investors agree on the composition of $M$. This is one of the most powerful results in finance, and it is the argument behind index funds and passive investing.
+
+The geometry reveals the economics. The tangency portfolio maximizes the Sharpe ratio, the line from the risk-free asset through $M$ dominates all other combinations, and all efficient portfolios lie on this single line.
+
+\section{Investor preferences}\label{sec:ch6-preferences}
+
+To choose among the portfolios on the capital allocation line, we need a model of preferences, and finance borrows this machinery from economics. We assume that investors care about two quantities only: the expected return $\mu$, of which they want more, and the risk $\sigma$, of which they want less. These two dimensions define the space of decisions. There is nothing exotic in this assumption. It is pure rationality.
+
+\begin{definition}[Mean--variance utility]\label{def:ch6-utility}
+The \term{mean--variance utility} of a portfolio with expected return $\mu$ and variance $\sigma^2$ is
+\begin{equation}\label{eq:ch6-utility}
+  U(\mu,\sigma^2)=\mu-\frac{\gamma}{2}\,\sigma^2 .
+\end{equation}
+The number $\gamma>0$ is called the \term[risk aversion!coefficient]{coefficient of risk aversion}.
+\end{definition}
+
+The utility $U$ measures the investor's level of satisfaction. It increases with the expected return and decreases with the variance, and $\gamma$ measures the rate at which the investor trades one for the other. This is not psychology. It is tractable mathematics.
+
+\subsection{The coefficient of risk aversion}
+
+The coefficient $\gamma$ expresses the investor's tolerance for risk. A large $\gamma$ means high risk aversion: variance is penalized steeply, and the investor prefers safer portfolios. A small $\gamma$ means low risk aversion: the penalty is mild, and the investor is willing to accept more risk. In the limit $\gamma\to\infty$ only the risk-free asset is acceptable. In the limit $\gamma\to0$ the investor is risk-neutral, and only the expected return matters. Different investors are described by different values of $\gamma$. The mathematics is the same, and only the parameter changes.
+
+\section{Indifference curves}\label{sec:ch6-indifference}
+
+\begin{definition}[Indifference curve]\label{def:ch6-indifference}
+An \term{indifference curve} is the set of all pairs $(\sigma,\mu)$ that give the investor the same utility.
+\end{definition}
+
+Setting $U$ equal to a constant $\bar U$ in \cref{eq:ch6-utility} and solving for $\mu$ gives
+\begin{equation}\label{eq:ch6-indifference}
+  \mu=\bar U+\frac{\gamma}{2}\,\sigma^2 .
+\end{equation}
+In the $(\sigma,\mu)$ plane this is a parabola that opens upwards and has its vertex on the $\mu$-axis. \Cref{fig:ch6-indifference} shows several such curves.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch06-indifference}
+  \caption{Indifference curves. The solid curves belong to an investor with $\gamma=4$ and to the utility levels 2\%, 5\% and 8\%. The dashed curve belongs to a more risk-averse investor with $\gamma=10$ and to the utility level 5\%.}
+  \label{fig:ch6-indifference}
+\end{figure}
+
+\begin{proposition}[Properties of indifference curves]\label{prop:ch6-indifference}
+For $\gamma>0$ the indifference curves have the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item They slope upwards: $\dd\mu/\dd\sigma=\gamma\sigma>0$ for $\sigma>0$.
+  \item They are convex: $\dd^2\mu/\dd\sigma^2=\gamma>0$.
+  \item Two curves with different levels of utility do not intersect.
+  \item A higher curve corresponds to a higher utility.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Along an indifference curve the utility is constant, so
+\[
+  0=\dd U=\dd\mu-\gamma\sigma\,\dd\sigma ,
+\]
+which gives the slope $\gamma\sigma$. Differentiating again gives $\gamma$. For a given $\sigma$, \cref{eq:ch6-indifference} shows that a higher value of $\bar U$ means a higher value of $\mu$, so the curves are ordered by their utility and cannot meet.
+\end{proof}
+
+These properties have an economic meaning. The curves slope upwards because a higher risk must be compensated by a higher return. The slope $\gamma\sigma$ is the \term{marginal rate of substitution} between risk and return. It is zero at $\sigma=0$, because where there is no risk no compensation is required, and it rises with $\sigma$, so that higher risk demands a disproportionately higher return. It also rises with $\gamma$, which means that a more risk-averse investor has steeper curves. If two curves intersected, the preferences would violate transitivity and would be inconsistent. Utility increases towards the upper left of the diagram, where return is high and risk is low.\corr{ch6-northwest} The investor seeks the highest curve that can be attained. Geometry replaces psychology.
+
+\section{The optimal portfolio}\label{sec:ch6-optimal}
+
+The investor maximizes $U(\mu_P,\sigma_P^2)=\mu_P-\frac{\gamma}{2}\sigma_P^2$ over the weight $w$. With $\mu_P=R_f+w(\mu-R_f)$ and $\sigma_P^2=w^2\sigma^2$, the utility becomes a function of $w$ alone:
+\begin{equation}\label{eq:ch6-uw}
+  U(w)=R_f+w\,(\mu-R_f)-\frac{\gamma}{2}\,w^2\sigma^2 .
+\end{equation}
+This is an optimization problem without constraints.
+
+\begin{theorem}[Optimal weight of the risky asset]\label{thm:ch6-optimal}
+The utility in \cref{eq:ch6-uw} is maximized by
+\begin{equation}\label{eq:ch6-optimal}
+  w^{*}=\frac{\mu-R_f}{\gamma\,\sigma^2}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The first-order condition is
+\[
+  \frac{\dd U}{\dd w}=(\mu-R_f)-\gamma\,w\,\sigma^2=0 ,
+\]
+and solving for $w$ gives $w^{*}$. The second derivative is $\dd^2U/\dd w^2=-\gamma\sigma^2$, which is negative because $\gamma>0$ and $\sigma^2>0$. The critical point is therefore a maximum and not a minimum.
+\end{proof}
+
+This is the fundamental formula of portfolio allocation. The optimal exposure increases with the risk premium $\mu-R_f$, because better rewards justify more risk. It decreases with the risk aversion $\gamma$, because more cautious investors take less risk. It decreases with the variance $\sigma^2$, because riskier assets warrant smaller positions. These relationships are intuitive, and the mathematics merely formalizes common sense.
+
+\begin{example}\label{ex:ch6-optimal}
+Suppose that $R_f=3\%$, $\mu=10\%$ and $\sigma=20\%$, and that the investor has a moderate risk aversion of $\gamma=2$. The optimal weight is
+\[
+  w^{*}=\frac{0.10-0.03}{2\times0.20^2}=\frac{0.07}{2\times0.04}=\frac{0.07}{0.08}=0.875 .
+\]
+The investor puts 87.5\% of the wealth into the risky asset and 12.5\% into the risk-free asset. The portfolio has the expected return
+\[
+  \mu_P=0.03+0.875\times(0.10-0.03)=0.09125=9.125\%
+\]
+and the risk $\sigma_P=0.875\times0.20=0.175=17.5\%$.
+\end{example}
+
+\subsection{The tangency condition}
+
+The solution can also be found geometrically. The highest attainable indifference curve touches the capital allocation line, so at the optimal portfolio the two have the same slope. The slope of the line is $(\mu-R_f)/\sigma$. The slope of the indifference curve at $\sigma_P=w^{*}\sigma$ is $\gamma\sigma_P=\gamma w^{*}\sigma$. Setting them equal,
+\begin{equation}\label{eq:ch6-tangency}
+  \frac{\mu-R_f}{\sigma}=\gamma\,w^{*}\sigma ,
+\end{equation}
+and solving for $w^{*}$ gives $w^{*}=(\mu-R_f)/(\gamma\sigma^2)$ again. Geometry and calculus agree, as they must.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch06-optimal}
+  \caption{The optimal portfolios of three investors on the capital allocation line of \cref{fig:ch6-cal}. The coefficients of risk aversion are $\gamma=4$, $\gamma=2$ and $\gamma=1.25$, and the corresponding weights of the risky asset are $0.4375$, $0.875$ and $1.4$.}
+  \label{fig:ch6-optimal}
+\end{figure}
+
+\Cref{fig:ch6-optimal} shows the choices of three investors. Their indifference curves differ because their risk aversion differs, but they all face the same capital allocation line, because the market offers the same opportunities to everyone. Each investor chooses the point at which the line touches one of their own indifference curves. The higher the risk aversion, the lower the risk $\sigma$ at which this happens. All investors hold the same risky portfolio and differ only in the proportions in which they mix it with the risk-free asset. This result is deep, old, and still misunderstood.
+
+\section{Summary}\label{sec:ch6-summary}
+
+Adding a risk-free asset transforms portfolio theory. The efficient frontier becomes a straight line, the capital allocation line. All investors hold the same risky portfolio, which is the statement of two-fund separation, and only the mix between this portfolio and the risk-free asset differs from one investor to another.
+
+Preferences formalize decisions. Mean--variance utility captures the trade-off between risk and return, indifference curves make preferences visible, and risk aversion determines the allocation. The optimal choice is a condition of tangency. Graphically, an indifference curve touches the capital allocation line. Analytically, $w^{*}=(\mu-R_f)/(\gamma\sigma^2)$. The intuition is the same, and only the representation differs.
+
+Optimization under constraints is unavoidable in what follows. The standard method is that of Lagrange multipliers, which we met in \cref{rem:ch5-lagrange}.\corr{ch6-lagrange} The multipliers have an economic interpretation as \term[shadow price]{shadow prices}, and the method is the foundation of all advanced portfolio theory.
+
+Theory also guides practice. The results of this chapter justify index funds and passive strategies, and risk parity, factor models and dynamic allocation all build on them. The next chapter extends the framework to portfolios of many assets and derives the full efficient frontier.
+
+\section{Exercises}\label{sec:ch6-exercises}
+
+\begin{exercise}[Optimal portfolio with a risk-free asset]\label{exr:ch6-one}
+The risk-free rate is $R_f=2\%$. A risky asset has an expected return of $\mu=9\%$ and a standard deviation of $\sigma=15\%$. The investor's risk aversion is $\gamma=3$.
+\begin{enumerate}
+  \item Derive the optimal weight $w^{*}$ of the risky asset.
+  \item Calculate the expected return and the risk of the optimal portfolio.
+  \item How does $w^{*}$ change if $\gamma$ doubles?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Indifference curves]\label{exr:ch6-two}
+An investor has the utility function $U=\mu-2\sigma^2$.
+\begin{enumerate}
+  \item Derive the equation of the indifference curve with utility $U=0.05$.
+  \item Calculate the slope of this curve at $\sigma=0.10$.
+  \item If the capital allocation line has the slope $0.4$, at what value of $\sigma$ does tangency occur?
+  \item What is the expected return of the optimal portfolio at this point of tangency?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Efficient portfolio of two assets]\label{exr:ch6-three}
+Two assets have the expected returns $\mu_1=6\%$ and $\mu_2=14\%$, the standard deviations $\sigma_1=12\%$ and $\sigma_2=25\%$, and the correlation $\rho=0.2$.
+\begin{enumerate}
+  \item Find the weights of the portfolio with the target return $\mu_P=10\%$.
+  \item Calculate the variance of this portfolio.
+  \item Find the minimum-variance portfolio, for which no target return is given.
+  \item Compare the risk of the two portfolios.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Maximizing the Sharpe ratio]\label{exr:ch6-four}
+Prove that the tangency portfolio, at which the line from the risk-free asset touches the efficient frontier, maximizes the Sharpe ratio among all risky portfolios.
+\begin{enumerate}
+  \item Set up the optimization problem.
+  \item Use Lagrange multipliers to find the tangency portfolio.
+  \item Show that this portfolio has the highest Sharpe ratio.
+  \item Interpret the result economically.
+\end{enumerate}
+\emph{Hint.} Use the fact that at the point of tangency the slope of the capital allocation line equals the slope of the efficient frontier.
+\end{exercise}

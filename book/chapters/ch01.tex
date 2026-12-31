@@ -1,0 +1,254 @@
+\chapter{Overview of Financial Systems}\label{ch:systems}
+
+This book introduces the mathematical foundations of modern financial systems. Its emphasis is not on rules or recipes but on structure, abstraction and rigour. Finance today cannot be separated from mathematics, computation and uncertainty, and the chapters that follow treat it accordingly.
+
+The reader will learn how to model financial markets mathematically, how to measure and manage risk, how to value assets whose future is uncertain, and which computational tools make modern finance possible. The book does not teach anyone how to get rich quickly, and it contains no stock tips and no market predictions.
+
+\section{What is quantitative finance?}\label{sec:ch1-quant}
+
+\term[quantitative finance]{Quantitative finance} is the body of mathematics, statistics and computing that drives modern financial markets. It exists for three reasons.
+
+The first reason is complexity. Financial markets have grown too complex for intuition alone. With thousands of assets, interdependent risks and global connections, no human mind can hold the whole picture. Mathematical models provide a structured way to understand such systems.
+
+The second reason is randomness. Asset prices evolve under uncertainty, and uncertainty is precisely what the theory of probability makes exact. We do not know what a share of Apple will be worth tomorrow, but we can model the probability distribution of its possible values. This is where stochastic calculus, probability theory and statistics become essential tools. \Cref{fig:ch1-price-path} shows the idea: the past is a single path, whereas the future is a distribution.\corr{ch1-chart}
+
+The third reason is computing power. Computers allow simulation, optimization and testing on a massive scale. A strategy can be tested on decades of historical data, a Monte Carlo simulation can run through millions of scenarios, and a portfolio can be optimized over thousands of assets, often within seconds. This power has moved much of finance from an art towards a science.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch01-price-path}
+  \caption{A simulated share price. To the left of today's date there is one known history. To the right there is only a distribution of possible outcomes, shown here by the median and by the ranges that contain 50\% and 90\% of the simulated outcomes. The data are artificial.}
+  \label{fig:ch1-price-path}
+\end{figure}
+
+\section{Why study financial systems?}\label{sec:ch1-why}
+
+Finance is no longer a separate industry that can be understood in isolation. It has become a mission-critical distributed computing system.
+
+\subsection{Finance runs on code}
+
+Banks, hedge funds, payment systems and exchanges are driven by software. Every trade, every card payment and every transaction on India's Unified Payments Interface (UPI) is executed by a program. In such a system latency, correctness and robustness matter as much as capital.
+
+\subsection{Algorithms do the work}
+
+Algorithms now carry out tasks that people once did by hand, and four of them show the range.
+
+\begin{description}[style=unboxed,leftmargin=1.2em]
+  \item[High-frequency trading.] Algorithms execute thousands of trades per second in order to exploit very small differences in price.
+  \item[Fraud detection.] Machine-learning models analyse patterns of transactions in real time and flag suspicious activity.
+  \item[Risk management.] Programs calculate Value at Risk, which is the subject of \cref{ch:var}, subject portfolios to stress tests, and manage collateral requirements.
+  \item[Portfolio optimization.] Algorithms balance risk against return across hundreds or thousands of securities. The mathematics behind them occupies \cref{ch:portfolios,ch:riskfree,ch:multi}.
+\end{description}
+
+The financial industry was also an early home for ideas that are now central to computer science, such as low-latency systems, streaming pipelines and secure computation. It was building distributed systems that processed data in real time long before ``big data'' became a fashionable phrase.
+
+\subsection{Financial literacy as career leverage}
+
+A person who understands both code and capital is rare, and rarity has value. The old view held that engineers build applications while finance people handle the money. The current reality is that the people who understand both design the systems that move markets. The opportunities at this intersection include work as a quantitative analyst (a ``quant'') at a hedge fund or bank, as a developer of trading algorithms, as a technologist in risk management, as the founder of a financial-technology company, and as a blockchain developer.
+
+\section{What is a financial system?}\label{sec:ch1-system}
+
+\begin{definition}[Financial system]\label{def:financial-system}
+A \term{financial system} is the set of markets, institutions and rules that coordinates economic activity across time and under uncertainty.
+\end{definition}
+
+At its core a financial system performs three functions, and each of them answers a familiar problem. A founder has an idea for a new company but no money; this is the problem of \emph{capital allocation}. A farmer worries that crop prices will fall before the next harvest; this is the problem of \emph{risk transfer}. An investor wants to know whether the shares of Tesla are overvalued; this is the problem of \emph{price discovery}. The financial system provides mechanisms that solve all three.
+
+\subsection{Capital allocation}
+
+The problem of \term{capital allocation} is to decide where money should go. Capital is scarce, and the system must direct it towards the projects and assets that offer the best expected return for the risk taken. The television programme \emph{Shark Tank India}, in which founders ask a panel of investors for funding, is this problem turned into entertainment.\corr{ch1-shark}
+
+Capital is allocated through several channels. Venture capitalists make investment decisions when they fund new companies, and institutional investors make them when they buy shares. Banks allocate capital by lending to businesses and households. Companies obtain capital through equity financing, that is, by issuing shares.
+
+Efficient capital allocation means that productive companies receive funding while failing ones do not, and this drives economic growth. Misallocation destroys value and causes crises; property bubbles and ``zombie'' companies, which survive only on new credit, are two examples.
+
+\begin{example}[A bank deposit]
+Suppose that you deposit \Rs 100{,}000 in a bank. The money does not sit idle. The bank lends it to businesses or to people who are buying homes, so your savings are allocated to a productive use, and you earn interest in return.
+\end{example}
+
+\subsection{Risk transfer}
+
+The problem of \term{risk transfer} is to shift risk from one party to another by means of financial instruments. With insurance, a policyholder pays a premium to transfer the risk of a loss to an insurance company. With derivatives, a farmer can fix the price of wheat in advance through a futures contract and so pass the price risk to a speculator. With a hedging contract, an airline can buy oil futures to protect itself against rising fuel costs.
+
+Risk transfer serves three purposes.
+
+\begin{enumerate}
+  \item It allows specialization: the farmer farms and the bank prices risk, so that each does what it does best.
+  \item It spreads risk across many participants, so that a catastrophic loss is shared by thousands of counterparties instead of falling on one person.
+  \item It enables calculated risk-taking, because a business can accept productive risks, such as research and expansion, while it hedges away unproductive ones, such as movements in currencies and commodity prices.
+\end{enumerate}
+
+Without risk transfer, airlines would face bankruptcy whenever the oil price jumped, farmers could not safely invest in the next season's crop, and currency risk would paralyse international trade.
+
+The mathematical challenge is to price such transfers of risk fairly, and this is where quantitative finance becomes critical.
+
+\subsection{Price discovery}
+
+The problem of \term{price discovery} is to determine what an asset is worth right now. Markets aggregate information, expectations and sentiment. The resulting prices act as signals: they guide decisions and allocate resources.
+
+The mechanism is simple. If a share is undervalued, buyers bid its price up; if it is overvalued, sellers drive its price down. The equilibrium price therefore reflects the collective wisdom, or the collective folly, of everyone who takes part in the market.
+
+\begin{example}[News and prices]
+When Apple announces record sales of the iPhone and the announcement is better than the market expected, the share price rises at once. The new price incorporates the information without any central authority having set it. Traders, algorithms and investors update their valuations, and the market finds a new equilibrium within seconds.\corr{ch1-news}
+\end{example}
+
+Price discovery matters because it lets resources flow to their most valued uses. If Tesla's share price falls, the company finds it harder to raise capital, and the market is signalling that resources should go elsewhere. Price discovery also has a dark side: it can fail during panics and bubbles, and when markets become illiquid. This is why market microstructure and behavioural finance are important fields of study.
+
+\section{The components of a financial system}\label{sec:ch1-components}
+
+A financial system consists of a money market and a capital market, and the capital market is itself divided into markets for equity, debt and derivatives. \Cref{fig:ch1-components} shows this structure, and \cref{tab:ch1-markets} compares the two main markets.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\small\sffamily},
+      box/.style={draw=navy!70,line width=0.7pt,fill=boxblue,minimum height=8mm,minimum width=30mm,align=center,inner sep=4pt},
+      edge/.style={draw=slate,line width=0.7pt}]
+    \node[box,fill=navy,text=white] (fs) at (0,0) {Financial system};
+    \node[box] (mm) at (-4.2,-1.7) {Money market};
+    \node[box] (cm) at (2.6,-1.7) {Capital market};
+    \node[box] (eq) at (-0.9,-3.4) {Equity market};
+    \node[box] (de) at (2.6,-3.4) {Debt market};
+    \node[box] (dv) at (6.1,-3.4) {Derivatives market};
+    \draw[edge] (fs.south) -- ++(0,-0.42) -| (mm.north);
+    \draw[edge] (fs.south) -- ++(0,-0.42) -| (cm.north);
+    \draw[edge] (cm.south) -- ++(0,-0.42) -| (eq.north);
+    \draw[edge] (cm.south) -- (de.north);
+    \draw[edge] (cm.south) -- ++(0,-0.42) -| (dv.north);
+  \end{tikzpicture}
+  \caption{The markets that make up a financial system.}
+  \label{fig:ch1-components}
+\end{figure}
+
+\subsection{The money market}
+
+The \term{money market} is the market for short-term borrowing and lending, in which every instrument matures within one year. In India it is regulated primarily by the Reserve Bank of India (RBI), and its participants use it to manage liquidity.
+
+Three characteristics distinguish it. Its risk is very low, because a short maturity leaves little time for a default or for a change in interest rates. Its returns are linked to policy rates and usually lie close to the repo rate or the overnight rate. Its instruments are highly liquid, which means that they can be bought and sold quickly and easily. The common instruments are Treasury bills, commercial paper (which is short-term corporate debt), certificates of deposit, and repurchase agreements, known as repos.
+
+The money market is the ``working capital'' of the financial system. Banks use it to manage their liquidity from day to day, and the RBI uses it to implement monetary policy.
+
+\subsection{The capital market}
+
+The \term{capital market} is the market for long-term securities, whose maturity exceeds one year or which, like shares, have no maturity at all. In India it is regulated by the Securities and Exchange Board of India (SEBI), and by the RBI for certain kinds of debt. It funds growth and infrastructure.
+
+The capital market carries higher risk than the money market, because a longer horizon brings more uncertainty and more volatile prices. It offers higher expected returns, because investors demand compensation for that risk. It is also sensitive to economic growth and to corporate earnings, since long-term performance drives valuations. The common instruments are shares, corporate bonds, government bonds with a maturity of more than one year, mutual funds and exchange-traded funds.
+
+Capital markets finance long-term investment such as factories, infrastructure projects, research and development. Companies raise capital there in order to grow, while investors seek a return over years or decades. The key difference between the two markets is one of purpose: capital markets are about growth and the creation of wealth, whereas money markets are about liquidity management and safety.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The money market and the capital market compared.}
+  \label{tab:ch1-markets}
+  \begin{tabularx}{\textwidth}{@{}P{26mm}LL@{}}
+    \toprule
+    & Money market & Capital market \\
+    \midrule
+    Maturity & One year or less & More than one year \\
+    Regulator in India & Primarily the RBI & SEBI, and the RBI for certain debt \\
+    Purpose & Managing liquidity & Funding growth and infrastructure \\
+    Risk & Very low & Higher \\
+    Return & Close to policy rates & Higher in expectation, driven by growth and earnings \\
+    Instruments & Treasury bills, commercial paper, certificates of deposit, repos & Shares, corporate and government bonds, mutual funds, exchange-traded funds \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{The equity market}
+
+\term[equity]{Equity} is ownership in a company. Someone who buys a share owns a piece of the business. The return on equity comes from dividends, which are a share of the profits, and from capital gains, which are increases in the share price. The risk is high, because the price depends on the performance of the company and on the sentiment of the market.
+
+Companies issue equity in order to raise capital without taking on debt. The shareholders bear the risk, but they also receive the upside. Investors buy equity for the prospect of high returns over long periods; historically, equities have outperformed bonds and cash over periods of decades.
+
+\begin{example}
+An investor who buys shares of Reliance Industries on the National Stock Exchange becomes a part-owner of one of India's largest conglomerates.
+\end{example}
+
+\subsection{The debt market}
+
+\term[debt]{Debt} is money lent in exchange for interest. The holder of debt is a creditor and not an owner. The return consists of fixed interest together with the repayment of the principal. The risk is lower than that of equity, but it is not zero, because the borrower might not pay the money back; this possibility is called \term{default risk}.
+
+Companies and governments issue debt because it raises capital while leaving them in control: unlike shareholders, bondholders receive neither ownership nor voting rights. Investors buy debt for its stable and predictable income, which suits conservative investors and helps to diversify a portfolio.
+
+\begin{example}
+An investor who holds a ten-year Government of India bond with annual interest of 7\% has lent money to the government. In return the government promises to pay interest every year and to repay the loan at the end.
+\end{example}
+
+\subsection{The derivatives market}
+
+\begin{definition}[Derivative]\label{def:derivative}
+A \term{derivative} is a contract whose value is derived from an underlying asset, such as a share, a bond, a commodity or a currency.
+\end{definition}
+
+Derivatives are used for three purposes. \term[hedging]{Hedging} reduces a risk, as when an airline protects itself against fuel costs. \term[speculation]{Speculation} is a bet on a movement in prices, usually with leverage. \term[arbitrage]{Arbitrage} exploits a difference between prices in different markets.
+
+There are three main types of contract. \emph{Futures} create an obligation to buy or sell at a future date at a price fixed in advance. \emph{Options} give the right, but not the obligation, to buy or sell at a price fixed in advance. \emph{Swaps} are agreements to exchange cash flows, for example fixed interest payments for floating ones. Futures are studied in \cref{ch:forwards} and options in \cref{ch:options,ch:pricing,ch:engineering}.
+
+Derivatives are both powerful and dangerous. They provide leverage, which means that a small amount of capital can control a large position, and leverage magnifies gains and losses alike. The crisis of 2008 was caused in part by complex derivatives that few people understood.
+
+\begin{example}
+A futures contract on the Nifty~50 allows an investor to bet on the movement of India's benchmark share index, or to hedge against it, without buying all fifty shares.
+\end{example}
+
+\section{Financial institutions}\label{sec:ch1-institutions}
+
+\subsection{Banks}
+
+Banks accept deposits, make loans and provide payment services. In India they are central to three areas. They are major participants in overnight lending in the money market. They are major holders of government securities, which are known as G-Secs. They also create credit: under fractional reserve banking, a bank keeps only a part of its deposits in reserve, and it creates money by lending out the rest.
+
+Banks earn their income from the net interest margin, which is the difference between the rate at which they lend and the rate they pay to depositors, from fees for transactions and account maintenance, and from trading and investment.
+
+Banks are the plumbing of the financial system. When they fail, credit freezes and the economy contracts, and this is why banking is so strictly regulated. India's largest public-sector bank is the State Bank of India (SBI), and its largest private-sector bank is HDFC Bank.
+
+\subsection{Exchanges}
+
+An \term[exchange (market)]{exchange} is an organized platform for buying and selling securities. It supports transparency, liquidity and price discovery, and it provides four services.
+
+\begin{enumerate}
+  \item It standardizes trading, so that every trade follows the same rules and procedures.
+  \item It arranges clearing and settlement, which guarantee that trades are completed correctly.
+  \item It carries out market surveillance in order to detect manipulation and insider trading.
+  \item It provides liquidity by bringing together many buyers and many sellers.
+\end{enumerate}
+
+Modern exchanges are almost entirely electronic, and matching engines pair orders within microseconds. In India the National Stock Exchange (NSE) is the largest exchange by volume, while the Bombay Stock Exchange (BSE) is the oldest in Asia. In the United States the New York Stock Exchange (NYSE) is the largest by market capitalization, and NASDAQ is fully electronic and has many technology companies among its listings.
+
+The scale of the infrastructure is striking. On 5~June 2024 the NSE handled 19.71~billion orders in a session of six and a quarter hours \autocite{nse2024record}, which is an average of about 876{,}000 orders per second.\corr{ch1-nse} It is this computing infrastructure that makes modern markets possible.
+
+\subsection{Funds}
+
+A \term[fund]{fund} pools money from many investors and invests it across asset classes. There are four common types. \emph{Mutual funds} are actively or passively managed portfolios of shares, bonds or other assets. \emph{Exchange-traded funds} (ETFs) are traded like shares but hold diversified portfolios. \emph{Hedge funds} are private funds that use sophisticated strategies and are often restricted to wealthy investors. \emph{Pension funds} are long-term vehicles for retirement savings.
+
+Funds matter for three reasons. They bring diversification, because a small investor can own pieces of hundreds of companies. They bring professional management, because fund managers have expertise and resources that individual investors lack. They bring economies of scale, in the form of lower transaction costs and better access to research. Indian examples of mutual funds are the HDFC Top~100 Fund and the ICICI Prudential Bluechip Fund, and an example of an exchange-traded fund is the SBI ETF Nifty~50, which tracks the Nifty index.
+
+\section{Financial regulators}\label{sec:ch1-regulators}
+
+\subsection{The Securities and Exchange Board of India}
+
+SEBI regulates the capital markets, that is, the markets for shares, bonds and mutual funds. It enforces requirements for disclosure and transparency, and it protects investors from fraud and manipulation. Its main responsibilities are to approve initial public offerings and ensure that they disclose what they should, to regulate mutual funds and portfolio managers, to monitor insider trading and market manipulation, and to set the rules for brokers and exchanges.
+
+In recent years SEBI has acted against ``pump and dump'' schemes, in which a share is promoted and then sold at the inflated price. It has imposed stricter standards of disclosure, and it has pushed for faster settlement, which now takes place one day after the trade (T+1). Its counterpart in the United States is the Securities and Exchange Commission (SEC).
+
+\subsection{The Reserve Bank of India}
+
+The RBI is India's central bank. It controls monetary policy, which means interest rates and the supply of money; it regulates banks and other financial institutions; and it oversees the money market and the payment systems. Three tools are important.
+
+\begin{description}[style=unboxed,leftmargin=1.2em]
+  \item[The repo rate] is the rate at which the RBI lends to banks, and it influences all other interest rates.
+  \item[The cash reserve ratio] is the fraction of deposits that banks must hold with the RBI.
+  \item[Open market operations] are purchases and sales of government bonds that control liquidity.
+\end{description}
+
+The decisions of the RBI ripple through the whole economy. When it raises interest rates, borrowing becomes expensive, which slows growth but restrains inflation. When it cuts them, borrowing becomes cheap, which stimulates growth. Its recent concerns have been digital payments through UPI, the targeting of consumer-price inflation at around 4\%, and financial stability. Its counterpart in the United States is the Federal Reserve.
+
+\section{Summary}\label{sec:ch1-summary}
+
+Three instruments recur throughout the book. Equity is ownership, with high risk and a high potential return. Debt is lending, with lower risk and a predictable return. Derivatives serve to transfer risk or to speculate, and they bring leverage and complexity.
+
+Three kinds of institution support them. Banks move and create money and are the plumbing of finance. Exchanges enable trading and price discovery and are its marketplaces. Funds pool and allocate capital and provide diversification and management.
+
+Two regulators watch over the Indian system. SEBI protects investors and the integrity of the market, while the RBI controls monetary policy and guards the stability of the banks.
+
+\begin{keyidea}
+A financial system is not just about money. It is about coordination, incentives and control under uncertainty.
+\end{keyidea}

@@ -1,0 +1,208 @@
+\chapter{Course Project: A Quant Finance Toolkit}\label{app:projects}
+
+\section{The big idea}\label{sec:proj-idea}
+
+In this project, each group builds one \emph{interoperable module} of a single toolkit. The modules cover pricing, risk, optimization, factor modelling, trading strategies and reporting with artificial intelligence. Each project is self-contained and meaningful on its own. Together, the modules become a small but coherent \enquote{quant platform} inside one repository.
+
+The project is designed for seven groups of four students and takes about four weeks. It uses public data and needs no more computing power than a laptop provides. Every group has to combine concepts from finance with pricing, optimization or machine learning.
+
+The toolkit centres on shared interfaces and reusable components. These are a unified data layer, common definitions of financial instruments, and standardized programming interfaces for pricing, risk, optimization, backtesting and explainable reporting. The projects draw on the whole course: no-arbitrage and replication, portfolios, the CAPM and factor models, utility and risk measures such as VaR and CVaR, forwards, futures and options, models in discrete and in continuous time, and finally optimization and machine learning.
+
+\section{The shared framework}\label{sec:proj-framework}
+
+\subsection{Standard interfaces}
+
+The interfaces are the glue of the toolkit. All groups should write their code against the following minimal function signatures.
+
+\begin{codebox}
+\begin{verbatim}
+# Core types
+MarketDataSnapshot(prices, rates, dividends, option_chain, metadata)
+Instrument (Stock, Forward, Option, Portfolio)
+
+# Pricing
+price = Pricer.price(instrument, market)
+
+# Risk
+risk_report = RiskModel.risk(portfolio, market)
+# e.g. var_95, cvar_95, beta, greeks, stress_results
+
+# Optimization
+weights = Optimizer.solve(objective, constraints, data)
+
+# Backtesting
+bt = Backtest.run(strategy, universe, costs, risk_limits)
+
+# AI reporting (optional)
+report_md = Copilot.generate_report(analytics_outputs, guardrails=True)
+\end{verbatim}
+\end{codebox}
+
+\subsection{Suggested folder layout}
+
+There is one repository for all groups. Each group owns one module folder, its tests and a demo notebook.
+
+\begin{codebox}
+\begin{verbatim}
+quantkit/
+  data/           # downloaders, caching, cleaning
+  instruments/    # Stock/Forward/Option/Portfolio
+  pricing/        # BS, trees, LSMC, calibration helpers
+  risk/           # VaR/CVaR, Greeks aggregation, stress tests
+  opt/            # mean-variance, CVaR, utility-aware optimization
+  factors/        # CAPM + multifactor + macro
+  strategies/     # hedging, pairs, overlays
+  ai/             # optional LLM-based reporting, guardrails
+notebooks/        # 1 demo notebook per group + integrated demo
+tests/            # parity tests, invariants, regression tests
+docs/             # short module docs + examples
+\end{verbatim}
+\end{codebox}
+
+\section{The projects at a glance}\label{sec:proj-briefs}
+
+\Cref{tab:proj-briefs} summarizes the seven projects.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The seven projects.}
+  \label{tab:proj-briefs}
+  \begin{tabularx}{\textwidth}{@{}rP{37mm}LP{33mm}@{}}
+    \toprule
+    & Project & What the group builds & Topics\\
+    \midrule
+    1 & Volatility surface and calibration & The group builds a surface of implied volatilities from public option chains, calibrates simple models and provides the function \texttt{iv(K,T)}. & Options, calibration, optimization\\
+    2 & Pricing engines for American options & The group implements a binomial tree and a least-squares Monte Carlo method for American puts and calls and compares accuracy with computing time. & Discrete-time models, pricing, regression\\
+    3 & Dynamic hedging & The group backtests delta hedging with transaction costs and analyses the distribution and the drivers of the hedging error. & Greeks, backtesting, risk\\
+    4 & Portfolio optimization under tail risk & The group compares mean--variance optimization with CVaR optimization in rolling backtests and provides a solver that handles constraints. & Optimization, CVaR, portfolios\\
+    5 & Factor and macro modelling & The group estimates CAPM and multifactor regressions with macroeconomic series, analyses exposures and forecasts expected returns. & CAPM, regression, macroeconomic data\\
+    6 & Pairs trading with risk controls & The group designs a framework for pairs trading with costs, position sizes and risk limits and tests its robustness. & Time series, signals, risk limits\\
+    7 & AI copilot for explainable analytics & The group uses open language models to write faithful reports that are based on computed outputs, with guardrails. & Generative AI, explainability, evaluation\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Open data sources}\label{sec:proj-data}
+
+Students should not depend on proprietary datasets. The following public sources are recommended.
+
+\begin{itemize}
+  \item \emph{Yahoo Finance}, accessed through the package \texttt{yfinance}, provides daily prices and volumes of shares and exchange-traded funds, some corporate actions, and option chains.
+  \item \emph{FRED}, the database of the Federal Reserve Bank of St.~Louis, provides macroeconomic series such as interest rates, inflation, unemployment and credit spreads.
+  \item \emph{Stooq} provides free historical prices and is often used as a backup source for shares, indices and exchange rates.
+  \item \emph{The World Bank and the International Monetary Fund} publish macroeconomic indicators, which are optional for projects with a strong macroeconomic part.
+  \item \emph{The European Central Bank and other central banks} publish policy rates and selected macroeconomic series, which are also optional.
+  \item \emph{Open-source libraries} are not data, but they are critical. NumPy, Pandas and Statsmodels are used for data analysis, CVXPY and SciPy for optimization, QuantLib for pricing engines, and Matplotlib and Plotly for charts.
+  \item \emph{Open language models} are available through Hugging Face. Small and medium-sized models can run on an ordinary processor, optionally in quantized form.
+\end{itemize}
+
+The availability and the depth of option chains vary with the ticker and the date. Each group should therefore have a fallback plan: it can switch to another underlying, store snapshots of the data, or simplify the surface.
+
+\section{Detailed project statements}\label{sec:proj-statements}
+
+Each group must deliver four things: a module that runs, a demo notebook, tests for at least three invariants, and a short report that explains the assumptions, the validation and the limitations.
+
+\subsection{Project 1: volatility surface and calibration}
+
+The goal is to convert public option chain data into a usable surface of implied volatilities, and to provide calibration tools for simple models. The inputs are option chains with strikes, expiry dates and mid prices, the price of the underlying, and a proxy for the risk-free rate.
+
+\begin{itemize}
+  \item Compute the implied volatility for each pair $(K,T)$ with a robust root-finding method.
+  \item Build an interpolated surface \texttt{iv(K,T)} with basic smoothing or regularization.
+  \item Calibrate at least one parametric model. A model with constant volatility is the baseline, and a Heston model or a local volatility proxy is optional.
+  \item Quantify the errors of the fit, both in prices and in implied volatilities, and their stability across dates.
+\end{itemize}
+
+The optimization component is the calibration of the parameters by least squares with regularization. The results are validated with put--call parity, with the monotonicity of the prices in the strike, and with other checks for arbitrage. The group delivers an interface that builds the surface, a calibration notebook, and plots that diagnose the errors.
+
+\subsection{Project 2: American options with trees and Monte Carlo}
+
+The goal is to provide pricing engines in discrete time for American options and to compare the methods. The first method is a binomial tree with the parameters of Cox, Ross and Rubinstein or of Jarrow and Rudd. The second is the least-squares Monte Carlo method (LSMC) of Longstaff and Schwartz.
+
+\begin{itemize}
+  \item Implement the pricing of the American put, and extract the early exercise boundary from the tree.
+  \item Implement the LSMC method with configurable basis functions and regression choices.
+  \item Run convergence experiments. Vary the number of steps in the tree, the number of Monte Carlo paths, and the complexity of the basis.
+\end{itemize}
+
+The machine learning component is the selection of the regression basis and a study of the hyperparameters. The results are validated against European prices: an American put is worth at least as much as the European put, and by \cref{thm:ch12-early} the two prices are equal for a call on a share without dividends. The group delivers the pricer, a notebook with the comparison, and a table that shows the trade-off between running time and accuracy.
+
+\subsection{Project 3: dynamic hedging and the hedging error}
+
+The Greeks delta, gamma, vega, theta and rho are partial derivatives of the price of an option with respect to market factors. Delta measures the sensitivity of the price to the underlying, gamma measures the sensitivity of delta, vega measures the sensitivity to volatility, theta measures time decay, and rho measures the sensitivity to interest rates. In hedging, the Greeks guide the size of the positions and the frequency of rebalancing.
+
+The goal is to build a backtester for hedges that connects the Greeks of the model to the realized profit and loss.
+
+\begin{itemize}
+  \item Implement delta hedging for a European option with the Black--Scholes delta as the baseline.
+  \item Support rebalancing at discrete times, for example daily or weekly, and models of transaction costs, for example a fixed number of basis points per trade.
+  \item Compute the profit and loss of the hedge, and decompose it into its drivers. These are the frequency of rebalancing, a wrong volatility, and jumps or changes of regime.
+\end{itemize}
+
+The optimization component is the choice of the rebalancing frequency that minimizes the tail risk of the hedging error in the presence of costs. The risk component is the VaR and the CVaR of the hedging error over the windows of the backtest. The group delivers a strategy module and a demo notebook that shows the distributions of the hedging error and the conclusions.
+
+\subsection{Project 4: mean--variance against CVaR optimization}
+
+The goal is to provide an optimization layer with consistent interfaces and to compare two risk objectives.
+
+\begin{itemize}
+  \item Implement a mean--variance optimizer with constraints. Long-only portfolios and upper limits on the weights are required, and constraints on the turnover are optional.
+  \item Implement a CVaR optimizer that uses scenario returns and is formulated as a linear programme, with comparable constraints.
+  \item Run a rolling-window backtest, and evaluate volatility, drawdown, tail loss, turnover and costs.
+\end{itemize}
+
+The optimization component is convex optimization with constraints. The validation consists of sanity checks: the weights must sum to one, the constraints must be satisfied, and the solutions must be stable. The group delivers the optimizer, a notebook with the comparison, and a discussion of when CVaR helps and when it hurts.
+
+\subsection{Project 5: factor and macro modelling}
+
+The goal is to estimate factor exposures and to model expected returns in a simple way with public macroeconomic data.
+
+\begin{itemize}
+  \item Estimate the CAPM beta and alpha for a basket of assets, and analyse their stability over rolling windows.
+  \item Extend the model to a multifactor regression with macroeconomic series from FRED and with proxies for the market.
+  \item Evaluate the model out of sample with a walk-forward procedure. Measure the forecast errors and the economic usefulness, for example for tilts or overlays.
+\end{itemize}
+
+The machine learning component is regularized regression, such as ridge or lasso regression, together with model selection. The group delivers the factor module and a notebook with plots of the exposures and a clear discussion of bias and overfitting.
+
+\subsection{Project 6: pairs trading with risk controls}
+
+A pairs strategy looks for two correlated assets whose prices have temporarily diverged, so that the \enquote{spread} between them has widened. The strategy buys the asset that has underperformed and sells short the asset that has outperformed. It is a bet that the spread reverts to its mean. Risk controls keep the position sizes rational and limit the losses.\corr{proj-losses} Success depends on finding stable pairs, on reliable signals, and on robust execution after costs.
+
+The goal is to build a strategy module that puts integration to the test, from data through signals, sizes and risk to the backtest.
+
+\begin{itemize}
+  \item Select pairs, for example sector funds or similar shares. Compute the spread and test whether it is stationary.
+  \item Generate signals from the standardized spread (the $z$-score), assuming mean reversion, and set the position sizes with a target for the volatility.
+  \item Add risk controls, which include a maximum leverage, stop-loss and time-stop rules and VaR limits, and add transaction costs.
+  \item Evaluate the robustness with subperiods, with different parameters and in periods of stress.
+\end{itemize}
+
+The optimization component is the tuning of the thresholds and of the sizes under constraints with cross-validation. The group delivers the strategy module, a backtest notebook, and honest conclusions on the question of whether the strategy survives costs and risk.
+
+\subsection{Project 7: an AI copilot for explainable analytics}
+
+The goal is a layer that explains the results of the toolkit and writes faithful reports that are grounded in computed outputs. It uses open language models.
+
+\begin{itemize}
+  \item Design templates and \enquote{formula cards}, so that the model refers to computed numbers and does not invent mathematics.
+  \item Build a small pipeline that takes a question from the user, runs the analytics and generates a report with citations of the computed fields.
+  \item Implement guardrails. The copilot refuses to answer if inputs are missing, the key computations have unit tests, and the output is checked for hallucinations.
+  \item Evaluate the quality with a rubric for faithfulness, completeness, clarity and consistency.
+\end{itemize}
+
+The component from generative AI consists of open models from Hugging Face and a light framework for evaluation. The group delivers a demo notebook or a simple application that produces a final report on a portfolio, its options and its risk.
+
+\section{Integration}\label{sec:proj-integration}
+
+A final integrated demo notebook is recommended, because it ensures that the modules form a true ecosystem. It should take the following steps.
+
+\begin{enumerate}[label=\arabic*.]
+  \item It builds the volatility surface (Project~1), prices options with it (Projects~1 and~2) and hedges them (Project~3).
+  \item It constructs a portfolio overlay with CVaR constraints (Project~4).
+  \item It explains the exposures through factors and macroeconomic variables (Project~5).
+  \item It adds a small independent source of return with the pairs strategy (Project~6).
+  \item It generates a final narrative report with the copilot (Project~7).
+\end{enumerate}
+
+The computations stay modest if the groups store snapshots of the data, limit the universe to between 10 and 30 assets, and use fixed random seeds for Monte Carlo simulations, which also makes the results reproducible. Each module should have a clear interface and at least one demonstration that runs from start to finish.

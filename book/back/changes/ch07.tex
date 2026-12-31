@@ -1,0 +1,10 @@
+\subsection*{\Cref{ch:multi}}
+\begin{changes}
+\chg{ch7-quadratic}{Correction}{The source writes the variance as the sum of the three squared terms, which is $0.0325$, but gives the result $0.0439$. The result is right; the cross terms were missing from the calculation.}
+\chg{ch7-table}{Correction}{Two entries of the table were rounded wrongly in the source: $0.0373$ is now $0.0374$ for $n=10$, and $0.0326$ is now $0.0327$ for $n=50$.}
+\chg{ch7-inverse}{Correction}{The inverse matrix in the source is wrong, and all numbers that depend on it had to be recomputed. The source gives the weights $(0.631,\,0.262,\,0.108)$, the variance $0.0274$ and the standard deviation $16.55\%$.}
+\chg{ch7-diff}{Clarification}{The source calls $\w^{\mathrm{diff}}$ \enquote{a portfolio orthogonal to the MVP} and does not give the solution explicitly. The formulas in \cref{thm:ch7-frontier} and their proof have been added.}
+\chg{ch7-hyperbola}{Correction}{The source calls the frontier a hyperbola in the $(\sigma^2,\mu)$ plane. It is a hyperbola in the $(\sigma,\mu)$ plane and a parabola in the $(\sigma^2,\mu)$ plane. The lower branch in the source's figure is wrong as well; \cref{fig:ch7-frontier} has been computed from \cref{eq:ch7-hyperbola}.}
+\chg{ch7-derivation}{Clarification}{The source gives the first-order condition and the result, but omits the steps in between (\enquote{with too much effort}). The steps, the condition $R_f<\mu_{\mathrm{MVP}}$ and the proof that the solution is a maximum have been added.}
+\chg{ch7-market}{Correction}{The example uses the inverse matrix that was corrected above. The source gives the weights $(0.315,\,0.403,\,0.282)$, the expected return $11.4\%$, the standard deviation $18.2\%$ and the Sharpe ratio $0.462$. The value $0.410$ agrees with the source's own figure.}
+\end{changes}

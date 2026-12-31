@@ -1,0 +1,53 @@
+\chapter{Changes to the Source}\label{app:changes}
+
+This appendix lists the places where the content of this edition differs from the source. A red number in brackets in the text refers to an entry of the list in \cref{sec:changes-list}. The page number at the beginning of each entry leads back to the text.
+
+An entry marked \textsf{\color{navy}Correction} changes a statement or a number that was wrong. An entry marked \textsf{\color{navy}Clarification} adds something, leaves something out or makes a statement more precise, although the source was not wrong.
+
+\section{General changes}\label{sec:changes-general}
+
+The following changes were made throughout the book without a mark.
+
+\subsubsection{Form} Notes, slides and lists were turned into full sentences. Headings, statements, figures, tables and equations were numbered, and cross-references were added. Short transitions connect passages that were separate slides. The \enquote{takeaways} at the end of the lectures became the summaries of the chapters. A lecture is called a chapter, and a stock is called a share. Obvious misprints and errors of grammar were corrected silently.
+
+\subsubsection{Notation} The lectures use different symbols for the same thing in some places, and the same symbol for different things in others. \Cref{tab:changes-notation} shows what was changed.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Changes of notation.}
+  \label{tab:changes-notation}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Quantity & Source & This edition & Chapters\\
+    \midrule
+    Return on a share, for example & $K_S$ & $R_S$ & \ref{ch:market}\\
+    Simple risk-free rate & $r_F$, $r_f$ or $R_f$ & $R_f$ & \ref{ch:market}, \ref{ch:moneymarket}, \ref{ch:riskfree} to \ref{ch:utility}\\
+    Continuously compounded risk-free rate & $r$ or $r_f$ & $r$ & \ref{ch:tvm}, \ref{ch:moneymarket}, \ref{ch:var} to \ref{ch:engineering}\\
+    Dividend yield & $q$ & $\delta$ & \ref{ch:forwards}\\
+    Standard normal distribution function & $\mathcal{N}$ or $\Phi$ & $\Phi$ & \ref{ch:var}, \ref{ch:pricing}, \ref{ch:engineering}\\
+    Density of the standard normal distribution & $\mathcal{N}'$ & $\varphi$ & \ref{ch:pricing}, \ref{ch:engineering}\\
+    Upper tail of the binomial distribution & $\Phi(a;N,q)$ & $\Psi(a;N,q)$ & \ref{ch:pricing}\\
+    Size, volatility and correlation of an exposure & $Q_A$, $\sigma_A$, $\rho$ & $Q_S$, $\sigma_S$, $\rho_{SF}$ & \ref{ch:engineering}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Figures} All figures were drawn again as vector graphics from the formulas or from the data. Simulated paths and data were generated again with a fixed random seed, so they can differ from those in the source. Several figures were added where the source describes a relationship only in words. Photographs and pictures of third parties were left out.
+
+\section{List of changes}\label{sec:changes-list}
+
+\input{back/changes/ch01}
+\input{back/changes/ch02}
+\input{back/changes/ch03}
+\input{back/changes/ch04}
+\input{back/changes/ch05}
+\input{back/changes/ch06}
+\input{back/changes/ch07}
+\input{back/changes/ch08}
+\input{back/changes/ch09}
+\input{back/changes/ch10}
+\input{back/changes/ch11}
+\input{back/changes/ch12}
+\input{back/changes/ch13}
+\input{back/changes/ch14}
+\input{back/changes/appendices}

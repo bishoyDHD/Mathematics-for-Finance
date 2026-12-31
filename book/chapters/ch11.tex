@@ -1,0 +1,789 @@
+\chapter{Forwards and Futures}\label{ch:forwards}
+
+\section{Why derivatives?}\label{sec:ch11-why}
+
+A \term{derivative} is a contract whose value is derived from an underlying variable. The \term{underlying} can be the price of an asset, such as a share, a bond, a currency or a commodity. It can be the level of an index, such as the S\&P~500 or the volatility index VIX. It can be a rate, such as the short rate or a swap rate. It can even be the weather, a credit event or the price of electricity.
+
+\subsection{Economic roles}
+
+Derivatives serve three distinct purposes.
+\begin{enumerate}[label=\arabic*.]
+  \item \term[hedging]{Hedging} reduces unwanted risk. A wheat farmer, for example, locks in a selling price.
+  \item \term[speculation]{Speculation} takes a view on the market with leverage. A trader who expects a supply shock, for example, buys futures on crude oil.
+  \item \term[price discovery]{Price discovery} and arbitrage enforce consistency across markets. If the futures price and the spot price diverge, for example, arbitrageurs close the gap.
+\end{enumerate}
+The mathematics is the same. The intent differs.
+
+\subsection{Historical context}
+
+Forward contracting is centuries old. In Osaka, rice was traded at Dojima from the end of the 17th century, and futures trading at the Dojima Rice Exchange was officially authorized in 1730.\corr{ch11-history} Grain was traded forward in Chicago in the 19th century, and the Chicago Board of Trade, founded in 1848, standardized these agreements into modern futures contracts. Today the market is enormous: the notional amount of outstanding over-the-counter derivatives alone was \$846 trillion at the end of June 2025 \parencite{bis2025otc}.
+
+\subsection{Forwards and futures in one view}
+
+We met both contracts in \cref{sec:ch2-forwards}. A forward contract is a bilateral promise, made over the counter (OTC), to trade later at a fixed delivery price. A futures contract is the standardized and collateralized version of a forward that is traded on an exchange. \Cref{tab:ch11-comparison} compares them.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Forwards and futures compared. ISDA is the International Swaps and Derivatives Association, CFTC is the Commodity Futures Trading Commission of the United States, and SEBI is the Securities and Exchange Board of India. Commodity trading advisors (CTAs) are managers of futures funds.}
+  \label{tab:ch11-comparison}
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
+    \toprule
+    Feature & Forward & Futures contract\\
+    \midrule
+    Trading venue & Over the counter (bilateral) & Exchange (centralized)\\
+    Terms & Customized & Standardized\\
+    Counterparty risk & Bilateral credit risk & Managed by the clearing house\\
+    Cash flows & Usually at maturity & Daily, by marking to market\\
+    Liquidity & Lower, because terms are bespoke & Higher, because contracts are fungible\\
+    Regulation & Less (governed by ISDA agreements) & More (exchange rules, CFTC or SEBI)\\
+    Typical users & Corporations and banks & Asset managers, CTAs and hedgers\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{keyidea}
+The economics of forwards and futures are nearly identical. The institutional plumbing differs.
+\end{keyidea}
+
+\section{Forward contracts}\label{sec:ch11-contracts}
+
+A contract is negotiated at time $t=0$, the \term{initiation date}, and matures at time $t=T$, the delivery date. We write $S_t$ for the \term{spot price} of the underlying at time $t$. The \term{delivery price} $K$ is fixed in the contract. The \term{forward price} $F_0(T)$ is the delivery price that is agreed at time $0$ for new contracts with maturity $T$. When a new contract is negotiated, its delivery price is set so that the contract has zero initial value, which means that
+\[
+  K=F_0(T).
+\]
+No money changes hands at time $0$. This is a key distinction from options, which require a premium.
+
+For one unit of the underlying, the payoffs at maturity are
+\begin{equation}\label{eq:ch11-payoff}
+  \text{long forward: } S_T-K,
+  \qquad
+  \text{short forward: } K-S_T .
+\end{equation}
+The contract is a \term{zero-sum game} at maturity: the gain of the long party is the loss of the short party. If $S_T=120$ and $K=100$, the long party gains $20$ and the short party loses $20$. If $S_T=80$, the long party loses $20$ and the short party gains $20$. If $S_T=100$, both get nothing. \Cref{fig:ch11-payoff} shows the two payoffs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch11-payoff}
+  \caption{Payoffs of a long and of a short forward contract with the delivery price $K=100$. Both are linear in the spot price at maturity, and they add up to zero.}
+  \label{fig:ch11-payoff}
+\end{figure}
+
+In contrast to an option, both sides are \emph{obligated}. Nobody has the right to walk away. The payoff of a forward is linear in $S_T$, and this linearity is fundamental. It means that the pricing of forwards requires no probability model, only arbitrage arguments. We shall see in \cref{ch:options,ch:pricing} that nonlinear payoffs demand a fundamentally different approach.
+
+\begin{example}\label{ex:ch11-oil}
+A commodity trader enters a six-month forward contract to buy 1{,}000 barrels of crude oil at $K=\$75$ per barrel. If the spot price at maturity is $S_T=\$82$, the payoff of this long position is
+\[
+  1{,}000\times(82-75)=+\$7{,}000 .
+\]
+If the spot price is $S_T=\$68$, the payoff is
+\[
+  1{,}000\times(68-75)=-\$7{,}000 .
+\]
+The trader is locked in, regardless of where the market goes.
+\end{example}
+
+\subsection{Long and short positions}
+
+The party with the long position agrees to buy later at the price $K$. This party gains if the market ends up high, $S_T>K$, and loses if it ends up low, $S_T<K$. The motive is to lock in a purchase price or to speculate on rising prices.
+
+The party with the short position agrees to sell later at the price $K$. This party gains if the market ends up low, $S_T<K$, and loses if it ends up high, $S_T>K$. The motive is to lock in a selling price or to speculate on falling prices.
+
+A plain forward requires no initial premium, but it creates gains and losses that depend on the future. Either side may owe money at maturity. This is why the credit risk of the counterparty is a central concern for OTC forwards.
+
+\begin{keyidea}
+The direction of the forward tells you whose risk you are managing.
+\end{keyidea}
+
+\section{The no-arbitrage toolkit}\label{sec:ch11-toolkit}
+
+Everything in this chapter follows from three principles. They are not assumptions that markets are \enquote{efficient}. They are consequences of traders who actively seek profit.
+
+\emph{Principle A: the law of one price} (\cref{prop:lop}). If two strategies deliver identical cash flows in every state and at every date, they must have the same price today. Suppose that the portfolios $X$ and $Y$ have the same payoff in all scenarios, but that $X$ is cheaper than $Y$. Then we buy $X$, sell $Y$ and make a risk-free profit.
+
+\emph{Principle B: replication.} We price a claim that is hard to trade by constructing a portfolio of traded assets with an identical payoff. We shall price forwards by constructing a \term{synthetic forward} from the spot asset and risk-free borrowing.
+
+\emph{Principle C: contradiction by arbitrage.} If the market price differs from the cost of replication, a trader can lock in a risk-free profit. Competitive trading removes such gaps quickly. The no-arbitrage price is the only price that is consistent with equilibrium.
+
+Throughout, $r$ denotes the continuously compounded risk-free rate for the maturity $T$.
+
+\subsection{Cash-and-carry arbitrage}
+
+The core arbitrage trade for forwards and futures is the \term{cash-and-carry arbitrage}. It applies when the forward is overpriced, that is, when $F_0(T)>S_0\ee^{rT}$. \Cref{tab:ch11-cash-and-carry} shows the trades. The net cash flow today is zero, and the net cash flow at time $T$ is the risk-free profit
+\[
+  F_0(T)-S_0\ee^{rT}>0 .
+\]
+The trade needs no initial investment, has no risk and gives a positive payoff. It is an arbitrage in the sense of \cref{def:arbitrage}, a money machine.\corr{ch11-typea}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Cash-and-carry arbitrage: the forward is overpriced, $F_0(T)>S_0\ee^{rT}$.}
+  \label{tab:ch11-cash-and-carry}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Time & Action & Cash flow\\
+    \midrule
+    $0$ & Borrow $S_0$ at the rate $r$. & $+S_0$\\
+    $0$ & Buy the asset in the spot market. & $-S_0$\\
+    $0$ & Enter a short forward at $F_0(T)$. & $0$\\
+    $T$ & Deliver the asset into the forward contract. & $+F_0(T)$\\
+    $T$ & Repay the loan. & $-S_0\ee^{rT}$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Reverse cash-and-carry arbitrage}
+
+If the forward is underpriced, that is, if $F_0(T)<S_0\ee^{rT}$, all trades are reversed. \Cref{tab:ch11-reverse} shows the \term{reverse cash-and-carry arbitrage}. The net cash flow at time $T$ is the risk-free profit $S_0\ee^{rT}-F_0(T)>0$.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Reverse cash-and-carry arbitrage: the forward is underpriced, $F_0(T)<S_0\ee^{rT}$.}
+  \label{tab:ch11-reverse}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Time & Action & Cash flow\\
+    \midrule
+    $0$ & Sell the asset short. & $+S_0$\\
+    $0$ & Invest $S_0$ at the rate $r$. & $-S_0$\\
+    $0$ & Enter a long forward at $F_0(T)$. & $0$\\
+    $T$ & Collect the investment. & $+S_0\ee^{rT}$\\
+    $T$ & Buy the asset through the forward contract. & $-F_0(T)$\\
+    $T$ & Return the asset to close the short position. & $0$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The key assumption is that short selling is feasible. For \term[investment asset]{investment assets} such as shares, bonds and gold this usually holds. For \term[consumption commodity]{consumption commodities} such as oil and wheat, short selling may be impractical. This is why the forward prices of commodities can deviate from the simple formula.
+
+\section{Forward pricing by replication}\label{sec:ch11-pricing}
+
+\begin{theorem}[Forward price]\label{thm:ch11-forward}
+Consider an investment asset without income and without storage costs. If there is no arbitrage, its forward price for the maturity $T$ is
+\begin{equation}\label{eq:ch11-forward}
+  F_0(T)=S_0\,\ee^{rT}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Compare two strategies for owning the asset at time $T$. The first strategy is the synthetic forward: borrow $S_0$ at time $0$ and buy the asset. At time $T$ you own the asset and owe $S_0\ee^{rT}$. The second strategy is the forward contract: enter a long forward with the delivery price $K$ at time $0$. At time $T$ you pay $K$ and receive the asset. Both strategies cost nothing at time $0$, and both give you the asset at time $T$. By the law of one price the amounts payable at time $T$ must be the same, so $K=S_0\ee^{rT}$.
+\end{proof}
+
+\begin{keyidea}
+The forward price is not a forecast of the future spot price. It is the cost of \emph{carrying} the asset to maturity.
+\end{keyidea}
+
+The formula can also be derived by contradiction. Suppose that $F_0(T)>S_0\ee^{rT}$. Then an arbitrageur executes the cash-and-carry trade of \cref{tab:ch11-cash-and-carry} and earns $F_0(T)-S_0\ee^{rT}>0$. Now suppose that $F_0(T)<S_0\ee^{rT}$. Then the arbitrageur executes the reverse trade of \cref{tab:ch11-reverse} and earns $S_0\ee^{rT}-F_0(T)>0$. Both directions lead to free money. The only price without arbitrage is therefore $F_0(T)=S_0\ee^{rT}$.
+
+If the interest rate is quoted with annual compounding and equals $R$, the forward price is
+\begin{equation}\label{eq:ch11-discrete}
+  F_0(T)=S_0\,(1+R)^T ,
+\end{equation}
+which generalizes \cref{prop:ch2-forward}. If $T$ is not an integer, the corresponding convention of the money market applies.
+
+\begin{example}\label{ex:ch11-stock}
+A share that pays no dividends trades at $S_0=\$50$. The continuously compounded risk-free rate for six months is $r=6\%$. The six-month forward price is
+\[
+  F_0(0.5)=50\times\ee^{0.06\times0.5}=50\times\ee^{0.03}=50\times1.03045=51.52 .
+\]
+The premium of \$1.52 over the spot price reflects the financing cost. If you buy the share today, you tie up \$50 for six months. The forward lets you defer this outlay, and the forward price compensates for the interest that you would have earned.
+
+What happens if the market quotes $F=52.00$? The forward is then overpriced by $52.00-51.52=0.48$, and a cash-and-carry arbitrage locks in \$0.48 per share.
+\end{example}
+
+\section{Pricing with income and carry costs}\label{sec:ch11-carry}
+
+Different underlyings modify the cost of carry, but the general principle stays the same: the forward price reflects the net cost of holding the asset until maturity. We consider four cases.\corr{ch11-carry}
+
+\subsection{Known cash income}
+
+Suppose that the asset pays a known income before maturity, for example a dividend, and let $\PV(I)$ be the present value of this income. Then
+\begin{equation}\label{eq:ch11-income}
+  F_0(T)=\bigl(S_0-\PV(I)\bigr)\,\ee^{rT}.
+\end{equation}
+The holder of the asset receives an income that the holder of the forward misses. We therefore subtract the present value of the income from the spot price before we apply the cost of carry. In terms of replication: finance the purchase of the asset with two loans. The first loan of $\PV(I)$ is repaid with the income. The second loan of $S_0-\PV(I)$ is repaid at time $T$ with the amount on the right-hand side of \cref{eq:ch11-income}.
+
+\begin{example}\label{ex:ch11-dividend}
+A share trades at $S_0=\$40$ and will pay a dividend of \$1.50 in three months. The risk-free rate is $r=5\%$. The present value of the dividend is
+\[
+  \PV(I)=1.50\times\ee^{-0.05\times0.25}=1.50\times0.9876=1.48 ,
+\]
+and the nine-month forward price is
+\[
+  F_0(0.75)=(40-1.48)\times\ee^{0.05\times0.75}=38.52\times1.0382=39.99 .
+\]
+The forward price is \emph{below} the spot price. The dividend more than offsets the financing cost.
+\end{example}
+
+\subsection{Continuous income yield}
+
+An equity index can be modelled with a continuous \term{dividend yield} $\delta$. In this case
+\begin{equation}\label{eq:ch11-yield}
+  F_0(T)=S_0\,\ee^{(r-\delta)T}.
+\end{equation}
+To replicate the forward, buy $\ee^{-\delta T}$ units of the index and reinvest all dividends in the index. The position grows to exactly one unit at time $T$. It costs $S_0\ee^{-\delta T}$ today, and if this amount is borrowed, the debt at time $T$ is $S_0\ee^{(r-\delta)T}$.
+
+A higher yield $\delta$ lowers the forward price. The holder of the index collects the dividends, and the holder of the forward does not.
+
+\begin{example}\label{ex:ch11-index}
+An equity index stands at 5{,}200. Its dividend yield is $\delta=1.8\%$, the risk-free rate is $r=4.6\%$, and the maturity is $T=0.5$. The forward price is
+\[
+  F_0=5{,}200\times\ee^{(0.046-0.018)\times0.5}=5{,}200\times\ee^{0.014}=5{,}200\times1.01410=5{,}273.3 .
+\]
+If the yield rises to $\delta=3\%$, the forward price falls to\corr{ch11-index}
+\[
+  F_0=5{,}200\times\ee^{(0.046-0.03)\times0.5}=5{,}200\times\ee^{0.008}=5{,}200\times1.00803=5{,}241.8 .
+\]
+The gap between $r$ and $\delta$ drives the premium or discount of the forward.
+\end{example}
+
+\subsection{Commodities: storage and convenience yield}
+
+For commodities we must account for the physical costs and benefits of holding an inventory. Let $u$ be the \term{storage cost} per year as a fraction of the spot price, and let $y$ be the \term{convenience yield}. Then
+\begin{equation}\label{eq:ch11-commodity}
+  F_0(T)=S_0\,\ee^{(r+u-y)T}.
+\end{equation}
+Each component has an interpretation. The rate $r$ is the financing cost of holding the inventory, or the opportunity cost of capital. The rate $u$ covers physical storage, insurance and transport, and it works like a negative yield. The yield $y$ is the non-monetary benefit of physical ownership: having the commodity at hand avoids shutdowns of production and delays in delivery.
+
+A market is in \term{contango} if $F_0(T)>S_0$, so that futures trade above the spot price. This occurs when $r+u>y$. A market is in \term{backwardation} if $F_0(T)<S_0$, so that futures trade below the spot price. This occurs when $y>r+u$. If the convenience yield is high because of scarcity or a disruption of supply, futures may thus trade below the spot price despite positive interest rates.\corr{ch11-backwardation} This is common in energy and agricultural markets when supply is under stress. The left panel of \cref{fig:ch11-curves} shows both cases.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch11-curves}
+  \caption{Left: the forward price as a function of the maturity for a spot price of 100, in contango ($r+u-y=5\%$) and in backwardation ($r+u-y=-8\%$). Right: a simulated path of the spot price and the price of a futures contract that matures after twelve months, in a market in contango. The basis $S_t-F_t$ converges to zero.}
+  \label{fig:ch11-curves}
+\end{figure}
+
+\begin{example}[Gold forward]\label{ex:ch11-gold}
+The spot price of gold is $S_0=\$2{,}050$ per ounce. The storage cost is $u=1.2\%$ per year, the convenience yield is $y=0.7\%$, and the risk-free rate is $r=4.5\%$. The net cost of carry is
+\[
+  r+u-y=4.5\%+1.2\%-0.7\%=5.0\% ,
+\]
+and the one-year forward price is\corr{ch11-gold}
+\[
+  F_0(1)=2{,}050\times\ee^{0.05}=2{,}050\times1.05127=2{,}155.11 .
+\]
+Gold is in contango, because the carry costs exceed the convenience yield. This is typical. Gold is hardly consumed in production, so its convenience yield is low, but it has tangible costs of storage and insurance.
+\end{example}
+
+Crude oil in times of scarcity is a contrast to gold. If supply is tight, $y$ can rise above $r+u$ and push futures below the spot price. This happened during the energy crisis of 2022, when oil for prompt delivery was far more valuable than oil for later delivery.
+
+\subsection{Foreign exchange}
+
+A foreign currency is an asset whose income is the foreign risk-free rate. Let $r_{\mathrm{dom}}$ be the domestic rate and $r_{\mathrm{for}}$ the foreign rate, both continuously compounded, and let $S_0$ be the price of one unit of the foreign currency in domestic currency. \Cref{eq:ch11-yield} with $\delta=r_{\mathrm{for}}$ gives the forward exchange rate
+\begin{equation}\label{eq:ch11-fx}
+  F_0(T)=S_0\,\ee^{(r_{\mathrm{dom}}-r_{\mathrm{for}})T}.
+\end{equation}
+This is \term{covered interest parity} (CIP) in its continuous form; \cref{prop:ch2-cip} is the version for simple interest rates. It is one of the most precisely enforced arbitrage relationships in finance.
+
+\begin{example}\label{ex:ch11-fx}
+The spot exchange rate is $1.1000$ dollars per euro. The dollar rate is $r_{\mathrm{dom}}=5\%$, the euro rate is $r_{\mathrm{for}}=3\%$, and the maturity is one year. The forward rate is
+\[
+  F_0=1.1000\times\ee^{(0.05-0.03)\times1}=1.1000\times\ee^{0.02}=1.1000\times1.02020=1.1222 .
+\]
+The dollar has the higher interest rate, so the forward price of the euro is above its spot price. The dollar is at a \term{forward discount} relative to the euro. The reason is that euros earn 3\% while dollars earn 5\%. The forward rate adjusts so that borrowing in one currency, converting the money, investing it in the other currency and covering the position with a forward yields zero profit.
+\end{example}
+
+\subsection{Summary of the pricing formulas}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Forward prices for different underlyings.}
+  \label{tab:ch11-formulas}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Underlying & Forward price $F_0(T)$ & Key parameter\\
+    \midrule
+    No income & $S_0\,\ee^{rT}$ & risk-free rate $r$\\
+    Known cash income & $\bigl(S_0-\PV(I)\bigr)\,\ee^{rT}$ & amount of the income\\
+    Continuous yield & $S_0\,\ee^{(r-\delta)T}$ & dividend yield $\delta$\\
+    Commodity & $S_0\,\ee^{(r+u-y)T}$ & storage cost $u$, convenience yield $y$\\
+    Foreign currency & $S_0\,\ee^{(r_{\mathrm{dom}}-r_{\mathrm{for}})T}$ & difference of the interest rates\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:ch11-formulas} collects the formulas. They share the same structure. If the \term{net cost of carry} is the financing cost plus the storage cost minus the income and the other benefits of holding the asset, all expressed as rates, then
+\begin{equation}\label{eq:ch11-structure}
+  F_0(T)=S_0\,\ee^{(\text{net cost of carry})\times T}.
+\end{equation}
+
+\section{The value of an existing forward contract}\label{sec:ch11-value}
+
+\emph{Pricing} answers the question which delivery price $K$ gives a new contract the value zero. \emph{Valuation} answers the question what an existing contract is worth after the market has moved. These are different questions, and students often confuse them.
+
+\begin{proposition}[Value of a forward contract]\label{prop:ch11-value}
+Consider a long forward contract with the delivery price $K$ and the maturity $T$, and let $F_t(T)$ be the forward price for new contracts at time $t<T$. If there is no arbitrage, the value of the contract at time $t$ is
+\begin{equation}\label{eq:ch11-value}
+  V_t^{\text{long}}=\ee^{-r(T-t)}\bigl(F_t(T)-K\bigr).
+\end{equation}
+For an asset without income and without storage costs this equals
+\begin{equation}\label{eq:ch11-value-spot}
+  V_t^{\text{long}}=S_t-K\,\ee^{-r(T-t)}.
+\end{equation}
+The value of the short position is $V_t^{\text{short}}=-V_t^{\text{long}}$.
+\end{proposition}
+\begin{proof}
+At time $t$ we add a short position in a new forward contract with the delivery price $F_t(T)$, which costs nothing. The two contracts together pay
+\[
+  (S_T-K)+\bigl(F_t(T)-S_T\bigr)=F_t(T)-K
+\]
+at time $T$. This amount is known at time $t$, so its value at time $t$ is its present value, which is \cref{eq:ch11-value}. For an asset without income, \cref{thm:ch11-forward} gives $F_t(T)=S_t\ee^{r(T-t)}$, and \cref{eq:ch11-value-spot} follows.
+\end{proof}
+
+\Cref{eq:ch11-value-spot} has a direct interpretation. At maturity the long party receives an asset, which is worth $S_t$ today, and pays $K$, whose present value is $K\ee^{-r(T-t)}$. The value of the contract is the difference between what you will receive and what you must pay.
+
+\begin{example}\label{ex:ch11-value}
+At time $0$ you entered a one-year long forward contract on a share without dividends, with the delivery price $K=105$. After four months the spot price is $S_t=112$, and the risk-free rate is still $r=5\%$. The remaining time is $T-t=8/12$. The present value of the delivery price is
+\[
+  K\,\ee^{-r(T-t)}=105\times\ee^{-0.05\times8/12}=105\times\ee^{-0.0333}=105\times0.9672=101.56 ,
+\]
+and the value of the contract is
+\[
+  V_t^{\text{long}}=112-101.56=10.44 .
+\]
+The contract has a positive value for the long party, who could sell it for about \$10.44, and a negative value for the short party.
+
+\Cref{eq:ch11-value} gives the same result. The current forward price is $F_t(T)=112\times\ee^{0.05\times8/12}=112\times1.0339=115.80$, and\corr{ch11-value}
+\[
+  V_t^{\text{long}}=\ee^{-0.05\times8/12}\,(115.80-105)=0.9672\times10.80\approx10.44 .
+\]
+\end{example}
+
+\subsection{Forward price and forward value}
+
+These are the two most commonly confused concepts in derivatives. The \emph{forward price} $F_t(T)$ is the delivery price that gives a \emph{new} contract the value zero at time $t$. It changes continuously as the market moves. The \term{forward value} $V_t$ is the market value of an \emph{existing} contract with the old delivery price $K$. It starts at zero and fluctuates. \Cref{eq:ch11-value} connects the two: the value is the discounted difference between the current fair delivery price and the delivery price that has been locked in.
+
+An analogy may help. Think of $K$ as the price that you agreed to pay for a house six months ago, and of $F_t$ as the price at which a comparable house sells today. The value of your contract is the discounted difference. If houses have become more expensive, your contract is worth money.
+
+When the contract is written, $K=F_0(T)$ and hence $V_0=0$. As time passes and $S_t$ moves, $F_t(T)$ changes, but $K$ stays fixed. The wedge between them creates value.
+
+\section{From forwards to futures markets}\label{sec:ch11-markets}
+
+A futures contract is a standardized forward with institutional controls of risk. These controls solve the credit problem of bilateral contracts.
+
+\subsection{Standardization}
+
+The exchange specifies the terms of the contract.
+\begin{itemize}
+  \item The \term{contract size} determines the amount of the underlying. One E-mini contract on the S\&P~500, for example, covers \$50 times the level of the index. The factor 50 is called the \term[contract multiplier]{multiplier}.
+  \item The delivery months are typically quarterly (March, June, September and December) or monthly.
+  \item The quality grade is fixed for commodities, for example light sweet crude oil of the type West Texas Intermediate (WTI) or soft red winter wheat of grade No.~2.
+  \item The delivery location is fixed as well. It is Cushing in Oklahoma for WTI, and the vaults of the exchange COMEX for gold.
+  \item The last trading day and the notice day follow a standardized calendar.
+\end{itemize}
+
+Standardization creates \term{fungibility}: the contract of any buyer is identical to the contract of any other buyer. This makes it possible to trade contracts in a secondary market and to net positions.
+
+Two numbers describe the activity in a futures market. The \term{volume} is the number of contracts that are traded per day, and it measures activity. The \term{open interest} is the total number of outstanding contracts, and it measures the size of the market. Open interest rises when new positions are created and falls when existing positions are closed.
+
+\subsection{The clearing house}
+
+The \term{clearing house} performs \term{novation}: it becomes the counterparty to every trade. After a trade between a buyer A and a seller B, the buyer faces the clearing house and not B, and the seller faces the clearing house and not A. This matters for three reasons.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Credit risk is mutualized. If B defaults, the clearing house absorbs the loss with the margin of B, with a default fund to which its members contribute, and with its own capital. A is protected.
+  \item Positions can be netted. A can close a long position by selling to anyone, and not only to the original seller.
+  \item The market is transparent. The clearing house monitors all positions and can intervene before losses accumulate.
+\end{enumerate}
+
+This centralization, together with margining, is the reason why the credit risk of futures is far lower than that of forwards. The financial crisis of 2008 demonstrated the value of central clearing. The major futures clearing houses kept working, while the bilateral OTC markets saw cascading defaults. Clearing houses are not infallible, however. Smaller ones have failed, for example in Paris in 1974, in Kuala Lumpur in 1983 and in Hong Kong in 1987.\corr{ch11-clearing}
+
+\section{Margining and marking to market}\label{sec:ch11-margin}
+
+\subsection{Daily settlement}
+
+Let $M$ be the multiplier of the contract, let $N$ be the number of contracts, which is positive for a long position, and let $F_t$ be the \term{settlement price} at the end of day $t$. The \term{variation margin} is the cash flow of day $t$,
+\begin{equation}\label{eq:ch11-variation}
+  \Delta\mathrm{VM}_t=N\,M\,(F_t-F_{t-1}).
+\end{equation}
+The margin account is credited with this amount if it is positive and debited if it is negative. The cumulative profit or loss from day $0$ to day $t$ is
+\begin{equation}\label{eq:ch11-cumulative}
+  \sum_{s=1}^t\Delta\mathrm{VM}_s=N\,M\,(F_t-F_0).
+\end{equation}
+At maturity the total is the same as for a forward, but it is realized step by step along the path. This is the fundamental difference between forwards and futures.
+
+\begin{keyidea}
+Futures convert a single terminal cash flow into a stream of daily cash flows. The path matters, because each day's loss must be financed and each day's gain can be invested.
+\end{keyidea}
+
+\subsection{Initial margin and maintenance margin}
+
+Two margin levels control the risk of default. The \term{initial margin} is the collateral that must be deposited to open a position. The exchange sets it according to the volatility of the contract, and it is typically 5--15\% of the notional value. The \term{maintenance margin} is the minimum balance of the margin account. It is usually 70--80\% of the initial margin. If the balance falls below it, a \term{margin call} follows.
+
+A margin call works as follows.
+\begin{enumerate}[label=\arabic*.]
+  \item At the end of the day the balance is below the maintenance margin.
+  \item The exchange or the broker issues a margin call.
+  \item The trader must deposit enough cash to restore the balance to the level of the \emph{initial} margin, and not only to the maintenance margin.
+  \item If the trader does not pay promptly, usually by the next morning, the broker can liquidate the position.
+\end{enumerate}
+Why must the balance be restored to the initial margin? This creates a buffer. If the trader only topped up to the maintenance margin, a single bad day could trigger the next margin call immediately. The initial margin provides breathing room.
+
+\begin{example}[Margin account]\label{ex:ch11-margin}
+A trader is long $N=3$ contracts with the multiplier $M=100$, and the futures price at entry is $F_0=250$. The initial margin is \$9{,}000 in total, and the maintenance margin is \$6{,}750. \Cref{tab:ch11-margin} follows the account over five days.
+
+On day 3 the balance of \$6{,}600 is below the maintenance margin of \$6{,}750. The margin call requires a deposit of $9{,}000-6{,}600=\$2{,}400$, which restores the initial margin. \Cref{fig:ch11-margin} shows the development of the balance.
+
+The cumulative loss after day 5 is only $3\times100\times(249-250)=-\$300$. Despite the drama of the margin call the net loss is small, because the price has almost recovered.
+\end{example}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The margin account in \cref{ex:ch11-margin} (amounts in dollars).}
+  \label{tab:ch11-margin}
+  \begin{tabular}{@{}cclrl@{}}
+    \toprule
+    Day & Settlement price & Gain or loss of the day & Balance & Margin call?\\
+    \midrule
+    0 & 250 & --- & 9{,}000 & ---\\
+    1 & 247 & $3\times100\times(247-250)=-900$ & 8{,}100 & No\\
+    2 & 244 & $3\times100\times(244-247)=-900$ & 7{,}200 & No\\
+    3 & 242 & $3\times100\times(242-244)=-600$ & 6{,}600 & Yes\\
+      &     & Deposit of $2{,}400$ & 9{,}000 & \\
+    4 & 245 & $3\times100\times(245-242)=+900$ & 9{,}900 & No\\
+    5 & 249 & $3\times100\times(249-245)=+1{,}200$ & 11{,}100 & No\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch11-margin}
+  \caption{The balance of the margin account in \cref{ex:ch11-margin} at the end of each day. On day 3 the balance falls below the maintenance margin, and a deposit of \$2{,}400 restores the initial margin.}
+  \label{fig:ch11-margin}
+\end{figure}
+
+\subsection{The funding cost of daily settlement}
+
+Marking to market creates a subtle cost. Losses must be financed immediately, and gains can only be invested at the prevailing rates. Consider a long position whose price goes from 100 to 105 in five days. In scenario A the price rises in five equal daily steps. The gain of each day is reinvested at the overnight rate, so the total slightly exceeds 5. In scenario B the price swings wildly but also ends at 105. Losses on the bad days must be financed, which costs interest, and gains on the good days earn interest. The net funding cost depends on the path.
+
+This is why the futures price can differ from the forward price when interest rates are random: the daily settlement interacts with the movements of the rates. We now make this precise.
+
+\section{Futures prices and forward prices}\label{sec:ch11-link}
+
+\subsection{When the two prices are equal}
+
+\begin{theorem}[Equality of futures and forward prices]\label{thm:ch11-equal}
+Suppose that interest rates are deterministic, that there are no transaction costs, no taxes and no frictions in the funding of margins, and that a futures contract and a forward contract have the same underlying and the same maturity. If there is no arbitrage, the futures price equals the forward price.
+\end{theorem}
+\begin{proof}
+Let the days be $i=0,1,\dots,n$, where day $n$ is the maturity date $T$, and let $F_i$ be the futures price on day $i$. Let $G_i$ be the value at time $T$ of one dollar that is invested on day $i$. Since interest rates are deterministic, $G_i$ is known in advance.
+
+At the end of day $i-1$, hold a long position of $1/G_i$ futures contracts on one unit of the underlying. This costs nothing, because a futures contract has the value zero after each settlement. On day $i$ the position pays $(F_i-F_{i-1})/G_i$. Invest this gain, or finance this loss, until time $T$, where it is worth $F_i-F_{i-1}$. The total at time $T$ is
+\[
+  \sum_{i=1}^n(F_i-F_{i-1})=F_n-F_0=S_T-F_0 ,
+\]
+because the futures price equals the spot price at maturity.\corr{ch11-equal} A long forward contract also costs nothing and pays $S_T-F_0(T)$ at time $T$. The difference of the two payoffs, $F_0(T)-F_0$, is known today and costs nothing. It must therefore be zero.
+\end{proof}
+
+This result is due to \textcite{coxingersollross1981}. For most futures on equity indices and commodities with maturities of less than one or two years, the difference is negligible in practice. It is typically a few basis points, where one \term{basis point} is 0.01\%.
+
+\subsection{Why the two prices can differ}
+
+If interest rates are random, the daily reinvestment and financing create a bias. Suppose that the price of the underlying is positively correlated with interest rates. This is the case, for example, if a stock index tends to rise when rates rise. When the futures price rises, the holder of a long position receives gains and tends to reinvest them at high rates. When the futures price falls, the holder must finance losses, but tends to do so at low rates. This asymmetry makes a long futures position \emph{more attractive} than a long forward. To restore a zero value at inception, the futures price must be slightly higher than the forward price. If the correlation is negative, the argument is reversed.
+
+The following calculation shows where the bias comes from. Consider one futures contract on one unit of the underlying. Let $t_0=0<t_1<\dots<t_n=T$ be the settlement dates, let $F_i$ be the futures price at time $t_i$, and let $\Delta F_i=F_i-F_{i-1}$. The sum of all gains is
+\begin{equation}\label{eq:ch11-total}
+  \sum_{i=1}^n\Delta F_i=F_n-F_0=S_T-F_0 .
+\end{equation}
+A forward contract with the delivery price $F_0$ pays this amount in one sum at time $T$. With futures, the gain $\Delta F_i$ arrives at time $t_i$ and earns interest from $t_i$ to $T$ at the rate $r_i$ that prevails at that time, and a loss must be financed at the same rate. The accumulated value at time $T$ is
+\begin{equation}\label{eq:ch11-accumulated}
+  \sum_{i=1}^n\Delta F_i\;\ee^{r_i(T-t_i)} .
+\end{equation}
+We now take expectations and assume that the futures price has no trend, so that $\E[\Delta F_i]=0$ on each day, whatever has happened before. A process with this property is called a \term{martingale}. For a random variable with mean zero, the expectation of a product is a covariance, so\corr{ch11-convexity}
+\begin{equation}\label{eq:ch11-bias}
+  \E\Bigl[\,\sum_{i=1}^n\Delta F_i\;\ee^{r_i(T-t_i)}\Bigr]-\E[S_T-F_0]
+  =\sum_{i=1}^n\Cov\bigl(\Delta F_i,\,\ee^{r_i(T-t_i)}\bigr).
+\end{equation}
+If the futures price tends to rise when interest rates are high, the covariances are positive, and futures are more valuable than a forward with the same price. To make both contracts worth zero at inception, the futures price must be higher:
+\begin{equation}\label{eq:ch11-convexity}
+  F_0^{\text{futures}}=F_0^{\text{forward}}+\text{convexity adjustment}.
+\end{equation}
+The \term{convexity adjustment} has the sign of the covariance between price changes and interest rates. This argument is heuristic; \textcite{coxingersollross1981} give a rigorous treatment.
+
+The adjustment is small in most markets. For futures on short-term interest rates, such as the former Eurodollar futures and today's futures on the Secured Overnight Financing Rate (SOFR), it can reach several basis points for maturities of five years and more. For equity index futures with a maturity of three months it is negligible.
+
+\subsection{Convergence and basis}\label{sec:ch11-basis}
+
+At maturity the futures price must equal the spot price,
+\begin{equation}\label{eq:ch11-convergence}
+  F_T=S_T .
+\end{equation}
+If $F_T>S_T$, we sell futures at $F_T$, buy the asset at $S_T$ and deliver immediately for a risk-free profit. If $F_T<S_T$, we buy futures at $F_T$, take delivery and sell the asset at $S_T$, again for a risk-free profit. Arbitrage forces convergence. For contracts that are settled in cash, convergence is built into the settlement rule by definition.
+
+\begin{definition}[Basis]\label{def:ch11-basis}
+The \term{basis} at time $t$ is the difference between the spot price and the futures price,
+\begin{equation}\label{eq:ch11-basis}
+  \text{basis}_t=S_t-F_t .
+\end{equation}
+\end{definition}
+
+At maturity the basis is $S_T-F_T=0$. Before maturity it reflects the cost of carry. It is negative for a market in contango, where $F_t>S_t$, and positive for a market in backwardation, where $S_t>F_t$. As maturity approaches, the basis converges to zero, as the right panel of \cref{fig:ch11-curves} shows. This is a deterministic feature, and not a forecast.
+
+\section{Hedging with futures}\label{sec:ch11-hedging}
+
+A hedge transfers unwanted price risk from someone who has it to someone who is willing to bear it.
+
+A \term{short hedge} suits producers and holders of an inventory. If you hold the physical asset or will produce it, \emph{falling prices hurt you}. Examples are a wheat farmer who will harvest 100{,}000 bushels, a gold miner with a quarterly production, and an oil producer with reserves. They hedge by selling futures. If the spot price falls, the gain on the futures offsets the loss on the inventory.
+
+A \term{long hedge} suits consumers. If you will need to buy the asset in the future, \emph{rising prices hurt you}. Examples are an airline that buys jet fuel, a manufacturer of cereals that buys wheat, and a jeweller who buys gold. They hedge by buying futures. If the spot price rises, the gain on the futures offsets the higher cost of the purchase.
+
+\begin{keyidea}
+The direction of a hedge is determined by the movement of the spot price that is harmful.
+\end{keyidea}
+
+\begin{example}[Short hedge]\label{ex:ch11-farmer}
+A wheat farmer expects to harvest 100{,}000 bushels in three months. The current spot price is \$5.80 per bushel, and the three-month futures price is $F_0=\$5.90$ per bushel. Each contract covers 5{,}000 bushels. The farmer sells $100{,}000/5{,}000=20$ contracts. At harvest the contracts mature, so the futures price equals the spot price. \Cref{tab:ch11-farmer} shows two scenarios.
+
+In both cases the total revenue is \$590{,}000, and the effective selling price is \$5.90 per bushel, the initial futures price. The hedge locks in the revenue regardless of the spot price. It also eliminates the upside.
+\end{example}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Revenue of the hedged farmer in \cref{ex:ch11-farmer} for two spot prices at harvest.}
+  \label{tab:ch11-farmer}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & Spot price falls to \$5.20 & Spot price rises to \$6.40\\
+    \midrule
+    Sale of the wheat & $100{,}000\times5.20=\$520{,}000$ & $100{,}000\times6.40=\$640{,}000$\\
+    Gain on the futures & $100{,}000\times(5.90-5.20)=+\$70{,}000$ & $100{,}000\times(5.90-6.40)=-\$50{,}000$\\
+    \midrule
+    Total revenue & \$590{,}000 & \$590{,}000\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch11-hedge}
+  \caption{Left: revenue of the farmer in \cref{ex:ch11-farmer} as a function of the spot price at harvest, with and without the hedge. Right: variance of the hedged position in \cref{ex:ch11-airline} relative to the unhedged position, as a function of the hedge ratio $h$. The minimum is at $h^*=1.02$, where 28\% of the variance remains.}
+  \label{fig:ch11-hedge}
+\end{figure}
+
+\subsection{The minimum-variance hedge ratio}
+
+If the exposure in the spot market and the futures contract are not identical, because the commodity, the grade or the timing differs, a hedge of one to one is generally not optimal.
+
+Let $\Delta S$ and $\Delta F$ be the changes of the spot price and of the futures price over the hedge horizon, with standard deviations $\sigma_S$ and $\sigma_F$ and correlation $\rho_{SF}$. For a long spot position that is hedged with $h$ units of short futures per unit of exposure, the profit or loss per unit is $\Delta S-h\,\Delta F$. The number $h$ is called the \term{hedge ratio}. We choose it so that the variance is as small as possible.
+
+\begin{theorem}[Minimum-variance hedge]\label{thm:ch11-hedge}
+The variance of $\Delta S-h\,\Delta F$ is minimal for
+\begin{equation}\label{eq:ch11-hstar}
+  h^*=\frac{\Cov(\Delta S,\Delta F)}{\Var(\Delta F)}=\rho_{SF}\,\frac{\sigma_S}{\sigma_F} ,
+\end{equation}
+and the minimal variance is $(1-\rho_{SF}^2)\,\sigma_S^2$.
+\end{theorem}
+\begin{proof}
+The variance is
+\[
+  \Var(\Delta S-h\,\Delta F)=\sigma_S^2-2h\Cov(\Delta S,\Delta F)+h^2\sigma_F^2 .
+\]
+Its derivative with respect to $h$ is $-2\Cov(\Delta S,\Delta F)+2h\sigma_F^2$. This is zero at $h=h^*$, and the second derivative $2\sigma_F^2$ is positive, so $h^*$ is the minimum. Inserting $h^*=\rho_{SF}\sigma_S/\sigma_F$ gives $\sigma_S^2-2\rho_{SF}^2\sigma_S^2+\rho_{SF}^2\sigma_S^2=(1-\rho_{SF}^2)\sigma_S^2$.
+\end{proof}
+
+The optimal hedge ratio is simply the coefficient of a regression of $\Delta S$ on $\Delta F$. It has two components. The first is the correlation between the spot price and the futures price. If the correlation is low, we hedge less aggressively. The second is the ratio of the volatilities. If the spot price is more volatile than the futures price, we need more futures per unit of exposure.
+
+Three special cases illustrate the formula. If $\rho_{SF}=1$ and $\sigma_S=\sigma_F$, the hedge is perfect with $h^*=1$. If $\rho_{SF}=0$, futures offer no benefit at all, and $h^*=0$. If $\rho_{SF}=0.85$ and $\sigma_S>\sigma_F$, we have a cross-hedge with $h^*>0.85$.
+
+Let $Q_S$ be the size of the exposure and $Q_F$ the size of one futures contract, both in units of the underlying. The optimal number of contracts is\corr{ch11-contracts}
+\begin{equation}\label{eq:ch11-nstar}
+  N^*=h^*\,\frac{Q_S}{Q_F} ,
+\end{equation}
+rounded to the nearest integer.
+
+The \term{hedge effectiveness} is the fraction of the variance that the hedge eliminates. By \cref{thm:ch11-hedge} it is $R^2=\rho_{SF}^2$. With $\rho_{SF}=0.85$ the hedge removes 72\% of the variance.
+
+\begin{example}[Cross-hedge of jet fuel]\label{ex:ch11-airline}
+An airline needs 2{,}000{,}000 gallons of jet fuel in four months. There are no liquid futures on jet fuel, so the airline uses futures on heating oil as a proxy. Such a hedge is called a \term{cross-hedge}. The contract size is $Q_F=42{,}000$ gallons. The estimated volatilities are $\sigma_S=0.12$ for jet fuel and $\sigma_F=0.10$ for heating oil, and the estimated correlation is $\rho_{SF}=0.85$.
+
+The optimal hedge ratio is
+\[
+  h^*=0.85\times\frac{0.12}{0.10}=1.02 .
+\]
+It exceeds one, because jet fuel is more volatile than heating oil. The number of contracts is
+\[
+  N^*=1.02\times\frac{2{,}000{,}000}{42{,}000}=48.6\approx49 .
+\]
+The airline will buy fuel and therefore takes a long position in 49 contracts. The hedge effectiveness is $R^2=0.85^2=0.7225$. The hedge removes about 72\% of the variance of the price. The remaining 28\% is basis risk, the risk that the prices of jet fuel and heating oil diverge. The right panel of \cref{fig:ch11-hedge} shows the variance for other hedge ratios.
+\end{example}
+
+\subsection{Hedging an equity portfolio with index futures}
+
+Consider a portfolio with the value $V_P$ and the beta $\beta_P$ relative to an index. We want to change its beta to a target value $\beta^*$ with index futures. One contract has the notional value $F_0M$. If the index moves by 1\%, the portfolio moves by about $\beta_P$\% of $V_P$, and one contract moves by about 1\% of $F_0M$. After selling $N$ contracts, the beta of the total position is therefore $\beta_P-N\,F_0M/V_P$. Setting this equal to $\beta^*$ gives
+\begin{equation}\label{eq:ch11-beta-hedge}
+  N=\frac{(\beta_P-\beta^*)\,V_P}{F_0\,M} .
+\end{equation}
+In this formula $N>0$ means a short position in futures, which reduces beta, and $N<0$ means a long position, which increases beta.
+
+\begin{example}\label{ex:ch11-beta}
+A portfolio has the value $V_P=\$50$ million and the beta $\beta_P=1.3$. The target is $\beta^*=0.5$. Index futures trade at $F_0=5{,}000$ with the multiplier $M=50$, so the notional value of one contract is \$250{,}000. The hedge requires
+\[
+  N=\frac{(1.3-0.5)\times50{,}000{,}000}{250{,}000}=\frac{0.8\times50{,}000{,}000}{250{,}000}=160
+\]
+contracts, which must be sold. To make the portfolio \term{market-neutral}, that is, for $\beta^*=0$, the fund must sell
+\[
+  N=\frac{1.3\times50{,}000{,}000}{250{,}000}=260
+\]
+contracts. This is a common strategy of long--short equity hedge funds that want the alpha of their stock selection without exposure to the market.
+\end{example}
+
+\section{Basis risk and rolling hedges}\label{sec:ch11-risk}
+
+\subsection{Sources of basis risk}
+
+A \emph{perfect hedge} requires an exact match in three respects: the quality of the underlying (the same grade of a commodity or the same share), the quantity (an exact multiple of the contract size) and the maturity (the expiry of the hedge coincides with the date of the exposure). Usually there is at least one mismatch. The residual risk comes from changes of the basis,
+\begin{equation}\label{eq:ch11-basis-change}
+  \Delta\,\text{basis}=(S_{t+\Delta t}-F_{t+\Delta t})-(S_t-F_t),
+\end{equation}
+and is called \term{basis risk}. It has three main types.
+
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Cross-commodity basis risk} arises when the product differs, for example when jet fuel is hedged with futures on heating oil.
+  \item \emph{Location basis risk} arises when the delivery point differs, for example when Brent crude oil is hedged with futures on WTI.
+  \item \emph{Calendar basis risk} arises when the maturity differs, for example when an exposure of seven months is hedged with futures of six months.
+\end{enumerate}
+Even a hedge with the correct underlying has calendar basis risk if it is lifted before the contract expires.
+
+\subsection{Rolling hedges}
+
+Exposures with a long maturity are often hedged with \term[nearby contract]{nearby futures}, which mature soon, and the hedge is \term[rolling hedge]{rolled} forward as each contract approaches expiry. The process has four steps.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Open the hedge with the nearest liquid contract, for example with March futures.
+  \item Before the March contract expires, close the March position and open a June position.
+  \item Before the June contract expires, close the June position and open a September position.
+  \item Continue in this way until the date of the exposure.
+\end{enumerate}
+
+Each roll replaces a contract by a new one with a different price. The gain or loss that results is called the \term{roll yield}. For a long position, rolling is costly if the market is in contango, because the expiring contract is sold at a low price and the next one is bought at a high price. If the market is in backwardation, rolling generates income. For a short position the signs are reversed.\corr{ch11-roll}
+
+The company Metallgesellschaft is a famous example. In 1993 it hedged long-term commitments to deliver oil with futures of short maturity. When oil prices moved against these futures, massive margin calls on the rolling hedge forced the company to liquidate its positions at a loss of about \$1.3 billion, even though the long-term position may have been sound.
+
+\begin{keyidea}
+Rolling hedges transform price risk into \emph{funding risk}. The economics may be correct at maturity, but you must survive the margin calls along the way.
+\end{keyidea}
+
+\subsection{Limitations of hedging with futures}
+
+No hedge is perfect. The most important limitations are the following.
+
+\begin{enumerate}[label=\arabic*.]
+  \item The basis risk of a cross-hedge is irreducible. Even with the optimal ratio $h^*$, the hedge removes only the fraction $\rho_{SF}^2$ of the variance. If $\rho_{SF}=0.80$, you still bear 36\% of the original variance.
+  \item The hedge ratio must be estimated. It depends on $\sigma_S$, $\sigma_F$ and $\rho_{SF}$, which change over time. A ratio that has been estimated from historical data may be wrong for the current regime.
+  \item Contract sizes are discrete, because fractions of a contract cannot be traded. If $N^*=48.6$, you trade 49 contracts and are slightly over-hedged.
+  \item Margins must be funded. Marking to market requires cash, and in volatile markets margin calls can force a liquidation before the hedge horizon. This was the problem of Metallgesellschaft.
+  \item A precise hedge should be \term[tailing the hedge]{tailed}. The gains on futures are realized daily, whereas the exposure is realized at maturity. The futures position should therefore be reduced slightly to account for the time value of the daily settlements, as in the proof of \cref{thm:ch11-equal}.
+\end{enumerate}
+
+\section{Summary}\label{sec:ch11-summary}
+
+Forward pricing is the result of replication and no-arbitrage, and not a forecast. For a simple investment asset the forward price is $F_0(T)=S_0\ee^{rT}$. The components of the cost of carry, which are $r$, $\delta$, $u$ and $y$, determine the level of the forward price for other underlyings.
+
+Forward price and forward value are different objects. The forward price $F_t(T)$ is the delivery price that gives a new contract the value zero. The forward value is the market value of an existing contract with the old delivery price $K$,
+\[
+  V_t^{\text{long}}=\ee^{-r(T-t)}\bigl(F_t(T)-K\bigr).
+\]
+
+Futures reduce credit risk through clearing and daily variation margin. The clearing house becomes the counterparty to every trade, marking to market prevents losses from accumulating, and margin calls enforce the collateralization.
+
+Futures and forwards are close, but not always identical. Their prices are equal if interest rates are deterministic, and random interest rates introduce a convexity adjustment. The basis converges to zero at maturity, because $F_T=S_T$.
+
+The quality of a hedge depends on the behaviour of the basis and on the estimate of the hedge ratio. The minimum-variance hedge ratio is $h^*=\rho_{SF}\,\sigma_S/\sigma_F$. Cross-hedging introduces basis risk, because the underlyings do not match. A hedge with index futures uses the beta of the portfolio to determine the size of the position.
+
+\begin{keyidea}
+Forward and futures prices are not forecasts. They are consequences of the cost of carry and of the absence of arbitrage. Understanding the replication argument is more important than memorizing formulas.
+\end{keyidea}
+
+The next chapter turns to options, where asymmetric and nonlinear payoffs demand a fundamentally different approach to pricing.
+
+\section{Exercises}\label{sec:ch11-exercises}
+
+\begin{exercise}[Basic forward price]\label{exr:ch11-one}
+A share without dividends has the price $S_0=80$. The continuously compounded risk-free rate is $r=4\%$.
+\begin{enumerate}
+  \item Compute the nine-month forward price.
+  \item The market quotes the forward at $82.50$. Describe the arbitrage strategy.
+  \item What is the arbitrage profit per unit?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Index forward with a dividend yield]\label{exr:ch11-two}
+A stock index has the level 5{,}200 and the continuous dividend yield $\delta=1.8\%$. The risk-free rate is $r=4.6\%$, and $T=0.5$.
+\begin{enumerate}
+  \item Compute the fair forward price.
+  \item Explain why a higher dividend yield lowers the forward price.
+  \item Compute the forward price again for the case that the dividend yield increases to $\delta=3\%$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Valuation of a forward contract]\label{exr:ch11-three}
+Six months ago you entered a long forward contract with the delivery price $K=102$ on an asset without dividends. The original maturity of the contract was one year. The current spot price is $108$, and the interest rate is $r=5\%$ (continuously compounded and the same for all maturities).
+\begin{enumerate}
+  \item What is the current value of the contract to the long party?
+  \item What is the current forward price $F_t(T)$ for a new contract?
+  \item Verify that $V_t^{\text{long}}=\ee^{-r(T-t)}\bigl(F_t(T)-K\bigr)$ gives the same answer.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Commodity forward with carry costs]\label{exr:ch11-four}
+The spot price of gold is \$2{,}050 per ounce. The storage cost is 1.2\% of the spot price per year, the convenience yield is 0.7\%, and the risk-free rate is $r=4.5\%$.
+\begin{enumerate}
+  \item Compute the one-year forward price in the model with continuous carry costs.
+  \item Identify the net cost of carry.
+  \item Suppose that the convenience yield rises to 5\%. Is the market in backwardation or in contango?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Foreign exchange forward and covered interest parity]\label{exr:ch11-five}
+The spot exchange rate is $1.1000$ dollars per euro. The dollar rate is 5\% and the euro rate is 3\%, both with continuous compounding.
+\begin{enumerate}
+  \item Compute the forward exchange rate for one year.
+  \item Explain the economic intuition. Should the forward rate be above or below the spot rate?
+  \item The market quotes $1.1150$. Describe the arbitrage.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Variation margin]\label{exr:ch11-six}
+You are long four futures contracts with the multiplier 50. The futures price is 300 when you enter the position, and the settlement prices of the following three days are 296, 301 and 298.
+\begin{enumerate}
+  \item Compute the daily cash flows of the variation margin.
+  \item Compute the cumulative profit or loss after three days.
+  \item Compare it with the profit or loss of an equivalent forward at the final price.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Margin calls]\label{exr:ch11-seven}
+The initial margin is \$60{,}000 and the maintenance margin is \$45{,}000. The account starts with the initial margin, and the losses on the following three days are \$8{,}000, \$5{,}000 and \$4{,}000.
+\begin{enumerate}
+  \item Track the balance of the margin account day by day.
+  \item On which day is there a margin call?
+  \item How much cash is required to restore the initial margin?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Naive commodity hedge]\label{exr:ch11-eight}
+A wheat producer expects to have 250{,}000 bushels in five months. Each futures contract covers 5{,}000 bushels.
+\begin{enumerate}
+  \item How many contracts are needed for a naive hedge of one to one?
+  \item Should the producer go long or short? Explain.
+  \item What is the main source of residual risk in this hedge?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Minimum-variance cross-hedge]\label{exr:ch11-nine}
+The estimates for a cross-hedge are $\rho_{SF}=0.78$, $\sigma_S=0.16$ and $\sigma_F=0.20$. The size of the exposure is 12{,}000 units, and each futures contract covers 1{,}000 units.
+\begin{enumerate}
+  \item Compute the optimal hedge ratio $h^*$.
+  \item Compute the optimal number of contracts $N^*$.
+  \item Explain why $h^*\ne1$ even though the hedge is meant to offset the exposure.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Beta hedge with index futures]\label{exr:ch11-ten}
+An equity portfolio has the value $V_P=\$75$ million and the beta $1.25$. Index futures trade at 5{,}000 with the multiplier 50.
+\begin{enumerate}
+  \item How many contracts are needed to reduce the beta to $0.60$?
+  \item Should you go long or short in the futures?
+  \item How many contracts would make the portfolio market-neutral, $\beta^*=0$?
+\end{enumerate}
+\end{exercise}

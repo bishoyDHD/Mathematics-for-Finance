@@ -1,0 +1,98 @@
+\chapter{Problem Set: Portfolio Theory, Asset Pricing, and Risk Management}\label{app:ps2}
+\markboth{\thechapter\quad Problem set: portfolios and risk}{}
+
+The three problems of this set draw on the second part of the book.
+
+\section{Portfolio construction for a financial advisor}\label{sec:ps2-portfolio}
+
+\subsubsection{The scenario}
+
+You are a quantitative analyst at a wealth management firm. A financial advisor needs your help with an optimal investment plan for a new client. The client has a moderate risk tolerance and wants to invest in a portfolio of three well-known shares: TechGrowth Inc.\ (TGI), SteadyDividends Corp.\ (SDC) and GlobalInnovate Ltd.\ (GIL).
+
+Your team has provided the forecasts for the next year in \cref{tab:ps2-forecasts}. The current risk-free rate is 3\%.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Forecasts for the three shares.}
+  \label{tab:ps2-forecasts}
+  \begin{tabular}{@{}lcc@{\hspace{3em}}ccc@{}}
+    \toprule
+    & & & \multicolumn{3}{c}{Correlation with}\\
+    \cmidrule(l){4-6}
+    Share & Expected return & Volatility & TGI & SDC & GIL\\
+    \midrule
+    TGI & 15\% & 30\% & 1.0 & 0.2 & 0.4\\
+    SDC & 8\% & 18\% & 0.2 & 1.0 & 0.3\\
+    GIL & 12\% & 25\% & 0.4 & 0.3 & 1.0\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Your task}
+
+The advisor sends you a request:
+
+\begin{quote}
+\enquote{I need to show the client how we can build a superior portfolio. Can you run the numbers? I want to see the efficient frontier, find the best possible risky portfolio, and then figure out the final allocation for a client with a risk-aversion coefficient of 3.5. Show your work so that I can explain the logic.}
+\end{quote}
+
+\begin{enumerate}
+  \item \emph{The efficient frontier.} Plot the efficient frontier of the three risky assets. Highlight the portfolio with the smallest possible variance, the global minimum-variance portfolio, on your plot.
+  \item \emph{The optimal risky portfolio.} Calculate the weights, the expected return and the volatility of the tangency portfolio, which is the optimal risky portfolio.
+  \item \emph{The capital allocation line.} What is the equation of the capital allocation line that passes through the optimal risky portfolio?
+  \item \emph{The complete portfolio of the client.} Determine the optimal allocation between the risk-free asset and the optimal risky portfolio for this client with $\gamma=3.5$. What are the weights of TGI, SDC and GIL in the client's final portfolio?
+\end{enumerate}
+
+\section{Project valuation with the CAPM}\label{sec:ps2-capm}
+
+\subsubsection{The scenario}
+
+You are an analyst in the strategic finance team of a large technology conglomerate. The research and development division has proposed an ambitious new project in the field of artificial intelligence (AI). The project requires a significant investment at the start and is expected to generate cash flows over the next ten years.
+
+The CFO is sceptical and has asked you to evaluate whether the expected return of the project justifies its risk.
+
+The market data are as follows. The interest rate on ten-year government bonds, which serves as the risk-free rate, is 4.0\%. The expected return on the market portfolio, for example the S\&P~500, is 11.0\%.
+
+The internal rate of return of the project is estimated at 14.5\%. The share of your company has a beta of $1.2$. However, this project is significantly riskier than the average business of the company. You have identified three listed companies that work only in AI. Their betas are $1.6$ for AI~Corp~A, $1.8$ for AI~Corp~B and $1.7$ for AI~Corp~C.
+
+\subsubsection{Your task}
+
+The CFO writes to you:
+
+\begin{quote}
+\enquote{Is this AI project a go or a no-go? Don't just use the internal rate of return. I need a market-based assessment. Calculate the appropriate required rate of return for this specific project with the CAPM. Is it creating value for our shareholders, or is it just a risky bet?}
+\end{quote}
+
+\begin{enumerate}
+  \item \emph{Estimate the beta of the project.} Determine an appropriate beta for the project and justify it. Why should you not use the beta of your company, which is $1.2$?
+  \item \emph{Calculate the required rate of return.} Use the CAPM to calculate the cost of equity of this project, which is its required return.
+  \item \emph{Draw the security market line.} Sketch the line, and plot both the market portfolio and the proposed project.
+  \item \emph{Make a recommendation.} Is the expected return of 14.5\% sufficient to compensate for the systematic risk of the project? Explain your recommendation to the CFO with reference to the security market line and to the concept of alpha.
+\end{enumerate}
+
+\section{Risk assessment at a hedge fund with utility and VaR}\label{sec:ps2-fund}
+
+\subsubsection{The scenario}
+
+You are a junior risk manager at a hedge fund. The flagship portfolio of the fund, called Global Macro, is worth \$500~million. Based on historical data, its expected return is 18\% per year with a volatility of 20\%. You can assume that the returns are approximately normally distributed.
+
+The portfolio manager has the mean--variance utility function\corr{ps2-utility}
+\[
+  U=\E[R]-\tfrac12\gamma\sigma^2
+\]
+with the risk aversion coefficient $\gamma=4$.
+
+\subsubsection{Your task}
+
+The Chief Risk Officer wants a report on the risk of the portfolio.
+
+\begin{quote}
+\enquote{Give me a snapshot of our risk profile. First, tell me the one-day 99\% VaR. Our internal limit is \$5~million. Are we in breach? Also, the portfolio manager is considering a new trade that would reduce the volatility to 18\% but also lower the expected return to 16.5\%. Should the manager take it, from a utility perspective?}
+\end{quote}
+
+\begin{enumerate}
+  \item \emph{Utility analysis.} Calculate the utility of the current portfolio for the manager. Calculate the utility of the proposed portfolio with the new trade. Based purely on this utility model, should the manager make the trade?
+  \item \emph{Value at Risk.} Convert the annual return and the annual volatility to daily figures, assuming 252 trading days per year. Then calculate the one-day VaR at the 99\% confidence level in dollars.
+  \item \emph{Risk limit.} Does the one-day 99\% VaR of the portfolio exceed the internal limit of \$5~million?
+  \item \emph{Discussion.} The Chief Risk Officer follows up: \enquote{What if the returns of the portfolio are not normal, but have fat tails? What does that mean for our VaR calculation? Is our current estimate likely to be too high or too low in that case?} Give a brief explanation without technical terms.
+\end{enumerate}

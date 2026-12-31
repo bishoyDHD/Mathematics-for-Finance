@@ -1,0 +1,621 @@
+\chapter{A Simple Market Model}\label{ch:market}
+
+Before we turn to models in continuous time and to markets with many assets, we need to understand three things: how uncertainty affects the prices of assets, what prevents arbitrage, and how derivatives can be priced without predicting the future. A model with two assets, two dates and two possible outcomes is enough to answer all three questions.
+
+\section{Basic notions and assumptions}\label{sec:ch2-basics}
+
+\subsection{Traded assets}
+
+We assume that two assets are traded.
+
+The first is a \term{risk-free asset}. The reader may think of a bank deposit or of a bond issued by a government; in practice it could be a Treasury bill or a savings account with guaranteed interest. Its key property is that its future value is known today with certainty.
+
+The second is a \term{risky asset}. It is typically a share, but it could also be a commodity, a currency or any other asset whose value is uncertain. Its key property is that its future value is random and unknown today.
+
+This division between certainty and uncertainty is fundamental to all of finance.
+
+\subsection{Two dates}
+
+We work with only two points in time. Today is $t=0$, the present, when decisions are made. The future date is $t=T$, for example one year from now, when the uncertainty is resolved.
+
+This is deliberately simplistic, because real markets trade continuously. A model with two dates, however, removes mathematical complications, focuses attention on the core logic, and can be extended to many periods later, by means of the binomial trees of \cref{ch:pricing}. No trading takes place between $t=0$ and $t=T$. We set up a portfolio at time~$0$, wait, and observe the outcome at time~$T$. This ``buy-and-hold'' assumption will be relaxed in more advanced models.
+
+\subsection{Prices and returns}
+
+An investment in the risky asset is described by the number of shares held. The current price $S_0$ of one share can be observed in the market and is known. Its future price $S_T$ is uncertain, because it depends on the future state of the world. A share of Apple may cost $S_0=\$175$ today, while its price in one year could be anywhere from \$150 to \$200, depending on earnings, economic conditions and much else.
+
+An investment in the risk-free asset is described by the amount of money in a bank account or by the number of bonds held. Its current price $A_0$ is known, and it is often normalized to $1$ or to $100$. Its future price $A_T$ is also known with certainty. A bond with $A_0=100$ and an annual interest rate of 5\%, for example, will be worth exactly $A_T=105$ in one year.
+
+\begin{definition}[Return]\label{def:ch2-return}
+The \term{return} on the risky asset and the return on the risk-free asset over the period from $0$ to $T$ are
+\begin{equation}\label{eq:ch2-returns}
+  R_S=\frac{S_T-S_0}{S_0}
+  \qquad\text{and}\qquad
+  R_f=\frac{A_T-A_0}{A_0}.
+\end{equation}
+The number $R_f$ is called the \term{risk-free rate}.
+\end{definition}
+
+The return $R_S$ is a random variable, whereas $R_f$ is a number that is known today.
+
+\subsection{Portfolios}
+
+\begin{definition}[Portfolio]\label{def:ch2-portfolio}
+Consider an investor who holds $x$ shares, where $x$ may be a fraction, and $y$ units of the risk-free asset. The pair $(x,y)$ is called a \term{portfolio}, and $x$ and $y$ are called \term[position]{positions}. The value of the portfolio at time $t\in\{0,T\}$ is
+\begin{equation}\label{eq:ch2-value}
+  V_t = x\,S_t + y\,A_t .
+\end{equation}
+\end{definition}
+
+The number $V_0$ is the initial wealth, that is, the capital invested, and $V_T$ is the final wealth. The portfolio is chosen at time~$0$ and held until time~$T$. Over this period the wealth of the investor changes by
+\[
+  V_T-V_0 = x\,(S_T-S_0)+y\,(A_T-A_0),
+\]
+and the return on the portfolio is
+\begin{equation}\label{eq:ch2-portfolio-return}
+  R_V=\frac{V_T-V_0}{V_0}
+     =\frac{x\,(S_T-S_0)+y\,(A_T-A_0)}{x\,S_0+y\,A_0}.
+\end{equation}
+
+This return can be written in terms of the returns on the two assets. Because $S_T-S_0=S_0R_S$ and $A_T-A_0=A_0R_f$, dividing each term of the numerator by $V_0$ gives
+\begin{equation}\label{eq:ch2-weights}
+  R_V=w_S\,R_S+w_A\,R_f,
+  \qquad
+  w_S=\frac{x\,S_0}{V_0},\qquad
+  w_A=\frac{y\,A_0}{V_0}.
+\end{equation}
+The numbers $w_S$ and $w_A$ are the \term[weight (portfolio)]{portfolio weights}. They are the fractions of the initial wealth that are invested in each asset, and they satisfy $w_S+w_A=1$.
+
+\subsection{Assumptions about the market}
+
+The model rests on four assumptions. They are idealizations, but they approximate reality in liquid, developed markets.
+
+\begin{assumption}[The market]\label{ass:ch2-market}\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Divisibility.} Assets can be held in fractional quantities.
+  \item \emph{Liquidity.} Assets can be bought and sold in arbitrary quantities at the market price without affecting that price, so there are no bounds on $x$ and $y$.
+  \item \emph{Solvency.} Investors can always meet their obligations, so there is no bankruptcy and no counterparty risk.
+  \item \emph{No transaction costs.} There are no fees, taxes or bid--ask spreads, and every trade is executed at the quoted price.
+\end{enumerate}
+\end{assumption}
+
+Divisibility is reasonable for large investors. A retail investor may be unable to buy half a share, but an institutional investor who trades millions of dollars can achieve almost any fractional exposure, either through various instruments or by treating the portfolio as continuous. The assumption of liquidity says that every investor is a \term{price taker}. In reality large orders move prices, an effect known as \term{market impact}, but in a sufficiently liquid market and for moderate positions the effect is negligible. The last two assumptions are clearly false, but they simplify the analysis; more realistic models include these frictions.
+
+\subsection{Long and short positions}
+
+An investor who holds a positive quantity of an asset, so that $x>0$ or $y>0$, has a \term{long position} in it and gains when its price rises. An investor who holds a negative quantity, so that $x<0$ or $y<0$, has a \term{short position} and gains when the price falls. A short position requires borrowing: of the asset itself in the case of shares, and of money in the case of bonds.
+
+Can one really profit when the price of a share goes down? The answer is yes, by \term{short selling}, which takes five steps.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Borrow the shares from a broker, who lends them from their own inventory or from that of other clients.
+  \item Sell them immediately at the current market price $S_0$.
+  \item Wait for the price to fall, as the short seller hopes it will.
+  \item Buy the shares back at the new price $S_T$.
+  \item Return the borrowed shares to the broker.
+\end{enumerate}
+
+If the price falls, so that $S_T<S_0$, the short seller gains $S_0-S_T$ per share. If the price rises, so that $S_T>S_0$, the short seller loses $S_T-S_0$ per share.
+
+\begin{example}\label{ex:ch2-short}
+An investor sells 100 shares short at \$50. If the price drops to \$40, the gain is $10\times100=\$1{,}000$. If it rises to \$60, the loss is $10\times100=\$1{,}000$.
+\end{example}
+
+Short selling carries three particular risks. First, the potential loss is unlimited, because a share price can rise indefinitely, whereas it can only fall to zero. Second, brokers set \term[margin requirement]{margin requirements}, which means that they demand collateral to make sure that the shares can be bought back. Third, there is the danger of a \term{short squeeze}: if many investors are short and the price rises, they may all rush to buy the shares back and so drive the price even higher.
+
+In a portfolio, a short position is simply a negative holding. A portfolio with $x=-10$ is short ten shares, and its value is $V_t=-10\,S_t+y\,A_t$. At time~$0$ the short sale brings in $10\,S_0$ in cash, which can be invested in bonds or used as collateral.
+
+\section{The no-arbitrage principle}\label{sec:ch2-arbitrage}
+
+\subsection{What is arbitrage?}
+
+Arbitrage is the possibility of making a risk-free profit with no net investment. In mathematical terms it is a property of a portfolio.
+
+\begin{definition}[Arbitrage]\label{def:arbitrage}
+An \term[arbitrage]{arbitrage opportunity} is a portfolio $(x,y)$ whose value satisfies
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $V_0=0$, so that nothing is invested;
+  \item $\Prob(V_T\ge 0)=1$, so that money is never lost;
+  \item $\Prob(V_T>0)>0$, so that money is sometimes made.
+\end{enumerate}
+\end{definition}
+
+\begin{example}[Gold in two cities]\label{ex:ch2-gold}
+Gold trades in Delhi at \Rs 60{,}000 per 10~grams and in Mumbai at \Rs 60{,}300 per 10~grams. A trader who buys gold in Delhi and simultaneously sells the same quantity in Mumbai pockets a profit of \Rs 300 at once and bears no risk.
+\end{example}
+
+The example shows the key features of an arbitrage. The two transactions are simultaneous, so there is no risk from the passage of time. There is no other risk either, because both prices are locked in. Finally, no capital is committed, because the trader borrows in order to buy and repays the loan from the proceeds of the sale.
+
+If such an opportunity existed and were known, rational investors would borrow without limit, carry out the trade and scale their profits up indefinitely. Their own trading, however, would immediately bring prices back into line: purchases in Delhi would raise the price there, and sales in Mumbai would lower it there.
+
+\subsection{Why arbitrage should not exist}
+
+We assume that markets do not allow arbitrage opportunities. This assumption will carry most of the book.
+
+\begin{principle}[No arbitrage]\label{prin:no-arbitrage}
+There is no portfolio $(x,y)$ with $V_0=0$, with $V_T\ge0$ with probability one, and with $V_T>0$ with positive probability.
+\end{principle}
+
+Three reasons make the assumption reasonable. The first is speed: algorithms for high-frequency trading exploit arbitrage within microseconds. The second is competition: thousands of traders and algorithms search for it around the clock. The third is that arbitrage corrects itself. Buying the cheap asset raises its price, selling the expensive asset lowers its price, and the two prices converge until the opportunity has disappeared. In modern electronic markets arbitrage opportunities vanish within milliseconds, not within hours or days.
+
+There are exceptions. Small differences between prices may persist if they are smaller than the cost of trading. Frictions such as limited liquidity, margin requirements and regulatory barriers can keep prices apart. In rare events, such as market crashes, temporary arbitrage can appear. For liquid, developed markets, however, the assumption is excellent.
+
+\subsection{The law of one price}
+
+The principle has a consequence that is the foundation of derivative pricing.\corr{ch2-lop}
+
+\begin{proposition}[Law of one price]\label{prop:lop}
+Suppose that there is no arbitrage. If two portfolios have the same value at time~$T$ in every possible state, then they have the same value at time~$0$.
+\end{proposition}
+\begin{proof}
+Let $V$ and $V'$ denote the values of the two portfolios, and suppose that $V_0<V'_0$. Buy the first portfolio, sell the second one, and invest the difference $V'_0-V_0$ in the risk-free asset. The combined position costs nothing. At time~$T$ the two portfolios cancel, because $V_T=V'_T$ in every state, and what remains is $(V'_0-V_0)A_T/A_0>0$ with certainty. This is an arbitrage opportunity, which contradicts \cref{prin:no-arbitrage}. If $V_0>V'_0$, the same argument applies with the roles of the two portfolios exchanged.
+\end{proof}
+
+We shall price options by replicating their payoffs with portfolios of simpler assets. If the portfolio and the option pay the same amount in every state, they must have the same price today.
+
+\section{The one-step binomial model}\label{sec:ch2-binomial}
+
+\subsection{Two states of the world}
+
+\begin{definition}[One-step binomial model]\label{def:ch2-binomial}
+In the \term[binomial model!one-step]{one-step binomial model} the future share price takes only two values:
+\begin{equation}\label{eq:ch2-binomial}
+  S_T=\begin{cases}
+    S_u & \text{with probability } p \quad\text{(the up state)},\\
+    S_d & \text{with probability } 1-p \quad\text{(the down state)},
+  \end{cases}
+\end{equation}
+where $0<p<1$ and $S_d<S_u$.
+\end{definition}
+
+This is the simplest model of uncertainty. One state stands for good news and the other for bad news, and all information about the future is captured by which of the two occurs. Simple as it is, the model captures the essence of risk and allows assets to be priced by the absence of arbitrage. It can be extended to trees with many periods, and as periods are added it converges to the Black--Scholes model in continuous time. Both extensions are the subject of \cref{ch:pricing}.
+
+\begin{example}\label{ex:ch2-returns}
+Let $S_0=100$ and $A_0=100$. The return on the share is 25\% with probability $p$ and 5\% with probability $1-p$, while the return on the risk-free asset is 10\% in both states. The expected return on the share is
+\[
+  \E[R_S]=25\%\times p+5\%\times(1-p)=5\%+20\%\times p ,
+\]
+which exceeds the risk-free rate as soon as $p>0.25$.\corr{ch2-p} The share carries risk, however, because it sometimes returns only 5\%, while the bond always returns 10\%. Investors therefore face a trade-off between risk and return.
+
+If $p=0.6$, for instance, then
+\[
+  \E[R_S]=0.6\times25\%+0.4\times5\%=15\%+2\%=17\% .
+\]
+The \term{risk premium}, which is the extra expected return for bearing risk, is $17\%-10\%=7\%$.
+\end{example}
+
+\subsection{The no-arbitrage condition}
+
+\begin{theorem}[No-arbitrage condition]\label{thm:ch2-condition}
+If the one-step binomial model admits no arbitrage, then
+\begin{equation}\label{eq:ch2-condition}
+  \frac{S_d}{S_0}<\frac{A_T}{A_0}<\frac{S_u}{S_0}.
+\end{equation}
+\end{theorem}
+
+In words, the risk-free growth factor $1+R_f=A_T/A_0$ must lie strictly between the growth factors of the share in the down state and in the up state. In terms of the returns $R_d=(S_d-S_0)/S_0$ and $R_u=(S_u-S_0)/S_0$, the condition reads
+\begin{equation}\label{eq:ch2-condition-returns}
+  R_d<R_f<R_u .
+\end{equation}
+
+The intuition is simple. If $R_f\ge R_u$, the bond dominates the share, because it never returns less and carries no risk, so everyone sells the share. If $R_f\le R_d$, the share dominates the bond, because it never returns less in either state, so everyone sells the bond. The proof shows that each case creates an arbitrage opportunity.
+
+\begin{proof}
+\emph{Case 1: the bond return is too low.} Suppose that $A_T/A_0\le S_d/S_0$, which means that $R_f\le R_d$. The share beats the bond even in the worst case, which is too good to be true. At time~$0$, borrow the amount $S_0$ at the risk-free rate and buy one share. The portfolio is $x=1$, $y=-S_0/A_0$, and it costs
+\[
+  V_0=1\cdot S_0-\frac{S_0}{A_0}\,A_0=0 .
+\]
+At time~$T$ it is worth $V_T=S_T-\frac{S_0}{A_0}A_T$. In the up state,
+\[
+  V_T=S_u-\frac{S_0}{A_0}\,A_T>0,
+\]
+and in the down state,
+\[
+  V_T=S_d-\frac{S_0}{A_0}\,A_T\ge0,
+\]
+where the last inequality is the assumption of this case, and the first one follows from it because $S_u>S_d$. Nothing was invested, money is never lost, and with positive probability it is made. This is arbitrage.
+
+\emph{Case 2: the bond return is too high.} Suppose that $A_T/A_0\ge S_u/S_0$, which means that $R_f\ge R_u$. The bond beats the share even in the best case, so why would anyone hold the share? At time~$0$, sell one share short for $S_0$ and invest the proceeds at the risk-free rate. The portfolio is $x=-1$, $y=S_0/A_0$, and it costs
+\[
+  V_0=-1\cdot S_0+\frac{S_0}{A_0}\,A_0=0 .
+\]
+At time~$T$ the share must be bought back and returned, so the portfolio is worth $V_T=-S_T+\frac{S_0}{A_0}A_T$. In the up state,
+\[
+  V_T=-S_u+\frac{S_0}{A_0}\,A_T\ge0
+\]
+by assumption, and in the down state,
+\[
+  V_T=-S_d+\frac{S_0}{A_0}\,A_T>0 .
+\]
+Again there is an arbitrage opportunity. Both cases contradict \cref{prin:no-arbitrage}, so \cref{eq:ch2-condition} must hold.
+\end{proof}
+
+\section{Risk and return}\label{sec:ch2-risk}
+
+How do we measure the expected return and the risk of a portfolio? This section introduces the two statistical tools that the book will use most, the mean and the standard deviation, by means of an example.
+
+\subsection{A worked example}
+
+Let $A_0=100$ and $A_T=110$, so that the risk-free rate is $R_f=10\%$. Let $S_0=80$ and
+\begin{equation}\label{eq:ch2-example-prices}
+  S_T=\begin{cases}100 & \text{with probability } 0.8,\\ 60 & \text{with probability } 0.2.\end{cases}
+\end{equation}
+The return on the share is therefore
+\[
+  R_S=\begin{cases}
+   \dfrac{100-80}{80}=25\% & \text{with probability } 0.8,\\[2ex]
+   \dfrac{60-80}{80}=-25\% & \text{with probability } 0.2.
+  \end{cases}
+\]
+
+Suppose that you invest $10{,}000$ in $x=50$ shares and $y=60$ bonds. The initial value is
+\[
+  V_0=50\times80+60\times100=4{,}000+6{,}000=10{,}000,
+\]
+so the weights are 40\% in shares and 60\% in bonds. The final value is $V_T=50\,S_T+60\times110=50\,S_T+6{,}600$, which means that
+\[
+  V_T=\begin{cases}
+    50\times100+6{,}600=11{,}600 & \text{if the share goes up},\\
+    50\times60+6{,}600=9{,}600 & \text{if the share goes down}.
+  \end{cases}
+\]
+The corresponding returns are
+\[
+  R_V=\begin{cases}
+    \dfrac{11{,}600-10{,}000}{10{,}000}=16\% & \text{with probability } 0.8,\\[2ex]
+    \dfrac{9{,}600-10{,}000}{10{,}000}=-4\% & \text{with probability } 0.2.
+  \end{cases}
+\]
+
+The \term{expected return} is the mean of the return:
+\[
+  \E[R_V]=0.8\times16\%+0.2\times(-4\%)=12.8\%-0.8\%=12\% .
+\]
+We measure \term{risk} by the standard deviation of the return, for which we need the variance first:
+\begin{align*}
+  \Var(R_V)&=\E\bigl[(R_V-\E[R_V])^2\bigr]\\
+  &=0.8\times(16\%-12\%)^2+0.2\times(-4\%-12\%)^2\\
+  &=0.8\times0.0016+0.2\times0.0256\\
+  &=0.00128+0.00512=0.0064 .
+\end{align*}
+The standard deviation is $\sigma_V=\sqrt{0.0064}=0.08=8\%$.
+
+\subsection{Comparison with the pure strategies}
+
+If all the money is invested in bonds, the return is 10\% with certainty and the risk is zero. If all of it is invested in shares, the expected return is
+\[
+  \E[R_S]=0.8\times25\%+0.2\times(-25\%)=20\%-5\%=15\% ,
+\]
+the variance is
+\[
+  \Var(R_S)=0.8\times(25\%-15\%)^2+0.2\times(-25\%-15\%)^2=0.8\times0.01+0.2\times0.16=0.04 ,
+\]
+and the risk is $\sigma_S=\sqrt{0.04}=20\%$. \Cref{tab:ch2-strategies} puts the three strategies side by side.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Expected return and risk of the mixed portfolio and of the two pure strategies.}
+  \label{tab:ch2-strategies}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Strategy & Expected return & Standard deviation \\
+    \midrule
+    All bonds & 10\% & 0\% \\
+    40\% shares, 60\% bonds & 12\% & 8\% \\
+    All shares & 15\% & 20\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The mixed portfolio has intermediate risk and intermediate return. Because the bond carries no risk, the risk of the mixture is proportional to the weight of the share: $0.4\times20\%=8\%$. The risk-free asset scales risk up or down in this way. True \emph{diversification}, in which several risky assets partly offset one another, begins in \cref{ch:portfolios}.\corr{ch2-mix}
+
+\begin{exercise}\label{exr:ch2-fifty}
+With the same prices, $A_0=100$, $A_T=110$, $S_0=80$ and $S_T$ as in \cref{eq:ch2-example-prices}, design a portfolio with an initial wealth of $10{,}000$ that is split equally by value between shares and bonds. Compute the portfolio $(x,y)$, its final value $V_T$ in each state, its expected return $\E[R_V]$ and its risk $\sigma_V$.
+\end{exercise}
+
+\begin{solution}
+Half of the wealth, $5{,}000$, buys $x=5{,}000/80=62.5$ shares, and the other half buys $y=5{,}000/100=50$ bonds. The final value is $V_T=62.5\,S_T+50\times110=62.5\,S_T+5{,}500$. In the up state $V_T=6{,}250+5{,}500=11{,}750$, which is a return of 17.5\%. In the down state $V_T=3{,}750+5{,}500=9{,}250$, which is a return of $-7.5\%$. The expected return is
+\[
+  \E[R_V]=0.8\times17.5\%+0.2\times(-7.5\%)=14\%-1.5\%=12.5\% .
+\]
+The deviations from the mean are 5 and $-20$ percentage points, so the variance, in squared percentage points, is $0.8\times25+0.2\times400=20+80=100$, and the risk is $\sigma_V=\sqrt{100}=10\%$. Compared with the portfolio that holds 40\% in shares, more shares bring a higher expected return (12.5\% against 12\%) but also a higher risk (10\% against 8\%).
+\end{solution}
+
+\section{Forward contracts}\label{sec:ch2-forwards}
+
+\begin{definition}[Forward contract]\label{def:ch2-forward}
+A \term{forward contract} is an agreement to buy or sell a risky asset at a specified future time, the \term{delivery date}, for a price $F$ that is fixed today and is called the \term{forward price}.
+\end{definition}
+
+Three features characterize the contract. It is an obligation and not an option, so both parties must complete the transaction. It requires no payment at the start, which means that it costs nothing to enter. It is settled at maturity, when the exchange takes place at $t=T$.
+
+The party with the \emph{long} forward position agrees to buy the asset at time~$T$ for the price $F$. This party gains if $S_T>F$, because the asset was bought cheaply, and loses if $S_T<F$, because too much was paid. The party with the \emph{short} forward position agrees to sell the asset at time~$T$ for the price $F$. This party gains if $S_T<F$ and loses if $S_T>F$.
+
+\subsection{The payoff at maturity}
+
+The \term{payoff} of a contract is the amount that it is worth to its holder at maturity. For the two sides of a forward contract the payoffs are
+\begin{equation}\label{eq:ch2-forward-payoff}
+  \text{long forward: } S_T-F,
+  \qquad
+  \text{short forward: } F-S_T .
+\end{equation}
+The two payoffs are symmetric. One party's gain is the other party's loss, so the contract is a zero-sum game.
+
+\subsection{Pricing the forward}
+
+What should $F$ be? If it is set wrongly, one of the parties gets a guaranteed advantage, and that is arbitrage.
+
+\begin{proposition}[Forward price]\label{prop:ch2-forward}
+If there is no arbitrage, the forward price is
+\begin{equation}\label{eq:ch2-forward-price}
+  F=S_0\,\frac{A_T}{A_0}=S_0\,(1+R_f).
+\end{equation}
+\end{proposition}
+
+The forward price is therefore the current share price grown at the risk-free rate.
+
+\begin{proof}
+Compare two strategies for owning the share at time~$T$. In the first strategy, enter a long forward contract. This costs nothing today, and $F$ is paid at time~$T$. In the second strategy, buy the share today for $S_0$ and finance the purchase by borrowing $S_0$ at the risk-free rate. This also costs nothing today, and $S_0(1+R_f)$ is owed at time~$T$. Both strategies deliver one share at time~$T$ and cost nothing today. By the absence of arbitrage they must also cost the same at time~$T$, so $F=S_0(1+R_f)$.
+\end{proof}
+
+\subsection{Forwards and futures}
+
+A \term{futures contract} imposes the same obligation as a forward contract, but it is traded on an exchange. This changes the way in which it is organized. A forward is a private agreement, made over the counter (OTC), and its terms are tailored to the needs of the two parties. A futures contract is highly standardized: the exchange fixes the size of the contract and the expiry dates. A forward requires no initial payment, whereas a futures position requires a margin, which is a deposit that serves as collateral. A forward is settled once, on the delivery date, whereas a futures contract is \term[marking to market]{marked to market}, which means that gains and losses are settled every day. A futures position is binding but can be closed before expiry. Finally, a forward exposes each party to the risk that the other will default, whereas the clearing house of the exchange guarantees futures contracts, so that counterparty risk is minimal. \Cref{ch:forwards} studies both contracts in detail.
+
+\section{Call and put options}\label{sec:ch2-options}
+
+A forward contract is an obligation. An option, in contrast, gives its holder a right without an obligation.
+
+\begin{definition}[Call and put option]\label{def:ch2-option}
+A \term[call option]{call option} is the right, but not the obligation, to \emph{buy} an asset at a predetermined price $K$ at time~$T$. A \term[put option]{put option} is the right, but not the obligation, to \emph{sell} an asset at the price $K$ at time~$T$. The price $K$ is called the \term{strike price}.
+\end{definition}
+
+The holder of an option chooses whether to use it. The holder of a call exercises it if $S_T>K$, because the asset can then be bought cheaply and sold at the market price. The holder of a put exercises it if $S_T<K$, because the asset can be bought at the market price and sold at a higher one. If exercising would lose money, the holder simply walks away, and this is the power of an option.
+
+\subsection{The payoff at maturity}
+
+The payoffs of the call and of the put are
+\begin{align}
+  C_T&=\max(S_T-K,\,0)=\begin{cases}S_T-K & \text{if } S_T>K,\\ 0 & \text{if } S_T\le K,\end{cases}\label{eq:ch2-call}\\[1ex]
+  P_T&=\max(K-S_T,\,0)=\begin{cases}K-S_T & \text{if } S_T<K,\\ 0 & \text{if } S_T\ge K.\end{cases}\label{eq:ch2-put}
+\end{align}
+
+These payoffs are asymmetric, as \cref{fig:ch2-payoffs} shows. The payoff can be arbitrarily large for a call and as large as $K$ for a put, but it can never be negative, because the holder need not exercise. This asymmetry has value, so the buyer must pay a \term[premium (option)]{premium}, denoted by $C_0$ for the call and by $P_0$ for the put, in order to acquire the option.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch02-payoffs}
+  \caption{Payoffs at maturity as functions of the final share price $S_T$. A forward contract can end in a gain or in a loss. The payoff of an option to its holder is never negative.}
+  \label{fig:ch2-payoffs}
+\end{figure}
+
+\begin{example}\label{ex:ch2-callprofit}
+A share costs $S_0=100$, and an investor buys a call option with strike $K=100$ for a premium of $C_0=10$. If $S_T=120$ at maturity, the investor exercises the option and makes a profit of $120-100-10=10$. If $S_T=80$, the investor does not exercise and loses the premium of $10$. The largest possible loss is $10$, while the possible gain is unlimited.
+\end{example}
+
+\subsection{Pricing by replication}
+
+How do we find the fair price $C_0$ of a call option? The key idea is \term{replication}. We construct a portfolio of shares and bonds whose value equals the payoff of the option in every possible state. By the law of one price, \cref{prop:lop}, the portfolio and the option must then have the same price today.
+
+To include options in a portfolio, we describe it by three numbers $(x,y,z)$, where $x$ is the number of shares, $y$ is the number of bonds and $z$ is the number of options held. Its value is
+\begin{equation}\label{eq:ch2-extended}
+  V_t=x\,S_t+y\,A_t+z\,C_t .
+\end{equation}
+To price the option, we find the value of $C_0$ for which a replicating portfolio exists.
+
+\begin{example}[Replicating a call option]\label{ex:ch2-replication}
+Let $S_0=100$, and let $S_T=120$ in the up state, which has probability $p$, and $S_T=80$ in the down state, which has probability $1-p$. A call option with strike $K=100$ then pays
+\[
+  C_T=\max(S_T-100,\,0)=\begin{cases}20 & \text{in the up state},\\ 0 & \text{in the down state}.\end{cases}
+\]
+The risk-free asset has $A_0=100$ and $A_T=110$, so $R_f=10\%$. \Cref{fig:ch2-tree} collects these data.
+
+\begin{center}
+  \begin{minipage}{\linewidth}\centering
+  \begin{tikzpicture}[every node/.style={font=\small},
+      nd/.style={draw=navy!70,line width=0.7pt,fill=boxblue,align=left,inner sep=5pt}]
+    \node[nd] (o) at (0,0) {$S_0=100$\\ $A_0=100$\\ $C_0=\;?$};
+    \node[nd] (u) at (5.6,1.25) {$S_T=120$,\; $A_T=110$,\; $C_T=20$};
+    \node[nd] (d) at (5.6,-1.25) {$S_T=80$,\; $A_T=110$,\; $C_T=0$};
+    \draw[-{Stealth[length=5pt]},navy,line width=0.8pt] (o.east) -- node[above,sloped,text=slate] {$p$} (u.west);
+    \draw[-{Stealth[length=5pt]},navy,line width=0.8pt] (o.east) -- node[below,sloped,text=slate] {$1-p$} (d.west);
+  \end{tikzpicture}
+  \captionof{figure}{A share, a bond and a call option with strike $K=100$ in the one-step binomial model.}\label{fig:ch2-tree}
+  \end{minipage}
+\end{center}
+
+We look for a portfolio $(x,y)$ of shares and bonds such that $x\,S_T+y\,A_T=C_T$ in both states. This is a system of two equations, one for each state:
+\begin{equation}\label{eq:ch2-system}
+  \begin{cases}
+    120\,x+110\,y=20 & \text{(up state)},\\
+    80\,x+110\,y=0 & \text{(down state)}.
+  \end{cases}
+\end{equation}
+Subtracting the second equation from the first gives $40\,x=20$, so $x=\tfrac12$. Substituting this value into the second equation gives $40+110\,y=0$, so $y=-\tfrac{40}{110}=-\tfrac{4}{11}$.
+
+The replicating portfolio therefore buys half a share, which costs $\tfrac12\times100=50$, and is short $\tfrac{4}{11}$ of a bond, which means that it borrows $\tfrac{4}{11}\times100=36.36$. Its net cost today is
+\begin{equation}\label{eq:ch2-callprice}
+  C_0=\tfrac12\times100-\tfrac{4}{11}\times100=50-36.36=13.64 .
+\end{equation}
+
+We verify the result. In the up state the portfolio is worth $\tfrac12\times120-\tfrac{4}{11}\times110=60-40=20$, and in the down state it is worth $\tfrac12\times80-\tfrac{4}{11}\times110=40-40=0$. It replicates the payoff of the option perfectly, so the absence of arbitrage implies that the price of the option is $13.64$.
+\end{example}
+
+Note that the probability $p$ of the up state did not enter the calculation. This surprising fact is explained in \cref{ch:pricing}.
+
+\subsection{Forwards, futures and options compared}
+
+An option differs from a forward contract and from a futures contract in several respects, which are collected in \cref{tab:ch2-derivatives}.\corr{ch2-loss} It is a right for its buyer, but it is binding for its seller. It may be standardized, when it is traded on an exchange, or customized, when it is traded over the counter. A premium must be paid at the start. The payoff is never negative for the buyer. The option is settled at expiry, or it can be sold before. Counterparty risk exists for options that are traded over the counter and is minimal for those that are traded on an exchange.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Forwards, futures and options compared.}
+  \label{tab:ch2-derivatives}
+  \begin{tabularx}{\textwidth}{@{}P{25mm}LLL@{}}
+    \toprule
+    & Forward & Future & Option \\
+    \midrule
+    Obligation & Yes, for both parties & Yes, but the position can be closed early & None for the buyer, binding for the seller \\
+    Cost at the start & Zero & Margin & Premium \\
+    Possible loss & At most $F$ for the long side, unlimited for the short side & At most $F$ for the long side, unlimited for the short side & For the buyer, at most the premium \\
+    Settlement & At maturity & Daily & At expiry, or by an earlier sale \\
+    Counterparty risk & Yes & Minimal & OTC: yes; on an exchange: minimal \\
+    Flexibility & Low & Medium & High \\
+    Trading venue & OTC & Exchange & Both \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Foreign exchange}\label{sec:ch2-fx}
+
+Foreign-exchange markets, or FX markets for short, enable trading between currencies. They are among the largest and most liquid markets in the world, and the simple market model applies to them with little change.
+
+\subsection{The setting}
+
+The \emph{domestic} currency is the investor's home currency, for example the Indian rupee (INR) or the US dollar (USD). The \emph{foreign} currency is another currency, for example the euro (EUR) or the pound sterling (GBP). The \term{exchange rate} $X_t$ is the price at time~$t$ of one unit of the foreign currency in units of the domestic currency. If $X_t=83$ rupees per dollar, for example, one US dollar costs 83 rupees.
+
+Two assets are available, and each of them is risk-free in its own currency. The first is a bank account in the domestic currency, which grows at the domestic interest rate $r_{\mathrm{dom}}$. The second is a bank account in the foreign currency, which grows at the foreign interest rate $r_{\mathrm{for}}$. Their values satisfy
+\begin{equation}\label{eq:ch2-fx-accounts}
+  A^{\mathrm{dom}}_T=A^{\mathrm{dom}}_0\,(1+r_{\mathrm{dom}}),
+  \qquad
+  A^{\mathrm{for}}_T=A^{\mathrm{for}}_0\,(1+r_{\mathrm{for}}),
+\end{equation}
+and the foreign account is worth $A^{\mathrm{for}}_t\,X_t$ in domestic currency at time~$t$. If an investor holds $y_{\mathrm{dom}}$ units of the domestic account and $y_{\mathrm{for}}$ units of the foreign account, the value of the portfolio in domestic currency is
+\begin{equation}\label{eq:ch2-fx-value}
+  V_t=y_{\mathrm{dom}}\,A^{\mathrm{dom}}_t+y_{\mathrm{for}}\,A^{\mathrm{for}}_t\,X_t .
+\end{equation}
+The future exchange rate $X_T$ is uncertain. From the point of view of the domestic investor, this makes the foreign account a risky asset.
+
+\subsection{A binomial model for the exchange rate}
+
+We apply the binomial framework to the exchange rate:
+\begin{equation}\label{eq:ch2-fx-binomial}
+  X_T=\begin{cases}
+    X_u & \text{with probability } p \quad\text{(the foreign currency appreciates)},\\
+    X_d & \text{with probability } 1-p \quad\text{(the foreign currency depreciates)}.
+  \end{cases}
+\end{equation}
+
+\begin{proposition}\label{prop:ch2-fx}
+If there is no arbitrage, then
+\begin{equation}\label{eq:ch2-fx-condition}
+  \frac{X_d}{X_0}<\frac{1+r_{\mathrm{dom}}}{1+r_{\mathrm{for}}}<\frac{X_u}{X_0}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+One unit of foreign currency costs $X_0$ today, and if it is kept in the foreign account it is worth $(1+r_{\mathrm{for}})X_T$ in domestic currency at time~$T$. It plays the role of the share in \cref{thm:ch2-condition}, while the domestic account plays the role of the bond. The theorem gives
+\[
+  (1+r_{\mathrm{for}})\frac{X_d}{X_0}<1+r_{\mathrm{dom}}<(1+r_{\mathrm{for}})\frac{X_u}{X_0},
+\]
+and division by $1+r_{\mathrm{for}}$ gives the claim.
+\end{proof}
+
+The ratio $(1+r_{\mathrm{dom}})/(1+r_{\mathrm{for}})$ compares the two interest rates. If $r_{\mathrm{dom}}>r_{\mathrm{for}}$, it exceeds one, so the foreign currency must be able to appreciate: otherwise the domestic account would beat the foreign one in both states. Economists often go further and argue that the foreign currency will appreciate \emph{on average}, by just enough to compensate for the difference between the two interest rates. This stronger statement is called \term{uncovered interest parity}. It is an economic hypothesis about expectations and does not follow from the absence of arbitrage. What does follow is \term{covered interest parity}, one of the most fundamental relationships in international finance, to which we turn in a moment.\corr{ch2-uip}
+
+The intuition behind \cref{prop:ch2-fx} is this. If the condition is violated, an investor can borrow in one currency, invest in the other, and make a profit without risk. When the rate at which the money will be converted back is locked in by a forward contract, the operation is called \term{covered interest arbitrage}.\corr{ch2-carry} Banks and hedge funds exploit such opportunities at once, and this keeps exchange rates and interest rates in equilibrium.
+
+\subsection{The forward exchange rate}
+
+\begin{proposition}[Covered interest parity]\label{prop:ch2-cip}
+If there is no arbitrage, the forward exchange rate for delivery of one unit of foreign currency at time~$T$ is
+\begin{equation}\label{eq:ch2-fx-forward}
+  F=X_0\,\frac{1+r_{\mathrm{dom}}}{1+r_{\mathrm{for}}}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+One way to own a unit of foreign currency at time~$T$ is to enter a forward contract, which costs nothing today, and to pay $F$ at time~$T$. Another way is to buy $1/(1+r_{\mathrm{for}})$ units of foreign currency today, with $X_0/(1+r_{\mathrm{for}})$ units of borrowed domestic currency, and to keep them in the foreign account. This also costs nothing today, delivers one unit of foreign currency at time~$T$, and leaves a debt of $X_0(1+r_{\mathrm{dom}})/(1+r_{\mathrm{for}})$. By the absence of arbitrage the two amounts payable at time~$T$ are equal.
+\end{proof}
+
+If the domestic interest rate is the higher one, so that $r_{\mathrm{dom}}>r_{\mathrm{for}}$, then $F>X_0$, and the foreign currency is said to trade at a \term{forward premium}.
+
+\begin{example}\label{ex:ch2-fxforward}
+The spot rate is $X_0=80$ rupees per dollar, the Indian interest rate is 7\% and the US interest rate is 3\%. The forward rate for one year is
+\[
+  F=80\times\frac{1.07}{1.03}=80\times1.0388\approx83.11 \text{ rupees per dollar}.
+\]
+\end{example}
+
+\subsection{Currency options}
+
+A \term{currency call option} gives the right to buy one unit of foreign currency at the strike $K$, which is quoted in domestic currency. Its payoff is $C_T=\max(X_T-K,\,0)$.
+
+\begin{example}
+An Indian company expects to pay one million US dollars in one year. It buys a call option on this amount with strike $K=85$ rupees per dollar in order to cap its cost. If the rupee weakens to $X_T=90$, the company exercises the option and pays only 85 rupees per dollar, in addition to the premium. If the rupee strengthens to $X_T=80$, the company does not exercise and buys its dollars at the spot rate.
+\end{example}
+
+A currency option is priced in the same way as an option on a share, by replicating its payoff with a portfolio of domestic and foreign bonds, and the same algebra applies. We set up two equations, one for each state; we solve them for the replicating portfolio $(y_{\mathrm{dom}},y_{\mathrm{for}})$; and we compute the price of the option as the cost of that portfolio.
+
+\section{Managing risk with options}\label{sec:ch2-managing}
+
+Options are not only instruments of speculation. They are also powerful tools for managing risk and for designing a particular payoff profile. They have three main uses. They provide insurance, by hedging the risk of a fall in prices. They enhance yield, when an investor sells options in order to earn the premium. They also allow exposures to be tailored, by combining options with the assets on which they are written. In doing so they bring together probabilistic thinking about states and their probabilities, the no-arbitrage logic of replication and fair pricing, and the flexibility of choosing when to exercise. Two examples show how different their effects can be.
+
+\subsection{A speculative use of options}
+
+An investor has $1{,}000$ to invest. The share trades at $S_0=100$, and its price $S_T$ will be $120$ or $80$, each with probability $0.5$.
+
+In strategy~A the investor buys 10~shares. The final value is $10\times120=1{,}200$ in the up state, a gain of 20\%, and $10\times80=800$ in the down state, a loss of 20\%. Its expected value is $0.5\times1{,}200+0.5\times800=1{,}000$, so this is a fair bet with an expected return of zero. Its standard deviation is $200$.
+
+In strategy~B the investor buys call options with strike $K=100$ at the price of $13.64$ that was found in \cref{ex:ch2-replication}. The money buys $1{,}000/13.64\approx73.3$ options. The final value is $73.3\times(120-100)=1{,}466$ in the up state and zero in the down state. Its expected value is $0.5\times1{,}466=733$, and its standard deviation is also $733$.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{An investment of $1{,}000$ in shares and in call options.}
+  \label{tab:ch2-speculation}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Strategy & Up state & Down state & Expected value & Standard deviation \\
+    \midrule
+    Shares & 1{,}200 & 800 & 1{,}000 & 200 \\
+    Options & 1{,}466 & 0 & 733 & 733 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:ch2-speculation} shows that options provide \term{leverage}. The result in the good state is better ($1{,}466$ against $1{,}200$), but the risk is much higher, because everything can be lost. The expected return on the options is even negative here. This reflects the probability of $0.5$ in this example: with it, even the share has an expected return of zero, which is below the risk-free 10\%, and the options magnify this disadvantage.\corr{ch2-lever}
+
+\begin{keyidea}
+Buying options is riskier and more speculative than buying the share directly.
+\end{keyidea}
+
+\subsection{A covered call reduces risk}
+
+Options can also reduce risk. Suppose that you own a volatile share with $S_0=100$, whose price $S_T$ will be $160$ or $40$, each with probability $0.5$, and that the risk-free rate is again 10\%. In a \term{covered call} strategy you keep the share and sell a call option on it.
+
+At time~$0$ you own one share, which is worth $100$. You sell one call option with strike $K=100$. Replication with half a share and a debt of $\tfrac{2}{11}$ of a bond gives its premium: $C_0=\tfrac12\times100-\tfrac{2}{11}\times100=31.82$.\corr{ch2-premium} You invest the premium at the risk-free rate, and by time~$T$ it has grown to $31.82\times1.10=35$. The value of your portfolio is then
+\begin{equation}\label{eq:ch2-covered}
+  V_T=S_T-C_T+35,
+\end{equation}
+where $C_T=\max(S_T-100,\,0)$ is the payoff that you \emph{owe}, because you sold the call. \Cref{tab:ch2-covered} shows the result in the two states.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Final value of the covered call in the two states.}
+  \label{tab:ch2-covered}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & Up state ($S_T=160$) & Down state ($S_T=40$) \\
+    \midrule
+    Value of the share & 160 & 40 \\
+    Obligation from the call & $-60$ & 0 \\
+    Premium with interest & 35 & 35 \\
+    \midrule
+    Total & 135 & 75 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We can now compare the two risk profiles. If you hold only the share, the final value is $40$ or $160$, so the spread between the two outcomes is $160-40=120$, and the expected value is $0.5\times160+0.5\times40=100$. With the covered call the final value is $75$ or $135$, so the spread is $135-75=60$, and the expected value is $0.5\times135+0.5\times75=105$.
+
+Four observations follow. The risk, measured by the spread, has been cut in half. The worst case has improved from $40$ to $75$, because the premium provides a cushion. The upside is capped, because you give up all gains above $135$ in exchange for the premium. In this example the expected value has even risen, from $100$ to $105$; the reason is again that the share itself has an expected return of zero here, so that reducing the exposure to it is an advantage.
+
+By selling the call you give up an unlimited upside, and in exchange you receive an immediate premium that cushions losses. The strategy reduces risk, and it is popular among investors who own shares and want to earn income while limiting volatility. Portfolio managers use covered calls to enhance the yield of a portfolio when markets move sideways.
+
+\section{Summary}\label{sec:ch2-summary}
+
+Even the simplest market model, with two dates, two assets and two states, reveals the main ideas of mathematical finance.
+
+Four principles have been established. Prices must be consistent with one another, because otherwise risk-free profits would be possible; this is no-arbitrage pricing. A derivative can be priced by constructing a portfolio that mimics its payoff; this is replication. Higher expected returns come with higher risk. Combining assets can reduce risk.
+
+The mathematical tools are equally few: the representation of a portfolio by its value $V_t=x\,S_t+y\,A_t$, the expected value and the variance as measures of return and risk, systems of linear equations for replication, and inequalities that express the absence of arbitrage.
+
+Finally, we have learned something about derivatives. Forward contracts lock in future prices. Options have asymmetric payoffs, with limited downside and, for calls, unlimited upside, and this asymmetry is what gives them value. Strategies that combine options and shares can either increase risk or decrease it.

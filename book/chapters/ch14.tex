@@ -1,0 +1,736 @@
+\chapter{Financial Engineering}\label{ch:engineering}
+
+\section{From pricing to engineering}\label{sec:ch14-intro}
+
+In \cref{ch:options,ch:pricing} we developed the theory of option pricing, from no-arbitrage bounds and put--call parity to binomial trees, the Cox--Ross--Rubinstein formula and the Black--Scholes formula. That theory answers one question: what is this contract worth in the absence of arbitrage?
+
+This chapter asks a different question. Given this contract, what position should we take, and how should we manage its risk over time?
+
+Suppose that a position has the value
+\begin{equation}\label{eq:ch14-value}
+  V=V(S,\sigma,r,t),
+\end{equation}
+where $S$ is the share price, $\sigma$ the volatility, $r$ the interest rate and $t$ the time. \term{Financial engineering} then means choosing additional traded positions so that the combined portfolio has the desired properties. We may want a lower risk, a particular shape of the payoff, or a controlled sensitivity to market variables.
+
+\begin{keyidea}
+Pricing values the machine. Engineering decides how to use it.
+\end{keyidea}
+
+\subsection{Three uses of the same derivative}
+
+The same derivative can serve three very different purposes. \emph{Hedging} reduces an unwanted exposure. \emph{Speculation} deliberately takes an exposure. \emph{Arbitrage}, or relative-value trading, exploits a pricing inconsistency.
+
+Consider a put option on an equity index. For a pension fund that holds equities, it is \emph{insurance}. For a macro trader who expects a recession, it is a \emph{bearish bet}. For an arbitrageur who observes a violation of put--call parity, it is one \emph{leg of a risk-free trade}. The instrument is the same, and the mathematics is the same. The objective function is different.
+
+In \cref{ch:forwards} we saw that forwards serve all three purposes with linear payoffs. Options extend this to nonlinear payoffs, and nonlinearity is where the real engineering begins.
+
+\section{The hedging problem}\label{sec:ch14-problem}
+
+Options create \emph{nonlinear} exposure. That is their value. It is also their danger.
+
+Let $\delta S$, $\delta t$, $\delta\sigma$ and $\delta r$ denote small changes of the four variables.\corr{ch14-notation} The value of the option then changes approximately by
+\begin{equation}\label{eq:ch14-taylor}
+  \delta V\approx\frac{\partial V}{\partial S}\,\delta S
+  +\frac12\,\frac{\partial^2V}{\partial S^2}\,(\delta S)^2
+  +\frac{\partial V}{\partial t}\,\delta t
+  +\frac{\partial V}{\partial\sigma}\,\delta\sigma
+  +\frac{\partial V}{\partial r}\,\delta r .
+\end{equation}
+This is a Taylor expansion of $V(S,\sigma,r,t)$, up to the second order in $S$ and the first order in the other variables. It is the same tool that we use throughout calculus, now applied to risk. Each term has a name and a meaning, and \cref{tab:ch14-terms} lists them.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The terms of the expansion of the option value.}
+  \label{tab:ch14-terms}
+  \begin{tabular}{@{}cll@{}}
+    \toprule
+    Term & Name & Risk\\
+    \midrule
+    $\dfrac{\partial V}{\partial S}\,\delta S$\frow & Delta & Directional price risk\\
+    $\dfrac12\,\dfrac{\partial^2V}{\partial S^2}\,(\delta S)^2$\frow & Gamma & Curvature, risk of large moves\\
+    $\dfrac{\partial V}{\partial t}\,\delta t$\frow & Theta & Time decay\\
+    $\dfrac{\partial V}{\partial\sigma}\,\delta\sigma$\frow & Vega & Volatility risk\\
+    $\dfrac{\partial V}{\partial r}\,\delta r$\frow & Rho & Interest rate risk\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A hedge is the attempt to neutralize one or more of these terms with other traded instruments.
+
+\subsection{Why static hedging usually fails}
+
+A forward position has a \emph{linear} payoff. Its slope with respect to the underlying is constant. A single offsetting position, which is entered once and never touched again, neutralizes the risk completely. This is the kind of hedging that we did in \cref{sec:ch11-hedging}.
+
+An option cannot be hedged in this way, because its slope changes with the price of the underlying. In \cref{prop:ch13-replication} we found the hedge ratio of the one-step binomial model,
+\[
+  x=\frac{f_u-f_d}{S_0(u-d)} .
+\]
+In a tree with many steps, this ratio changes at every node. In continuous time, it changes at every instant.
+
+The hedge of an option must therefore usually be \emph{dynamic}, which means that it is adjusted as the market moves. It must be \emph{state-dependent}, because the hedge ratio depends on where the share price is. And it can only be \emph{approximate}: perfect in theory, imperfect in practice.
+
+\begin{keyidea}
+Static hedging works for linear payoffs. Dynamic hedging is the price of nonlinearity.
+\end{keyidea}
+
+\section{Delta hedging}\label{sec:ch14-delta}
+
+The first and most important sensitivity is \emph{delta},
+\begin{equation}\label{eq:ch14-delta}
+  \Delta=\frac{\partial V}{\partial S}.
+\end{equation}
+In \cref{eq:ch13-delta} we saw that $\Delta_{\text{call}}=\Phi(d_1)$ for a European call in the Black--Scholes model. Delta measures the local change in the value of the option when the share price changes by \$1. For a small move,
+\begin{equation}\label{eq:ch14-local}
+  \delta V\approx\Delta\,\delta S .
+\end{equation}
+
+If we hold one option and sell $\Delta$ shares short, we own the portfolio
+\begin{equation}\label{eq:ch14-portfolio}
+  \Pi=V-\Delta\cdot S .
+\end{equation}
+With a fixed number of shares, its local sensitivity to the share price is
+\[
+  \frac{\partial\Pi}{\partial S}=\frac{\partial V}{\partial S}-\Delta=0 .
+\]
+\term[delta hedging]{Delta hedging} therefore removes the \emph{first-order} effect of movements of the share price. It removes only the first-order effect.
+
+This is equivalent to the replicating portfolio of \cref{ch:pricing}, but viewed from the perspective of a trader who manages risk, and not of a theorist who derives a price.
+
+\begin{example}[Hedging a short position in calls]\label{ex:ch14-short-call}
+A trader is short 1{,}000 European call options. The current share price is $S_0=100$, and each call has the delta $\Delta_C=0.62$. The option book has the total delta
+\[
+  \Delta_{\text{book}}=-1{,}000\times0.62=-620 .
+\]
+To become delta-neutral, the trader buys 620 shares. If the share price rises by \$1, the option book changes by about
+\[
+  -1{,}000\times0.62\times1=-620,
+\]
+and the shares gain $620\times1=620$. The change in the value of the portfolio is about $-620+620=0$. The first-order risk is neutralized, but only at that instant, and only for small moves.
+\end{example}
+
+\subsection{Why the hedge must be rebalanced}
+
+Suppose that after the move of the share price, the delta of the call in \cref{ex:ch14-short-call} rises from $0.62$ to $0.69$. The book now has the delta $-1{,}000\times0.69=-690$, but the trader still owns only 620 shares. The hedge is short of 70 shares. To restore neutrality, the trader must \emph{buy} 70 more shares.
+
+If the share price then falls and delta drops to $0.55$, the delta of the book becomes $-550$, but the trader holds 690 shares. The position is now too long by 140 shares, and the trader must \emph{sell} 140 shares.
+
+This is the central fact of option hedging. A delta hedge is not a one-time trade. It is a \emph{rebalancing strategy}, and the frequency of rebalancing depends on gamma, on liquidity and on transaction costs. The model assumes continuous rebalancing. Markets do not allow it. The gap between theory and practice is where hedging cost lives.
+
+\section{The Black--Scholes equation: pricing is hedging}\label{sec:ch14-pde}
+
+There is a deeper reason why delta matters. It connects hedging to pricing.
+
+\subsection{The change in the option value}
+
+Let $V(S,t)$ be the value of an option, and take a short time interval $\dd t$. The second-order expansion in $S$ gives
+\begin{equation}\label{eq:ch14-expansion}
+  \dd V\approx V_t\,\dd t+V_S\,\dd S+\tfrac12V_{SS}\,(\dd S)^2 ,
+\end{equation}
+where subscripts denote partial derivatives: $V_t=\partial V/\partial t$, $V_S=\partial V/\partial S$ and $V_{SS}=\partial^2V/\partial S^2$.
+
+In the Black--Scholes model, the share price follows a geometric Brownian motion with the volatility $\sigma$, so heuristically
+\begin{equation}\label{eq:ch14-quadratic}
+  (\dd S)^2\approx\sigma^2S^2\,\dd t .
+\end{equation}
+(The rigorous version of this argument is It\^o's formula, see \textcite{shreve2004b}.) Substituting this into \cref{eq:ch14-expansion}, we obtain
+\begin{equation}\label{eq:ch14-ito}
+  \dd V\approx\Bigl(V_t+\tfrac12\sigma^2S^2V_{SS}\Bigr)\dd t+V_S\,\dd S .
+\end{equation}
+The term with $\dd S$ is random. The term with $\dd t$ is deterministic.
+
+\subsection{Eliminating the random term}
+
+We now form the hedged portfolio $\Pi=V-\Delta\cdot S$. Over the short interval, the number of shares is fixed, so the value of the portfolio changes by
+\begin{align*}
+  \dd\Pi&=\dd V-\Delta\,\dd S\\
+  &=\Bigl(V_t+\tfrac12\sigma^2S^2V_{SS}\Bigr)\dd t+V_S\,\dd S-\Delta\,\dd S\\
+  &=\Bigl(V_t+\tfrac12\sigma^2S^2V_{SS}\Bigr)\dd t+(V_S-\Delta)\,\dd S .
+\end{align*}
+We choose $\Delta=V_S$. The random term then disappears:
+\begin{equation}\label{eq:ch14-riskfree}
+  \dd\Pi=\Bigl(V_t+\tfrac12\sigma^2S^2V_{SS}\Bigr)\dd t .
+\end{equation}
+The portfolio is \emph{locally risk-free}, because its return over $\dd t$ involves no randomness. This is the continuous-time analogue of the one-step replication in \cref{sec:ch13-replication}.
+
+\subsection{The partial differential equation}
+
+If the portfolio $\Pi=V-V_SS$ is locally risk-free, the absence of arbitrage requires that it earns the risk-free rate:
+\[
+  \dd\Pi=r\,\Pi\,\dd t=r\,(V-V_SS)\,\dd t .
+\]
+We equate the two expressions for $\dd\Pi$ and divide by $\dd t$:
+\[
+  V_t+\tfrac12\sigma^2S^2V_{SS}=rV-rSV_S .
+\]
+Rearranging gives the central equation of the theory.
+
+\begin{theorem}[Black--Scholes equation]\label{thm:ch14-pde}
+In the Black--Scholes model, the value $V(S,t)$ of a European derivative satisfies the partial differential equation\index{Black--Scholes equation}
+\begin{equation}\label{eq:ch14-pde}
+  V_t+\tfrac12\sigma^2S^2V_{SS}+rSV_S-rV=0 .
+\end{equation}
+\end{theorem}
+
+We verify the equation for the Black--Scholes price of a European call, with the time to maturity $\tau=T-t$ in the place of $T$. Inserting $V_t=\Theta$, $V_S=\Delta$ and $V_{SS}=\Gamma$ from \cref{tab:ch13-greeks}, we get
+\[
+  -\frac{S\varphi(d_1)\sigma}{2\sqrt\tau}-rK\ee^{-r\tau}\Phi(d_2)
+  +\frac12\sigma^2S^2\,\frac{\varphi(d_1)}{S\sigma\sqrt\tau}
+  +rS\,\Phi(d_1)-r\bigl(S\,\Phi(d_1)-K\ee^{-r\tau}\Phi(d_2)\bigr)=0 ,
+\]
+because all terms cancel in pairs. The Black--Scholes prices of calls and puts are solutions of the same equation. They differ only in their boundary conditions.\corr{ch14-pde}
+
+\subsection{Interpretation}
+
+The equation deserves a careful reading. \Cref{tab:ch14-pde} gives the meaning of each term.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The terms of the Black--Scholes equation.}
+  \label{tab:ch14-pde}
+  \begin{tabular}{@{}cl@{}}
+    \toprule
+    Term & Meaning\\
+    \midrule
+    $V_t$ & Time decay (theta)\\
+    $\tfrac12\sigma^2S^2V_{SS}$ & Convexity gain from gamma\\
+    $rSV_S$ & Cost of financing the delta hedge\\
+    $rV$ & Required return on the option position\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For any option, the equation says that
+\begin{equation}\label{eq:ch14-words}
+  \text{theta}+\text{gamma gain}+\text{financing cost}=\text{required return}.
+\end{equation}
+This has three consequences.
+\begin{enumerate}[label=\arabic*.]
+  \item Option pricing and hedging are not separate ideas. The pricing formula exists \emph{because} dynamic hedging exists.
+  \item Delta is the trading strategy hidden inside the formula. The Black--Scholes price is the cost of the hedging programme that replicates the option.
+  \item The real-world probabilities do not appear. The drift $\mu$ of the share price has dropped out, just as the probability $p$ did in the binomial tree. Only the risk-neutral measure matters.
+\end{enumerate}
+\Cref{ch:pricing} emphasized the price. This chapter emphasizes the implementation.
+
+\section{Delta hedging in practice}\label{sec:ch14-practice}
+
+Theory says that we should rebalance continuously. Practice says that we rebalance when we can afford to.
+
+\Cref{tab:ch14-hedge} shows a delta hedge for a short position in 1{,}000 European calls with $K=100$, $T=20$ weeks, $\sigma=20\%$ and $r=5\%$, which is rebalanced once a week.\corr{ch14-table} The cost of a trade is the number of shares traded times the share price. It is negative if shares are sold. Interest on the cumulative cost is left out.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Weekly delta hedge of a short position in 1{,}000 European calls.}
+  \label{tab:ch14-hedge}
+  \begin{tabular}{@{}crcrrrr@{}}
+    \toprule
+    Week & \makecell{Share\\ price} & \makecell{Delta of\\ the call} & \makecell{Shares\\ held} & \makecell{Shares\\ traded} & \makecell{Cost of the\\ trade (\$)} & \makecell{Cumulative\\ cost (\$)}\\
+    \midrule
+    0 & 100.00 & 0.586 & 586 & $+586$ & 58{,}600 & 58{,}600\\
+    1 & 101.50 & 0.631 & 631 & $+45$ & 4{,}568 & 63{,}168\\
+    2 & 99.20 & 0.555 & 555 & $-76$ & $-7{,}539$ & 55{,}628\\
+    3 & 102.00 & 0.646 & 646 & $+91$ & 9{,}282 & 64{,}910\\
+    4 & 104.50 & 0.723 & 723 & $+77$ & 8{,}047 & 72{,}957\\
+    5 & 103.80 & 0.704 & 704 & $-19$ & $-1{,}972$ & 70{,}985\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+When the share price rises, delta increases, and the hedger is forced to \emph{buy more shares} at a high price. When the share price falls, delta decreases, and the hedger is forced to \emph{sell shares} at a low price. Delta hedging a short option position systematically buys high and sells low.
+
+This is not a flaw. It is the cost of replication.
+
+\subsection{Hedging error and gamma}
+
+In theory, continuous rebalancing makes the hedge exact. In practice, discrete rebalancing introduces an error. Over one rebalancing interval of length $\delta t$, the hedging error is approximately
+\begin{equation}\label{eq:ch14-error}
+  \varepsilon\approx\tfrac12\Gamma(\delta S)^2-\tfrac12\sigma^2S^2\,\Gamma\,\delta t .
+\end{equation}
+The first term is the actual profit or loss from gamma, which comes from the realized move of the share price. The second term is the expected profit or loss from gamma under the model. The difference is random.
+
+The hedging error is proportional to $\Gamma$. Options with a high gamma, typically those near the money and close to expiry, are the most expensive to hedge in practice. This is why option dealers care deeply about gamma. It is not just a risk measure. It is a measure of \emph{hedging cost}.
+
+The theoretical Black--Scholes price assumes continuous rebalancing without transaction costs.\corr{ch14-cost} The actual cost of running the hedge may be higher or lower than this theoretical value, depending on the realized path of the share price. \Cref{fig:ch14-error} shows how large the difference can be for the position of \cref{tab:ch14-hedge}. The trader receives the Black--Scholes price of \$5{,}909 for the 1{,}000 calls and hedges until maturity. With weekly rebalancing, the final result has a standard deviation of about \$940. With daily rebalancing (five times a week), it falls to about \$430.\corr{ch14-simulation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch14-error}
+  \caption{Simulated profit or loss from selling the 1{,}000 calls of \cref{tab:ch14-hedge} at the Black--Scholes price and delta hedging them until maturity (20{,}000 paths of a geometric Brownian motion with $\mu=8\%$ and $\sigma=20\%$, no transaction costs). Frequent rebalancing reduces the hedging error but does not remove it.}
+  \label{fig:ch14-error}
+\end{figure}
+
+\subsection{What delta hedging leaves behind}
+
+Once delta is neutralized, the leading residual risks are
+\begin{equation}\label{eq:ch14-residual}
+  \delta\Pi\approx\tfrac12\Gamma(\delta S)^2+\Theta\,\delta t+\mathcal{V}\,\delta\sigma+\rho\,\delta r ,
+\end{equation}
+where
+\[
+  \Gamma=\frac{\partial^2V}{\partial S^2},\qquad
+  \Theta=\frac{\partial V}{\partial t},\qquad
+  \mathcal{V}=\frac{\partial V}{\partial\sigma},\qquad
+  \rho=\frac{\partial V}{\partial r} .
+\]
+Delta hedging removes the directional risk. It does not remove the risk of large moves, which is measured by gamma. It does not remove time decay, which is measured by theta. And it removes neither the volatility risk, measured by vega, nor the interest rate risk, measured by rho. This is why serious risk management of derivatives never stops at delta.
+
+\section{Greeks as hedge targets}\label{sec:ch14-targets}
+
+In \cref{sec:ch13-greeks} we computed the Greeks from the Black--Scholes formula. Here the emphasis is different.
+
+\begin{keyidea}
+The Greeks are not descriptive statistics. They are hedge targets.
+\end{keyidea}
+
+Each Greek answers a specific question for the risk manager, as \cref{tab:ch14-targets} shows. A trader who says \enquote{I am hedged} but cannot say \emph{to which Greek} is not hedged in any meaningful sense.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The question that each Greek answers.}
+  \label{tab:ch14-targets}
+  \begin{tabular}{@{}lcl@{}}
+    \toprule
+    Greek & Symbol & Question\\
+    \midrule
+    Delta & $\Delta$ & How many shares offset my directional risk?\\
+    Gamma & $\Gamma$ & How fast does my hedge become stale?\\
+    Theta & $\Theta$ & How much do I gain or lose each day from time decay?\\
+    Vega & $\mathcal{V}$ & How exposed am I to a change in implied volatility?\\
+    Rho & $\rho$ & How exposed am I to a shift in interest rates?\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Gamma and theta: the core trade-off}
+
+For \emph{long} positions in standard options, $\Gamma>0$, so the holder benefits from large moves. Usually $\Theta<0$, so the holder pays through time decay. For \emph{short} positions, $\Gamma<0$, so the writer suffers from large moves. Usually $\Theta>0$, so the writer collects time decay.
+
+This is not accidental. For a delta-neutral portfolio with the value $\Pi$, the term with the first derivative drops out of the Black--Scholes equation, and we are left with
+\begin{equation}\label{eq:ch14-neutral}
+  \Theta+\tfrac12\sigma^2S^2\,\Gamma=r\,\Pi .
+\end{equation}
+If the value of the portfolio is close to zero, $\Pi\approx0$, this gives
+\begin{equation}\label{eq:ch14-gamma-theta}
+  \Theta\approx-\tfrac12\sigma^2S^2\,\Gamma .
+\end{equation}
+Gamma and theta are \emph{mechanically linked}. A trader who is long gamma must pay theta. A trader who collects theta must bear gamma risk.
+
+\begin{keyidea}
+There is no free theta.
+\end{keyidea}
+
+\begin{example}[Gamma and theta of a short position]\label{ex:ch14-gamma-theta}
+A trader is short 500 calls at the money with $S_0=K=100$, $\sigma=25\%$, $T=0.25$ and $r=5\%$. The formulas of \cref{sec:ch13-greeks} give $d_1=0.1625$, $\varphi(d_1)=0.3937$ and $\Phi(d_2)=0.5150$, and therefore\corr{ch14-gamma-theta}
+\begin{align*}
+  \Gamma_{\text{call}}&=\frac{\varphi(d_1)}{S_0\sigma\sqrt T}=\frac{0.3937}{100\times0.25\times0.5}=0.0315,\\
+  \Theta_{\text{call}}&=-\frac{S_0\varphi(d_1)\sigma}{2\sqrt T}-rK\ee^{-rT}\Phi(d_2)=-9.84-2.54=-12.39\text{ per year}.
+\end{align*}
+The short book has the total Greeks
+\begin{align*}
+  \Gamma_{\text{book}}&=-500\times0.0315=-15.75,\\
+  \Theta_{\text{book}}&=-500\times(-12.39)=+6{,}193\text{ per year}\approx+\$17\text{ per day}.
+\end{align*}
+The trader collects about \$17 per day in time decay. But if the share price moves sharply, say by $\delta S=5$, the loss from gamma is approximately
+\[
+  \tfrac12\,\abs{\Gamma_{\text{book}}}\,(\delta S)^2=\tfrac12\times15.75\times25=\$197 .
+\]
+Twelve quiet days of theta barely cover one sharp move. This is the risk of being short gamma. \Cref{fig:ch14-gamma} shows it for moves of different sizes.
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch14-gamma}
+  \caption{Profit or loss after one day of the short calls in \cref{ex:ch14-gamma-theta}, delta-hedged at the start of the day, as a function of the change of the share price. The dashed line is the approximation $\Theta_{\text{book}}\,\delta t+\tfrac12\Gamma_{\text{book}}(\delta S)^2$. The trader earns a little if the share price hardly moves and loses if it moves far in either direction.}
+  \label{fig:ch14-gamma}
+\end{figure}
+
+\subsection{Vega and rho}
+
+Vega measures the sensitivity to implied volatility, $\mathcal{V}=\partial V/\partial\sigma$. By \cref{eq:ch13-vega}, it equals $S_0\sqrt T\,\varphi(d_1)$ in the Black--Scholes model and is always positive for both calls and puts. Long options are long vega: rising volatility makes optionality more valuable. This matters most when the options are near the money, when their maturities are not too short, and when markets face announcements or crises.
+
+In the financial crisis of 2008, the implied volatility of options on the S\&P~500, which is measured by the VIX, surged from about 20\% in August to more than 80\% in November. Traders who were short vega without adequate hedging suffered catastrophic losses.
+
+Rho measures the sensitivity to interest rates, $\rho=\partial V/\partial r$. For many equity options with short maturities, rho is secondary. For contracts with long maturities, for currency options and for interest rate products, it is not.
+
+\section{Delta--gamma hedging}\label{sec:ch14-delta-gamma}
+
+The practical problem is usually not to hedge one option. It is to hedge an entire book with many strikes, maturities and underlyings.
+
+If a portfolio has the total sensitivities $(\Delta_P,\Gamma_P,\mathcal{V}_P,\rho_P,\dots)$, a hedge is constructed by combining instruments so that selected sensitivities sum to zero. This is replication again. But instead of matching the payoffs at maturity exactly, we match \emph{local sensitivities}.
+
+\subsection{The linear system}
+
+Suppose that a portfolio has the total delta $\Delta_P$ and the total gamma $\Gamma_P$. We hedge it with $n$ shares and with $m$ units of a liquid option. A share has the delta $1$ and the gamma $0$. The hedge option has the delta $\Delta_H$ and the gamma $\Gamma_H$. Since shares have no gamma, shares alone cannot fix gamma. We need the hedge option.
+
+\begin{proposition}[Delta--gamma hedge]\label{prop:ch14-delta-gamma}
+If $\Gamma_H\ne0$, the hedged portfolio is neutral in delta and gamma exactly for\index{delta--gamma hedging}
+\begin{equation}\label{eq:ch14-mn}
+  m=-\frac{\Gamma_P}{\Gamma_H},
+  \qquad
+  n=-\Delta_P-m\,\Delta_H .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+To neutralize gamma, we need $\Gamma_P+m\,\Gamma_H=0$, which gives $m$. The gamma hedge changes the delta by $m\,\Delta_H$. To neutralize delta, we therefore need $\Delta_P+n+m\,\Delta_H=0$, which gives $n$.
+\end{proof}
+
+This is a linear system. Risk management becomes linear algebra.
+
+Why do we fix gamma first and delta afterwards? Only options carry gamma. Shares can adjust delta but not gamma. So we must use the option to fix gamma, and then use shares to clean up the residual delta. The order matters.
+
+\begin{example}[Hedging an OTC book]\label{ex:ch14-otc}
+A book of OTC options has $\Delta_P=-520$ and $\Gamma_P=-18$. A listed option that is available for hedging has $\Delta_H=0.25$ and $\Gamma_H=0.06$.
+
+First we neutralize gamma. With
+\[
+  m=-\frac{-18}{0.06}=300 ,
+\]
+we buy 300 hedge options. This changes the delta of the book by $300\times0.25=75$. Then we neutralize delta. With
+\[
+  n=-(-520)-75=445 ,
+\]
+we buy 445 shares.
+
+We verify the result. The total delta is $-520+445+300\times0.25=-520+445+75=0$, and the total gamma is $-18+300\times0.06=-18+18=0$. Delta and gamma are now neutral. Vega is not. To neutralize vega as well, we would need a third instrument with a different vega, which adds a third equation to the system.
+\end{example}
+
+\subsection{Extension: delta--gamma--vega hedging}
+
+Suppose that the portfolio of \cref{ex:ch14-otc} also has the vega $\mathcal{V}_P=-40$, and that the two hedge options of \cref{tab:ch14-instruments} are available.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Two hedge options for a delta--gamma--vega hedge.}
+  \label{tab:ch14-instruments}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Instrument & Delta $\Delta_H$ & Gamma $\Gamma_H$ & Vega $\mathcal{V}_H$\\
+    \midrule
+    Option A & 0.25 & 0.06 & 0.10\\
+    Option B & 0.40 & 0.03 & 0.22\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Let $m_A$ and $m_B$ be the quantities of the two options. The system becomes
+\begin{align}
+  \Gamma_P+m_A\Gamma_A+m_B\Gamma_B&=0,\notag\\
+  \mathcal{V}_P+m_A\mathcal{V}_A+m_B\mathcal{V}_B&=0,\label{eq:ch14-dgv}\\
+  \Delta_P+n+m_A\Delta_A+m_B\Delta_B&=0.\notag
+\end{align}
+These are three equations for the three unknowns $m_A$, $m_B$ and $n$. The first two equations determine the positions in the options, and the third equation determines the position in the shares. With the numbers above, the solution is $m_A=270.6$, $m_B=58.8$ and $n=428.8$.\corr{ch14-dgv}
+
+Each additional Greek that we want to neutralize requires one additional traded option. This is why liquid option markets with many available strikes are essential for risk management.
+
+\section{Hedging business risk}\label{sec:ch14-business}
+
+Financial engineering is not only for option dealers. Airlines and manufacturers hedge the cost of their commodity inputs. Exporters and multinational companies hedge their receipts and payments in foreign currencies. Leveraged firms and banks hedge their interest rate exposure. Producers of commodities hedge the price risk of their inventories.
+
+In \cref{sec:ch11-hedging} we introduced hedging with futures: the wheat farmer who sells futures to lock in a selling price, and the airline that buys futures to lock in its fuel costs. We also derived the minimum-variance hedge ratio. Here we revisit that framework through a different lens, with the hedge ratio and VaR as \emph{engineering tools} for designing and evaluating a hedge.
+
+\subsection{The minimum-variance hedge ratio}
+
+If the spot price and the futures price are imperfectly correlated, a one-for-one hedge is generally suboptimal. By \cref{thm:ch11-hedge}, the hedge that minimizes the variance of the hedged position has the ratio
+\begin{equation}\label{eq:ch14-hstar}
+  h^*=\rho_{SF}\,\frac{\sigma_S}{\sigma_F},
+\end{equation}
+where $\sigma_S$ is the volatility of the spot price, $\sigma_F$ the volatility of the futures price and $\rho_{SF}$ the correlation between them. For an exposure of $Q_S$ units and the contract size $Q_F$, the optimal number of futures contracts is
+\begin{equation}\label{eq:ch14-nstar}
+  N^*=h^*\,\frac{Q_S}{Q_F} .
+\end{equation}
+Recall that $h^*$ is simply the coefficient of a regression of the changes of the spot price on the changes of the futures price. The mathematics is identical to that of \cref{ch:forwards}. The context here is a corporate treasurer who designs a hedging programme, and not an arbitrageur who prices a forward.
+
+Why is the optimal hedge not one-for-one? If $\rho_{SF}=1$ and $\sigma_S=\sigma_F$, then $h^*=1$. This is the ideal one-for-one hedge. But usually the spot exposure is not identical to the futures contract, the maturities do not align perfectly, and $\rho_{SF}<1$. A full hedge then introduces \emph{basis risk}, which can actually increase the total variance. The mathematics tells us that the optimal hedge is not the largest one. It is the one that minimizes the variance.
+
+\subsection{Value at Risk as a hedge metric}
+
+In \cref{ch:var} we introduced Value at Risk as a measure of downside risk. Here it plays a new role. It is a way to evaluate whether a hedge is doing enough.
+
+\begin{proposition}[Residual risk of the optimal hedge]\label{prop:ch14-residual}
+Under the minimum-variance hedge, the profit or loss $\delta\Pi^*$ of the hedged position has the standard deviation
+\begin{equation}\label{eq:ch14-residual-sd}
+  \sigma_{\Pi^*}=Q_S\,\sigma_S\sqrt{1-\rho_{SF}^2} .
+\end{equation}
+If the profit or loss is approximately normal with mean zero, its Value at Risk at the confidence level $\alpha$ is
+\begin{equation}\label{eq:ch14-var}
+  \VaR_\alpha^*=z_\alpha\,Q_S\,\sigma_S\sqrt{1-\rho_{SF}^2} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+With $N$ contracts, the variance of the hedged position is
+\[
+  \Var(\delta\Pi)=Q_S^2\sigma_S^2+N^2Q_F^2\sigma_F^2-2NQ_SQ_F\,\rho_{SF}\,\sigma_S\sigma_F .
+\]
+We substitute $N^*Q_F=\rho_{SF}\,(\sigma_S/\sigma_F)\,Q_S$ and obtain
+\begin{align*}
+  \Var(\delta\Pi^*)
+  &=Q_S^2\sigma_S^2+\Bigl(\rho_{SF}\frac{\sigma_S}{\sigma_F}\Bigr)^2Q_S^2\sigma_F^2-2\rho_{SF}\frac{\sigma_S}{\sigma_F}\,Q_S^2\,\rho_{SF}\,\sigma_S\sigma_F\\
+  &=Q_S^2\sigma_S^2\bigl(1+\rho_{SF}^2-2\rho_{SF}^2\bigr)=Q_S^2\sigma_S^2\bigl(1-\rho_{SF}^2\bigr).
+\end{align*}
+The formula for the Value at Risk follows from \cref{prop:ch10-normal}.
+\end{proof}
+
+In this model, the effectiveness of the hedge is driven entirely by $\rho_{SF}^2$. This is the $R^2$ of the hedge regression, the fraction of the variance that is eliminated.
+
+\section{Case study: airline fuel hedging}\label{sec:ch14-airline}
+
+An airline expects to buy $Q_S=2{,}100{,}000$ gallons of jet fuel next month. There are no liquid futures on jet fuel, so the airline uses \emph{heating oil futures} as a proxy. This is the same cross-hedging situation as in \cref{ex:ch11-airline}. One futures contract covers $Q_F=42{,}000$ gallons. The volatility of the price of jet fuel is $\sigma_S=\$0.08$ per gallon, the volatility of the heating oil futures is $\sigma_F=\$0.10$ per gallon, and the correlation is $\rho_{SF}=0.85$.
+
+The hedge ratio and the number of contracts are
+\[
+  h^*=0.85\times\frac{0.08}{0.10}=0.68,
+  \qquad
+  N^*=0.68\times\frac{2{,}100{,}000}{42{,}000}=34 .
+\]
+The airline buys 34 heating oil futures contracts. The hedge ratio is less than one, because $\rho_{SF}<1$ and $\sigma_S<\sigma_F$. A full hedge with 50 contracts would be too large.
+
+\subsection{Evaluating the hedge with VaR}
+
+Without the hedge, the standard deviation of the change in the fuel cost is
+\[
+  Q_S\,\sigma_S=2{,}100{,}000\times0.08=\$168{,}000 .
+\]
+With the hedge, it is
+\[
+  \sigma_{\Pi^*}=168{,}000\times\sqrt{1-0.85^2}=168{,}000\times\sqrt{0.2775}=168{,}000\times0.5268=\$88{,}500 .
+\]
+\Cref{tab:ch14-airline} compares the Value at Risk at the 95\% level, with $z_{0.95}=1.645$. The hedge reduces the VaR by
+\[
+  \frac{276{,}360-145{,}600}{276{,}360}=47\% .
+\]
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Risk of the fuel cost with and without the hedge.}
+  \label{tab:ch14-airline}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & Standard deviation & 95\% VaR\\
+    \midrule
+    Without the hedge & \$168{,}000 & $1.645\times168{,}000=\$276{,}360$\\
+    With the hedge & \$88{,}500 & $1.645\times88{,}500=\$145{,}600$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The hedge does not eliminate risk. It cuts it almost in half. That is usually what good corporate hedging looks like: not perfection, but damage control. The remaining risk of \$145{,}600 at the 95\% confidence level is \emph{basis risk}, the irreducible mismatch between jet fuel and heating oil.
+
+\section{Speculating with derivatives}\label{sec:ch14-speculation}
+
+Hedging reduces exposure. Speculation deliberately creates it.
+
+The appeal of derivatives for speculators is obvious. They require only a small initial outlay of capital, they have embedded leverage, and they make it possible to target convexity or volatility. But the same features that make derivatives efficient also make them unforgiving. Leverage narrows the margin for error. A correct view with the wrong position size is still a bad trade.
+
+History offers a warning. In 1995, Nick Leeson's unauthorized speculation in futures on the Nikkei index brought down Barings Bank. The leveraged bets of a single trader caused a loss of about \$1.4 billion. The mathematics of futures was correct. The risk management was not.
+
+\begin{keyidea}
+Derivatives amplify intelligence and recklessness in equal measure.
+\end{keyidea}
+
+\subsection{Matching the instrument to the thesis}
+
+Different derivatives express different beliefs.
+
+\emph{Futures and forwards} are best for clean directional views. Their payoff is linear, for example $S_T-K$ for a long forward. The gains and the losses are symmetric around $K$, and both can be large.\corr{ch14-forward}
+
+\emph{Options} express directional views with asymmetry. The profit is $\pos{S_T-K}-c$ for a long call and $\pos{K-S_T}-p$ for a long put. The loss is bounded by the premium paid, while the potential gain is unlimited for a call and large for a put.
+
+\emph{Combinations of options} are useful when the thesis is about \emph{volatility} or a \emph{range}, and not just about direction. There are three common types.
+\begin{itemize}
+  \item A \term{spread} is the purchase of one call or put and the sale of another one with a different strike price or a different expiry date. It limits both the potential gain and the potential loss.
+  \item A \term{straddle} is the purchase of a call and a put with the same strike price and the same expiry date, usually at the money. It is profitable if the share price moves significantly in either direction.
+  \item A \term{strangle} is the purchase of a call and a put with the same expiry date but different strike prices, typically out of the money. It is cheaper than a straddle, but it needs a larger move to become profitable.
+\end{itemize}
+
+\begin{keyidea}
+The instrument should match the thesis. Using a linear instrument for a convex view is poor engineering. Using options when a forward suffices wastes premium.
+\end{keyidea}
+
+\subsection{Leverage}
+
+Consider a futures contract on 100 units of an asset at the futures price $F_0=100$. Suppose that the required initial margin is only \$1{,}000, which is 10\% of the notional amount of \$10{,}000. If the futures price rises to $103$, the gain is
+\[
+  100\times(103-100)=\$300 ,
+\]
+and the return on the posted margin is $300/1{,}000=30\%$. A move of 3\% in the underlying produces a return of 30\% on the capital, which is a leverage factor of $10$. If the price falls to $97$, the loss is also \$300. An adverse move of 3\% then destroys 30\% of the capital.
+
+Leverage magnifies views. It also magnifies mistakes. In \cref{sec:ch11-margin} we saw that daily margining creates a stream of cash flows that must be financed. Even a correct long-term view can therefore fail if margin calls force a liquidation in the meantime. This is the lesson of Metallgesellschaft in \cref{sec:ch11-risk}.
+
+\section{Case study: a long straddle}\label{sec:ch14-straddle}
+
+A share trades at $S_0=100$. A trader expects a major announcement, such as an earnings report, a decision of a drug regulator or a court ruling, and believes that the market is \emph{underpricing the magnitude of the move}. The trader has no view on the direction, only on the movement.
+
+The trader buys one call with the strike $K=100$ for the premium $c=4.5$ and one put with the strike $K=100$ for the premium $p=4.0$. The total premium is $c+p=8.5$. The payoff at maturity is
+\begin{equation}\label{eq:ch14-straddle}
+  \pos{S_T-100}+\pos{100-S_T}=\abs{S_T-100} .
+\end{equation}
+If $S_T=115$, for example, the payoff is $15+0=15=\abs{115-100}$. If $S_T=88$, it is $0+12=12=\abs{88-100}$. The straddle pays the \emph{absolute value} of the move of the share price away from the strike.
+
+\subsection{Profit}
+
+The profit at maturity is
+\begin{equation}\label{eq:ch14-straddle-profit}
+  \abs{S_T-100}-8.5 .
+\end{equation}
+The breakeven prices are $100-8.5=91.5$ and $100+8.5=108.5$. The trade is profitable if the share price finishes below $91.5$ or above $108.5$. The maximum loss is the premium of $8.5$, and it occurs if $S_T=100$ exactly. \Cref{fig:ch14-straddle} shows the profit.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{ch14-straddle}
+  \caption{Profit at maturity of a long straddle with $K=100$ and the total premium $8.5$. The position profits from large moves in either direction. The maximum loss occurs at the strike.}
+  \label{fig:ch14-straddle}
+\end{figure}
+
+This is not primarily a directional position. It is a view on \emph{movement} and, more precisely, on \emph{volatility}.
+
+\subsection{The Greeks of a straddle}
+
+\Cref{tab:ch14-straddle} shows the approximate Greeks of a straddle at the money when the position is opened.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Approximate Greeks of a long straddle at the money at the start.}
+  \label{tab:ch14-straddle}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Greek & Contribution of the call & Contribution of the put & Straddle\\
+    \midrule
+    Delta & $\approx+0.5$ & $\approx-0.5$ & $\approx0$\\
+    Gamma & $+\Gamma$ & $+\Gamma$ & $+2\Gamma$\\
+    Vega & $+\mathcal{V}$ & $+\mathcal{V}$ & $+2\mathcal{V}$\\
+    Theta & $\Theta_C<0$ & $\Theta_P<0$ & $\Theta_C+\Theta_P<0$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The straddle is \emph{delta-neutral}, so it is insensitive to small directional moves. It is \emph{long gamma} and benefits from large moves, through the term with $(\delta S)^2$. It is \emph{long vega} and benefits from an increase in implied volatility. It is \emph{short theta} and pays time decay each day.\corr{ch14-straddle}
+
+If the market stays quiet, time decay hurts. If the market explodes, convexity pays. If implied volatility rises, even before the move, vega pays. This is the cleanest example of a \term{volatility trade}, a position whose profitability depends not on which way the market moves, but on whether it moves enough.
+
+\section{Summary}\label{sec:ch14-summary}
+
+Financial engineering begins where pricing ends. Pricing tells us what a contract is worth. Engineering tells us how to use it, to hedge, to speculate or to reshape an exposure.
+
+Delta hedging is the first layer of risk control for options. The portfolio $\Pi=V-\Delta\cdot S$ has no first-order price risk, but it still has gamma, vega and theta, and it is exposed to the risk of rebalancing at discrete times. The hedge must be rebalanced as the market moves, and for a short option position this means systematically buying high and selling low.
+
+The Black--Scholes equation $V_t+\tfrac12\sigma^2S^2V_{SS}+rSV_S-rV=0$ is a statement about hedging. Dynamic replication is the economic content behind the pricing formula, and the equation links theta, gamma and the cost of carry.
+
+The Greeks are hedge targets, not just descriptive statistics. Gamma and theta are mechanically linked by $\Theta\approx-\tfrac12\sigma^2S^2\,\Gamma$. Neutralizing each additional Greek requires one more traded instrument, and delta--gamma--vega hedging is a system of linear equations.
+
+Business hedging is a problem of minimizing variance. With basis risk, the optimal futures hedge is $h^*=\rho_{SF}\,\sigma_S/\sigma_F$, and the VaR of the hedged position is $z_\alpha\,Q_S\,\sigma_S\sqrt{1-\rho_{SF}^2}$. Hedging reduces variance. It does not abolish uncertainty.
+
+Speculation with derivatives is a choice about the geometry of the payoff. Futures create linear exposure to direction. Options create convex exposure to magnitude and volatility. Combinations let traders isolate direction, volatility or tail risk.
+
+\begin{keyidea}
+Financial engineering is the mathematics of reshaping exposure. The same no-arbitrage logic that prices a derivative also determines the trading strategy that manages it.
+\end{keyidea}
+
+\section{Exercises}\label{sec:ch14-exercises}
+
+\begin{exercise}[Delta hedge and rebalancing]\label{exr:ch14-one}
+A trader is short 600 European call options on a share. Each call currently has the delta $0.58$.
+\begin{enumerate}
+  \item Compute the total delta of the option book.
+  \item Determine the position in shares that is needed for a delta-neutral hedge.
+  \item The share price rises by \$2. Estimate the first-order change in the value of the option book.
+  \item The delta of each option then rises to $0.67$. How many additional shares must be bought?
+  \item Explain why this hedge cannot remain exact over time.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Heuristic derivation of the Black--Scholes equation]\label{exr:ch14-two}
+Consider an option with the value $V(S,t)$.
+\begin{enumerate}
+  \item Write down the second-order local expansion
+  \[
+    \dd V\approx V_t\,\dd t+V_S\,\dd S+\tfrac12V_{SS}\,(\dd S)^2 .
+  \]
+  \item Form the portfolio $\Pi=V-\Delta\cdot S$.
+  \item Choose $\Delta$ so that the random term with $\dd S$ disappears. What is $\Delta$?
+  \item Use $(\dd S)^2\approx\sigma^2S^2\,\dd t$ to simplify the remaining expression.
+  \item Apply the no-arbitrage condition $\dd\Pi=r\,\Pi\,\dd t$ and derive the Black--Scholes equation.
+  \item Identify the terms of the equation with the Greeks, and interpret their economic meaning.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Delta--gamma hedge]\label{exr:ch14-three}
+A portfolio has the total Greeks $\Delta_P=-150$ and $\Gamma_P=-9$. A liquid hedge option has $\Delta_H=0.30$ and $\Gamma_H=0.05$.
+\begin{enumerate}
+  \item Compute how many hedge options are needed to neutralize gamma.
+  \item Compute how many shares are needed to neutralize delta.
+  \item Verify that the resulting position has zero delta and zero gamma.
+  \item Is vega necessarily zero after this hedge? Explain why or why not.
+  \item Explain why gamma neutrality is temporary rather than permanent.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Gamma, theta, and profit and loss]\label{exr:ch14-four}
+A trader is short 200 call options at the money. Each option has $\Gamma=0.04$ and $\Theta=-15$ per year. The current share price is $S_0=50$, and $\sigma=30\%$.
+\begin{enumerate}
+  \item Compute the total gamma and the total theta of the short position.
+  \item Compute the daily theta income of the short position in dollars.
+  \item The share price moves by $\delta S=+3$ in one day. Estimate the loss from gamma.
+  \item How many quiet days of theta income does it take to offset this loss?
+  \item Compute $-\tfrac12\sigma^2S^2\,\Gamma$ for a single option, and compare it with the given $\Theta$. Under which conditions should the two numbers be close to each other?\corr{ch14-exercise}
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Minimum-variance hedge ratio]\label{exr:ch14-five}
+A firm is exposed to 800{,}000 units of a commodity. A futures contract covers 20{,}000 units. The changes of the spot price and of the futures price have the standard deviations $\sigma_S=0.12$ and $\sigma_F=0.15$ and the correlation $\rho_{SF}=0.75$.
+\begin{enumerate}
+  \item Compute the minimum-variance hedge ratio $h^*$.
+  \item Compute the optimal number of futures contracts.
+  \item Verify that the variance of the hedged position is $Q_S^2\,\sigma_S^2\,(1-\rho_{SF}^2)$.
+  \item Explain why the optimal hedge is not a full one-for-one hedge.
+  \item How would your answer change if $\rho_{SF}$ increased to $0.95$? Compute the new values of $h^*$ and $N^*$, and comment on the change in the hedged variance.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[VaR before and after hedging]\label{exr:ch14-six}
+Use the data of \cref{exr:ch14-five}.
+\begin{enumerate}
+  \item Compute the standard deviation of the change in value of the exposure without a hedge.
+  \item Compute the standard deviation under the minimum-variance hedge.
+  \item Compute the 95\% VaR before and after hedging with $z_{0.95}=1.645$.
+  \item By what percentage does the hedge reduce the VaR?
+  \item Compute the same quantities for $\rho_{SF}=0.95$, and compare.
+  \item Does a lower VaR imply that catastrophic outcomes are impossible? Explain.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Speculation with a straddle]\label{exr:ch14-seven}
+A share trades at $S_0=75$. A trader buys one call with the strike $75$ for the premium $3.2$ and one put with the strike $75$ for the premium $2.8$.
+\begin{enumerate}
+  \item Write the payoff of the position at maturity as a function of $S_T$.
+  \item Write the profit at maturity as a function of $S_T$.
+  \item Compute the two breakeven prices.
+  \item Describe the position in terms of the Greeks. Is it long or short delta, gamma, vega and theta when it is opened?
+  \item Explain which market view would justify this trade.
+  \item What is the maximum loss if the trader is wrong and the share price does not move?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Verifying the Black--Scholes equation]\label{exr:ch14-eight}
+Consider a European call with $S_0=100$, $K=100$, $T=0.5$, $r=5\%$ and $\sigma=25\%$. By \cref{eq:ch13-d},
+\[
+  d_1=\frac{\ln(100/100)+(0.05+0.5\times0.0625)\times0.5}{0.25\sqrt{0.5}},
+  \qquad
+  d_2=d_1-0.25\sqrt{0.5} .
+\]
+\begin{enumerate}
+  \item Compute $d_1$ and $d_2$.
+  \item Compute the Greeks
+  \[
+    \Delta=\Phi(d_1),\qquad
+    \Gamma=\frac{\varphi(d_1)}{S_0\sigma\sqrt T},\qquad
+    \Theta=-\frac{S_0\varphi(d_1)\sigma}{2\sqrt T}-rK\ee^{-rT}\Phi(d_2).
+  \]
+  \item Let $V$ be the Black--Scholes price of the call. Substitute your results into the Black--Scholes equation
+  \[
+    \Theta+\tfrac12\sigma^2S_0^2\,\Gamma+rS_0\Delta-rV=0 ,
+  \]
+  and verify that it holds.
+  \item Which term is the largest in magnitude? What does this tell you about the dominant risk of an option at the money with six months to expiry?
+\end{enumerate}
+\end{exercise}
